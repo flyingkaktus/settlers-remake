@@ -27,8 +27,10 @@ gen
 
 # JSettlers folders and files
 /release
+/local-data
 save
 logs
+/hs_err_pid*.log
 /replayForSavegame.log
 
 out/

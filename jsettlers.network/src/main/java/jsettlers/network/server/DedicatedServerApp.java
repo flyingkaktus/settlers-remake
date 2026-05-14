@@ -17,6 +17,7 @@ package jsettlers.network.server;
 import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
+import java.util.concurrent.CountDownLatch;
 
 import jsettlers.network.server.match.Match;
 
@@ -28,13 +29,31 @@ import jsettlers.network.server.match.Match;
  */
 public class DedicatedServerApp {
 
-	public static void main(String[] args) throws IOException {
+	public static void main(String[] args) throws IOException, InterruptedException {
 		boolean lan = false;
-		if(args.length == 1 && args[0].equals("--broadcast")) {
-			lan = true;
+		boolean noConsole = false;
+		for (String arg : args) {
+			if ("--broadcast".equals(arg)) {
+				lan = true;
+			} else if ("--no-console".equals(arg)) {
+				noConsole = true;
+			} else if ("--help".equals(arg)) {
+				System.out.println("Usage: DedicatedJSettlersServer [--broadcast] [--no-console]");
+				return;
+			} else {
+				throw new IllegalArgumentException("Unknown argument: " + arg);
+			}
 		}
+
 		GameServerThread gameServer = new GameServerThread(lan);
 		gameServer.start();
+		Runtime.getRuntime().addShutdownHook(new Thread(gameServer::shutdown, "DedicatedServerShutdown"));
+
+		if (noConsole) {
+			System.out.println("Console disabled. Stop the process to shut down the server.");
+			new CountDownLatch(1).await();
+			return;
+		}
 
 		Scanner s = new Scanner(System.in);
 		while (s.hasNextLine()) {

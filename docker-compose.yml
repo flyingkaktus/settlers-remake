@@ -1,0 +1,10 @@
+services:
+  jsettlers-server:
+    build: .
+    image: jsettlers-dedicated-server:local
+    container_name: jsettlers-server
+    restart: unless-stopped
+    ports:
+      - "10214:10214/tcp"
+      - "10233:10233/udp"
+    command: ["--no-console"]

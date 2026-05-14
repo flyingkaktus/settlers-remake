@@ -65,6 +65,26 @@ When opening the file, you will see several options that can be enabled by uncom
 **Command line flags**
 All the options above can also be specified as command line options. For this, you need to prepend every one of them with a double dash. Therefore the option `fixed-ai-type=YYYYY` should be specified as `--fixed-ai-type=YYYYY`.
 
+### Dedicated Server With Docker
+The dedicated multiplayer server listens on TCP port `10214`. LAN discovery uses UDP port `10233` when started with `--broadcast`.
+
+Build and run the container:
+
+```bash
+docker build -t jsettlers-dedicated-server .
+docker run -d --name jsettlers-server --restart unless-stopped \
+  -p 10214:10214/tcp \
+  jsettlers-dedicated-server
+```
+
+Or use Docker Compose:
+
+```bash
+docker compose up -d --build
+```
+
+For LAN auto-discovery, add `--broadcast` to the command and publish UDP `10233`. On a public VPS, TCP `10214` is usually the relevant port.
+
 
 ### Android
 1. Enable installation of Apps from "Unknown Sources".
