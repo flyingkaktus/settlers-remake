@@ -83,6 +83,6 @@
 	<buildmark dx="-1" dy="-3" />
 
 	<image file="44" for="GUI" image="0" sequence="0" type="GUI"/>
-	<image file="43" for="FINAL" image="0" sequence="5" type="SETTLER"/>
+	<image name="amazon_lumberjack_lumberjack" for="FINAL" image="0"/>
 	<image file="43" for="BUILD" image="1" sequence="5" type="SETTLER"/>
 </building>
