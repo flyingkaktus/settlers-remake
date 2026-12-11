@@ -1,0 +1,938 @@
+{
+ "nature_tree_0.glb": {
+  "dims_xyz": [
+   0.9,
+   0.9,
+   0.0041
+  ],
+  "tris": 3000
+ },
+ "nature_tree_1.glb": {
+  "dims_xyz": [
+   0.7382,
+   1.2269,
+   0.9
+  ],
+  "tris": 3000
+ },
+ "nature_tree_2.glb": {
+  "dims_xyz": [
+   0.9,
+   0.9001,
+   0.0049
+  ],
+  "tris": 3000
+ },
+ "nature_tree_3.glb": {
+  "dims_xyz": [
+   0.9,
+   1.1731,
+   0.7229
+  ],
+  "tris": 3000
+ },
+ "nature_tree_4.glb": {
+  "dims_xyz": [
+   0.9,
+   2.0584,
+   0.8756
+  ],
+  "tris": 3000
+ },
+ "nature_tree_5.glb": {
+  "dims_xyz": [
+   0.9,
+   0.9,
+   0.0038
+  ],
+  "tris": 3000
+ },
+ "nature_tree_6.glb": {
+  "dims_xyz": [
+   0.9,
+   1.2444,
+   0.0053
+  ],
+  "tris": 3000
+ },
+ "nature_tree_medium.glb": {
+  "dims_xyz": [
+   0.9,
+   2.0662,
+   0.867
+  ],
+  "tris": 3000
+ },
+ "nature_tree_small.glb": {
+  "dims_xyz": [
+   0.9,
+   1.4688,
+   0.4803
+  ],
+  "tris": 3000
+ },
+ "roman_building_baker.glb": {
+  "dims_xyz": [
+   2,
+   1.5597,
+   1.7655
+  ],
+  "tris": 7998
+ },
+ "roman_building_barrack.glb": {
+  "dims_xyz": [
+   2.0,
+   1.2655,
+   1.9315
+  ],
+  "tris": 7998
+ },
+ "roman_building_big_livinghouse.glb": {
+  "dims_xyz": [
+   1.9161,
+   1.637,
+   2
+  ],
+  "tris": 8000
+ },
+ "roman_building_big_temple.glb": {
+  "dims_xyz": [
+   1.5764,
+   1.9943,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_big_tower.glb": {
+  "dims_xyz": [
+   2.0,
+   3.3922,
+   1.9934
+  ],
+  "tris": 8000
+ },
+ "roman_building_castle.glb": {
+  "dims_xyz": [
+   1.9564,
+   1.8826,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_charcoal_burner.glb": {
+  "dims_xyz": [
+   2,
+   1.3313,
+   1.3967
+  ],
+  "tris": 8000
+ },
+ "roman_building_coalmine.glb": {
+  "dims_xyz": [
+   1.6667,
+   1.7125,
+   2
+  ],
+  "tris": 7998
+ },
+ "roman_building_dockyard.glb": {
+  "dims_xyz": [
+   2,
+   1.9121,
+   1.8162
+  ],
+  "tris": 8000
+ },
+ "roman_building_donkey_farm.glb": {
+  "dims_xyz": [
+   2,
+   0.8532,
+   1.251
+  ],
+  "tris": 7997
+ },
+ "roman_building_farm.glb": {
+  "dims_xyz": [
+   1.7158,
+   1.0245,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_fisher.glb": {
+  "dims_xyz": [
+   2,
+   1.3429,
+   1.5068
+  ],
+  "tris": 8000
+ },
+ "roman_building_forester.glb": {
+  "dims_xyz": [
+   1.7813,
+   1.8649,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_goldmelt.glb": {
+  "dims_xyz": [
+   2,
+   2.28,
+   1.878
+  ],
+  "tris": 8000
+ },
+ "roman_building_goldmine.glb": {
+  "dims_xyz": [
+   2,
+   1.4855,
+   1.4948
+  ],
+  "tris": 8000
+ },
+ "roman_building_harbor.glb": {
+  "dims_xyz": [
+   1.8685,
+   2.0971,
+   2
+  ],
+  "tris": 7998
+ },
+ "roman_building_hospital.glb": {
+  "dims_xyz": [
+   2,
+   1.737,
+   1.9423
+  ],
+  "tris": 8000
+ },
+ "roman_building_ironmelt.glb": {
+  "dims_xyz": [
+   1.4721,
+   1.6894,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_ironmine.glb": {
+  "dims_xyz": [
+   2.0,
+   1.5786,
+   1.7253
+  ],
+  "tris": 8000
+ },
+ "roman_building_lookout_tower.glb": {
+  "dims_xyz": [
+   2,
+   2.0,
+   0.5708
+  ],
+  "tris": 8000
+ },
+ "roman_building_lumberjack.glb": {
+  "dims_xyz": [
+   1.7033,
+   1.2601,
+   2
+  ],
+  "tris": 8000
+ },
+ "roman_building_market_place.glb": {
+  "dims_xyz": [
+   2.0,
+   0.2339,
+   1.9797
+  ],
+  "tris": 8000
+ },
+ "roman_building_medium_livinghouse.glb": {
+  "dims_xyz": [
+   2,
+   1.6273,
+   1.803
+  ],
+  "tris": 7999
+ },
+ "roman_building_mill.glb": {
+  "dims_xyz": [
+   1.3518,
+   3.1359,
+   2
+  ],
+  "tris": 8000
+ },
+ "roman_building_pig_farm.glb": {
+  "dims_xyz": [
+   2,
+   1.3559,
+   1.9987
+  ],
+  "tris": 8000
+ },
+ "roman_building_sawmill.glb": {
+  "dims_xyz": [
+   1.6727,
+   1.4012,
+   2
+  ],
+  "tris": 8000
+ },
+ "roman_building_slaughterhouse.glb": {
+  "dims_xyz": [
+   1.3036,
+   1.2562,
+   2
+  ],
+  "tris": 8000
+ },
+ "roman_building_small_livinghouse.glb": {
+  "dims_xyz": [
+   2,
+   1.9571,
+   1.3108
+  ],
+  "tris": 8000
+ },
+ "roman_building_stock.glb": {
+  "dims_xyz": [
+   2,
+   1.9064,
+   0.3376
+  ],
+  "tris": 8000
+ },
+ "roman_building_stonecutter.glb": {
+  "dims_xyz": [
+   2.0,
+   1.3513,
+   1.9086
+  ],
+  "tris": 8000
+ },
+ "roman_building_temple.glb": {
+  "dims_xyz": [
+   2,
+   2.9382,
+   1.6873
+  ],
+  "tris": 8000
+ },
+ "roman_building_toolsmith.glb": {
+  "dims_xyz": [
+   1.8972,
+   1.7268,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_tower.glb": {
+  "dims_xyz": [
+   2,
+   3.8785,
+   1.9994
+  ],
+  "tris": 8000
+ },
+ "roman_building_waterworks.glb": {
+  "dims_xyz": [
+   1.8253,
+   1.6973,
+   2.0
+  ],
+  "tris": 8000
+ },
+ "roman_building_weaponsmith.glb": {
+  "dims_xyz": [
+   1.7656,
+   1.7811,
+   2
+  ],
+  "tris": 8000
+ },
+ "roman_building_winegrower.glb": {
+  "dims_xyz": [
+   2,
+   1.7686,
+   1.7044
+  ],
+  "tris": 8000
+ },
+ "roman_figure_baker.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0024
+  ],
+  "tris": 3000
+ },
+ "roman_figure_bearer.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0017
+  ],
+  "tris": 3000
+ },
+ "roman_figure_bowman_l1.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_bowman_l2.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0017
+  ],
+  "tris": 3000
+ },
+ "roman_figure_bowman_l3.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_charcoal_burner.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0032
+  ],
+  "tris": 3000
+ },
+ "roman_figure_digger.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0019
+  ],
+  "tris": 3000
+ },
+ "roman_figure_dockworker.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4295,
+   0.0035
+  ],
+  "tris": 3000
+ },
+ "roman_figure_donkey.glb": {
+  "dims_xyz": [
+   0.2187,
+   0.2711,
+   0.4
+  ],
+  "tris": 3000
+ },
+ "roman_figure_donkey_farmer.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_farmer.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0024
+  ],
+  "tris": 3000
+ },
+ "roman_figure_fisherman.glb": {
+  "dims_xyz": [
+   0.4,
+   0.5351,
+   0.0023
+  ],
+  "tris": 3000
+ },
+ "roman_figure_forester.glb": {
+  "dims_xyz": [
+   0.4,
+   0.7934,
+   0.0193
+  ],
+  "tris": 3000
+ },
+ "roman_figure_geologist.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0017
+  ],
+  "tris": 3000
+ },
+ "roman_figure_healer.glb": {
+  "dims_xyz": [
+   0.4,
+   0.535,
+   0.0023
+  ],
+  "tris": 3000
+ },
+ "roman_figure_lumberjack.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_mage.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4797,
+   0.1239
+  ],
+  "tris": 3000
+ },
+ "roman_figure_melter.glb": {
+  "dims_xyz": [
+   0.4,
+   0.9132,
+   0.0038
+  ],
+  "tris": 3000
+ },
+ "roman_figure_miller.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_miner.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_pig_farmer.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_pikeman_l1.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.002
+  ],
+  "tris": 3000
+ },
+ "roman_figure_pikeman_l2.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.002
+  ],
+  "tris": 3000
+ },
+ "roman_figure_pikeman_l3.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4001,
+   0.0019
+  ],
+  "tris": 3000
+ },
+ "roman_figure_pioneer.glb": {
+  "dims_xyz": [
+   0.3961,
+   0.6982,
+   0.4
+  ],
+  "tris": 3000
+ },
+ "roman_figure_sawmiller.glb": {
+  "dims_xyz": [
+   0.4,
+   0.3999,
+   0.0068
+  ],
+  "tris": 3000
+ },
+ "roman_figure_slaughterer.glb": {
+  "dims_xyz": [
+   0.4,
+   0.9131,
+   0.0039
+  ],
+  "tris": 3000
+ },
+ "roman_figure_smith.glb": {
+  "dims_xyz": [
+   0.3997,
+   0.4303,
+   0.4
+  ],
+  "tris": 3000
+ },
+ "roman_figure_stonecutter.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_swordsman_l1.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_swordsman_l2.glb": {
+  "dims_xyz": [
+   0.4,
+   0.5183,
+   0.012
+  ],
+  "tris": 3000
+ },
+ "roman_figure_swordsman_l3.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4229,
+   0.0106
+  ],
+  "tris": 3000
+ },
+ "roman_figure_thief.glb": {
+  "dims_xyz": [
+   0.4,
+   0.6531,
+   0.3448
+  ],
+  "tris": 3000
+ },
+ "roman_figure_waterworker.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4,
+   0.0018
+  ],
+  "tris": 3000
+ },
+ "roman_figure_winegrower.glb": {
+  "dims_xyz": [
+   0.4,
+   0.4378,
+   0.2099
+  ],
+  "tris": 3000
+ },
+ "roman_item_axe.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5001,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_ballista_ammo.glb": {
+  "dims_xyz": [
+   0.5,
+   0.4732,
+   0.0193
+  ],
+  "tris": 2000
+ },
+ "roman_item_blade.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_bow.glb": {
+  "dims_xyz": [
+   0.5,
+   0.4994,
+   0.4995
+  ],
+  "tris": 2000
+ },
+ "roman_item_bread.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_cannon_ammo.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5004,
+   0.4446
+  ],
+  "tris": 2000
+ },
+ "roman_item_catapult_ammo.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0249
+  ],
+  "tris": 2000
+ },
+ "roman_item_coal.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5001,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_crop.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_fish.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0022
+  ],
+  "tris": 2000
+ },
+ "roman_item_fishingrod.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_flour.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5001,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_gems.glb": {
+  "dims_xyz": [
+   0.5,
+   0.4942,
+   0.1348
+  ],
+  "tris": 2000
+ },
+ "roman_item_gold.glb": {
+  "dims_xyz": [
+   0.5,
+   0.0606,
+   0.302
+  ],
+  "tris": 2000
+ },
+ "roman_item_goldore.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5001,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_gun_powder.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.3132
+  ],
+  "tris": 2000
+ },
+ "roman_item_hammer.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_honey.glb": {
+  "dims_xyz": [
+   0.4989,
+   0.5526,
+   0.5
+  ],
+  "tris": 2000
+ },
+ "roman_item_iron.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_ironore.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_keg.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5697,
+   0.4992
+  ],
+  "tris": 2000
+ },
+ "roman_item_liquor.glb": {
+  "dims_xyz": [
+   0.3961,
+   0.5553,
+   0.5
+  ],
+  "tris": 2000
+ },
+ "roman_item_mead.glb": {
+  "dims_xyz": [
+   0.4999,
+   0.6846,
+   0.5
+  ],
+  "tris": 2000
+ },
+ "roman_item_meat.glb": {
+  "dims_xyz": [
+   0.5,
+   0.2199,
+   0.0267
+  ],
+  "tris": 2000
+ },
+ "roman_item_pick.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_pig.glb": {
+  "dims_xyz": [
+   0.5,
+   0.3746,
+   0.0603
+  ],
+  "tris": 2000
+ },
+ "roman_item_plank.glb": {
+  "dims_xyz": [
+   0.5,
+   0.0648,
+   0.1397
+  ],
+  "tris": 2000
+ },
+ "roman_item_rice.glb": {
+  "dims_xyz": [
+   0.5,
+   0.0021,
+   0.4999
+  ],
+  "tris": 2000
+ },
+ "roman_item_saw.glb": {
+  "dims_xyz": [
+   0.5,
+   0.0297,
+   0.4999
+  ],
+  "tris": 2000
+ },
+ "roman_item_scythe.glb": {
+  "dims_xyz": [
+   0.5,
+   0.248,
+   0.0164
+  ],
+  "tris": 2000
+ },
+ "roman_item_spear.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5,
+   0.0247
+  ],
+  "tris": 2000
+ },
+ "roman_item_stone.glb": {
+  "dims_xyz": [
+   0.2199,
+   0.2093,
+   0.5
+  ],
+  "tris": 2000
+ },
+ "roman_item_sulfur.glb": {
+  "dims_xyz": [
+   0.5,
+   0.3411,
+   0.417
+  ],
+  "tris": 2000
+ },
+ "roman_item_sword.glb": {
+  "dims_xyz": [
+   0.5,
+   0.4,
+   0.0122
+  ],
+  "tris": 2000
+ },
+ "roman_item_trunk.glb": {
+  "dims_xyz": [
+   0.5,
+   0.1933,
+   0.1081
+  ],
+  "tris": 2000
+ },
+ "roman_item_water.glb": {
+  "dims_xyz": [
+   0.5,
+   0.5001,
+   0.0021
+  ],
+  "tris": 2000
+ },
+ "roman_item_wine.glb": {
+  "dims_xyz": [
+   0.5,
+   0.869,
+   0.1964
+  ],
+  "tris": 2000
+ }
+}

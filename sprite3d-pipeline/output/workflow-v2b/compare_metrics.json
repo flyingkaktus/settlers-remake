@@ -1,0 +1,1392 @@
+{
+ "roman_figure_swordsman_l1": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 3000,
+   "bytes": 172088,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 7.165
+   }
+  },
+  "F40_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 40000,
+   "bytes": 3963436,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.234
+   }
+  },
+  "F_idle60": {
+   "dims_xyz_glb": [
+    0.3747,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 12000,
+   "bytes": 1662416,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 7.405
+   },
+   "trellis_s": 25.0,
+   "total_s": 30.2,
+   "vram_peak_GB": 8.01,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_swl1_idle60.png",
+   "prep_size": [
+    336,
+    544
+   ]
+  },
+  "F_idle60_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.3747,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 12000,
+   "bytes": 1662416,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 7.405
+   },
+   "trellis_s": 25.0,
+   "total_s": 30.2,
+   "vram_peak_GB": 8.01,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_swl1_idle60.png",
+   "prep_size": [
+    336,
+    544
+   ]
+  },
+  "F_prof": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 12000,
+   "bytes": 1919668,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 12.433
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.2,
+   "vram_peak_GB": 8.03,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_swl1_idle48.png",
+   "prep_size": [
+    480,
+    528
+   ]
+  },
+  "F_prof_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 12000,
+   "bytes": 1919668,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 12.433
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.2,
+   "vram_peak_GB": 8.03,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_swl1_idle48.png",
+   "prep_size": [
+    480,
+    528
+   ]
+  },
+  "F_s44": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0033
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0082,
+   "tris": 12000,
+   "bytes": 1720220,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.313
+   },
+   "trellis_s": 25.0,
+   "total_s": 30.2,
+   "vram_peak_GB": 8.03,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_s44_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0033
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0082,
+   "tris": 12000,
+   "bytes": 1720220,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.313
+   },
+   "trellis_s": 25.0,
+   "total_s": 30.2,
+   "vram_peak_GB": 8.03,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_s45": {
+   "dims_xyz_glb": [
+    0.3589,
+    0.4,
+    0.0107
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0267,
+   "tris": 12000,
+   "bytes": 913392,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 2.001
+   },
+   "trellis_s": 20.0,
+   "total_s": 24.5,
+   "vram_peak_GB": 8.09,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_s45_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.3589,
+    0.4,
+    0.0107
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0267,
+   "tris": 12000,
+   "bytes": 913392,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 2.001
+   },
+   "trellis_s": 20.0,
+   "total_s": 24.5,
+   "vram_peak_GB": 8.09,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_same": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 12000,
+   "bytes": 1917064,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.234
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 7.13,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_same_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 12000,
+   "bytes": 1917064,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.234
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 7.13,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_tex512": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 12000,
+   "bytes": 1075616,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 15.26
+   }
+  },
+  "F_tex512_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 12000,
+   "bytes": 1075616,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 15.26
+   }
+  },
+  "F_thick2": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.14
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.35,
+   "tris": 12000,
+   "bytes": 1945256,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.987
+   },
+   "trellis_s": 30.0,
+   "total_s": 36.2,
+   "vram_peak_GB": 7.79,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_thick2_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.14
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.35,
+   "tris": 12000,
+   "bytes": 1945256,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.987
+   },
+   "trellis_s": 30.0,
+   "total_s": 36.2,
+   "vram_peak_GB": 7.79,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_swordsman_l1.png",
+   "prep_size": [
+    480,
+    544
+   ]
+  },
+  "F_thick": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.14
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.35,
+   "tris": 12000,
+   "bytes": 1954340,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.234
+   }
+  },
+  "F_thick_roman_figure_swordsman_l1": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.14
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.35,
+   "tris": 12000,
+   "bytes": 1954340,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 14.234
+   }
+  }
+ },
+ "roman_figure_bearer": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 3000,
+   "bytes": 165508,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 4.234
+   }
+  },
+  "B_nm44": {
+   "dims_xyz_glb": [
+    0.1764,
+    0.4,
+    0.1146
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.2865,
+   "tris": 12000,
+   "bytes": 1728588,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 6.816
+   },
+   "trellis_s": 25.0,
+   "total_s": 30.4,
+   "vram_peak_GB": 8.19,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_bearerNM_idle0.png",
+   "prep_size": [
+    240,
+    512
+   ]
+  },
+  "B_nm44_roman_figure_bearer": {
+   "dims_xyz_glb": [
+    0.1764,
+    0.4,
+    0.1146
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.2865,
+   "tris": 12000,
+   "bytes": 1728588,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 6.816
+   },
+   "trellis_s": 25.0,
+   "total_s": 30.4,
+   "vram_peak_GB": 8.19,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_bearerNM_idle0.png",
+   "prep_size": [
+    240,
+    512
+   ]
+  },
+  "B_nm": {
+   "dims_xyz_glb": [
+    0.2173,
+    0.4,
+    0.163
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.4075,
+   "tris": 12000,
+   "bytes": 1660216,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 4.583
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.4,
+   "vram_peak_GB": 8.47,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_bearerNM_idle0.png",
+   "prep_size": [
+    240,
+    512
+   ]
+  },
+  "B_nm_roman_figure_bearer": {
+   "dims_xyz_glb": [
+    0.2173,
+    0.4,
+    0.163
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.4075,
+   "tris": 12000,
+   "bytes": 1660216,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 4.583
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.4,
+   "vram_peak_GB": 8.47,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_bearerNM_idle0.png",
+   "prep_size": [
+    240,
+    512
+   ]
+  },
+  "B_same": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 12000,
+   "bytes": 1852012,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 10.854
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.2,
+   "vram_peak_GB": 7.97,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_bearer.png",
+   "prep_size": [
+    336,
+    544
+   ]
+  },
+  "B_same_roman_figure_bearer": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0017
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0042,
+   "tris": 12000,
+   "bytes": 1852012,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 10.854
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.2,
+   "vram_peak_GB": 7.97,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_bearer.png",
+   "prep_size": [
+    336,
+    544
+   ]
+  }
+ },
+ "roman_figure_lumberjack": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 3000,
+   "bytes": 159912,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 3.075
+   }
+  },
+  "L_same": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 12000,
+   "bytes": 1398768,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 7.877
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 8.46,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_lumberjack.png",
+   "prep_size": [
+    336,
+    528
+   ]
+  },
+  "L_same_roman_figure_lumberjack": {
+   "dims_xyz_glb": [
+    0.4,
+    0.4,
+    0.0018
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0045,
+   "tris": 12000,
+   "bytes": 1398768,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 7.877
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 8.46,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_figures/roman_figure_lumberjack.png",
+   "prep_size": [
+    336,
+    528
+   ]
+  }
+ },
+ "roman_figure_donkey": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.2187,
+    0.2711,
+    0.4
+   ],
+   "height": 0.2711,
+   "depth_over_height": 1.4755,
+   "tris": 3000,
+   "bytes": 218224,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 2.636
+   }
+  },
+  "D_prof": {
+   "dims_xyz_glb": [
+    0.271,
+    0.271,
+    0.002
+   ],
+   "height": 0.271,
+   "depth_over_height": 0.0074,
+   "tris": 12000,
+   "bytes": 2024060,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 11.694
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.4,
+   "vram_peak_GB": 8.46,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_donkey15_f76.png",
+   "prep_size": [
+    517,
+    363
+   ]
+  },
+  "D_prof_roman_figure_donkey": {
+   "dims_xyz_glb": [
+    0.271,
+    0.271,
+    0.002
+   ],
+   "height": 0.271,
+   "depth_over_height": 0.0074,
+   "tris": 12000,
+   "bytes": 2024060,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 11.694
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.4,
+   "vram_peak_GB": 8.46,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/fig_donkey15_f76.png",
+   "prep_size": [
+    517,
+    363
+   ]
+  },
+  "D_same": {
+   "dims_xyz_glb": [
+    0.2194,
+    0.271,
+    0.4049
+   ],
+   "height": 0.271,
+   "depth_over_height": 1.4941,
+   "tris": 12000,
+   "bytes": 1757388,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 3.509
+   },
+   "trellis_s": 35.0,
+   "total_s": 40.6,
+   "vram_peak_GB": 8.47,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_single/roman_figure_donkey.png",
+   "prep_size": [
+    544,
+    528
+   ]
+  },
+  "D_same_roman_figure_donkey": {
+   "dims_xyz_glb": [
+    0.2194,
+    0.271,
+    0.4049
+   ],
+   "height": 0.271,
+   "depth_over_height": 1.4941,
+   "tris": 12000,
+   "bytes": 1757388,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 3.509
+   },
+   "trellis_s": 35.0,
+   "total_s": 40.6,
+   "vram_peak_GB": 8.47,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_single/roman_figure_donkey.png",
+   "prep_size": [
+    544,
+    528
+   ]
+  }
+ },
+ "roman_item_sword": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.5,
+    0.4,
+    0.0122
+   ],
+   "height": 0.4,
+   "depth_over_height": 0.0305,
+   "tris": 2000,
+   "bytes": 109588,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 2.112
+   }
+  },
+  "I_same": {
+   "dims_xyz_glb": [
+    0.5,
+    0.3999,
+    0.0123
+   ],
+   "height": 0.3999,
+   "depth_over_height": 0.0308,
+   "tris": 8000,
+   "bytes": 647992,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 8.664
+   },
+   "trellis_s": 25.0,
+   "total_s": 28.8,
+   "vram_peak_GB": 7.79,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_sword.png",
+   "prep_size": [
+    518,
+    444
+   ]
+  },
+  "I_same_roman_item_sword": {
+   "dims_xyz_glb": [
+    0.5,
+    0.3999,
+    0.0123
+   ],
+   "height": 0.3999,
+   "depth_over_height": 0.0308,
+   "tris": 8000,
+   "bytes": 647992,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 8.664
+   },
+   "trellis_s": 25.0,
+   "total_s": 28.8,
+   "vram_peak_GB": 7.79,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_sword.png",
+   "prep_size": [
+    518,
+    444
+   ]
+  },
+  "S_gui": {
+   "dims_xyz_glb": [
+    0.5,
+    0.3133,
+    0.0332
+   ],
+   "height": 0.3133,
+   "depth_over_height": 0.106,
+   "tris": 8000,
+   "bytes": 552848,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 7.211
+   },
+   "trellis_s": 20.0,
+   "total_s": 23.4,
+   "vram_peak_GB": 8.45,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/item_sword_gui_alpha2.png",
+   "prep_size": [
+    522,
+    522
+   ]
+  },
+  "S_gui_roman_item_sword": {
+   "dims_xyz_glb": [
+    0.5,
+    0.3133,
+    0.0332
+   ],
+   "height": 0.3133,
+   "depth_over_height": 0.106,
+   "tris": 8000,
+   "bytes": 552848,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 7.211
+   },
+   "trellis_s": 20.0,
+   "total_s": 23.4,
+   "vram_peak_GB": 8.45,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/item_sword_gui_alpha2.png",
+   "prep_size": [
+    522,
+    522
+   ]
+  },
+  "S_lanczos": {
+   "dims_xyz_glb": [
+    0.5,
+    0.5,
+    0.0024
+   ],
+   "height": 0.5,
+   "depth_over_height": 0.0048,
+   "tris": 8000,
+   "bytes": 869092,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 8.66
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.1,
+   "vram_peak_GB": 8.2,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_sword.png",
+   "prep_size": [
+    512,
+    439
+   ]
+  },
+  "S_lanczos_roman_item_sword": {
+   "dims_xyz_glb": [
+    0.5,
+    0.5,
+    0.0024
+   ],
+   "height": 0.5,
+   "depth_over_height": 0.0048,
+   "tris": 8000,
+   "bytes": 869092,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 8.66
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.1,
+   "vram_peak_GB": 8.2,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_sword.png",
+   "prep_size": [
+    512,
+    439
+   ]
+  },
+  "S_r384": {
+   "dims_xyz_glb": [
+    0.5,
+    0.3997,
+    0.0116
+   ],
+   "height": 0.3997,
+   "depth_over_height": 0.029,
+   "tris": 8000,
+   "bytes": 693208,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 10.305
+   },
+   "trellis_s": 25.0,
+   "total_s": 29.8,
+   "vram_peak_GB": 8.27,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_sword.png",
+   "prep_size": [
+    518,
+    444
+   ]
+  },
+  "S_r384_roman_item_sword": {
+   "dims_xyz_glb": [
+    0.5,
+    0.3997,
+    0.0116
+   ],
+   "height": 0.3997,
+   "depth_over_height": 0.029,
+   "tris": 8000,
+   "bytes": 693208,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 10.305
+   },
+   "trellis_s": 25.0,
+   "total_s": 29.8,
+   "vram_peak_GB": 8.27,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_sword.png",
+   "prep_size": [
+    518,
+    444
+   ]
+  }
+ },
+ "roman_item_plank": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.5,
+    0.0648,
+    0.1397
+   ],
+   "height": 0.0648,
+   "depth_over_height": 2.1559,
+   "tris": 2000,
+   "bytes": 124876,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 1.079
+   }
+  },
+  "I_same": {
+   "dims_xyz_glb": [
+    0.5,
+    0.0643,
+    0.1397
+   ],
+   "height": 0.0643,
+   "depth_over_height": 2.1726,
+   "tris": 7998,
+   "bytes": 643068,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 2.522
+   },
+   "trellis_s": 25.0,
+   "total_s": 29.8,
+   "vram_peak_GB": 8.11,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_plank.png",
+   "prep_size": [
+    528,
+    416
+   ]
+  },
+  "I_same_roman_item_plank": {
+   "dims_xyz_glb": [
+    0.5,
+    0.0643,
+    0.1397
+   ],
+   "height": 0.0643,
+   "depth_over_height": 2.1726,
+   "tris": 7998,
+   "bytes": 643068,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 2.522
+   },
+   "trellis_s": 25.0,
+   "total_s": 29.8,
+   "vram_peak_GB": 8.11,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_plank.png",
+   "prep_size": [
+    528,
+    416
+   ]
+  }
+ },
+ "roman_item_bow": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.5,
+    0.4994,
+    0.4995
+   ],
+   "height": 0.4994,
+   "depth_over_height": 1.0002,
+   "tris": 2000,
+   "bytes": 140816,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 3.375
+   }
+  },
+  "Bow_gui_roman_item_bow": {
+   "dims_xyz_glb": [
+    0.5,
+    0.1265,
+    0.0217
+   ],
+   "height": 0.1265,
+   "depth_over_height": 0.1715,
+   "tris": 8000,
+   "bytes": 345692,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 1.616
+   },
+   "trellis_s": 20.0,
+   "total_s": 22.9,
+   "vram_peak_GB": 8.5,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2b/inputs_raw/item_bow_gui_alpha.png",
+   "prep_size": [
+    522,
+    522
+   ]
+  },
+  "I_same": {
+   "dims_xyz_glb": [
+    0.5,
+    0.4995,
+    0.4994
+   ],
+   "height": 0.4995,
+   "depth_over_height": 0.9998,
+   "tris": 8000,
+   "bytes": 782224,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 6.32
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 8.53,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_bow.png",
+   "prep_size": [
+    532,
+    380
+   ]
+  },
+  "I_same_roman_item_bow": {
+   "dims_xyz_glb": [
+    0.5,
+    0.4995,
+    0.4994
+   ],
+   "height": 0.4995,
+   "depth_over_height": 0.9998,
+   "tris": 8000,
+   "bytes": 782224,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 6.32
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 8.53,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_items/roman_item_bow.png",
+   "prep_size": [
+    532,
+    380
+   ]
+  }
+ },
+ "nature_tree_0": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.0041
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.0046,
+   "tris": 3000,
+   "bytes": 176044,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 6.516
+   }
+  },
+  "T025_nature_tree_0": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.225
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.25,
+   "tris": 20000,
+   "bytes": 2827836,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.955
+   }
+  },
+  "T_same": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.0041
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.0046,
+   "tris": 20000,
+   "bytes": 2650236,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.955
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 8.08,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_nature/nature_tree_0.png",
+   "prep_size": [
+    510,
+    576
+   ]
+  },
+  "T_same_nature_tree_0": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.0041
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.0046,
+   "tris": 20000,
+   "bytes": 2650236,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.955
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.3,
+   "vram_peak_GB": 8.08,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_nature/nature_tree_0.png",
+   "prep_size": [
+    510,
+    576
+   ]
+  },
+  "T_thick": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.45
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.5,
+   "tris": 20000,
+   "bytes": 2829532,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.955
+   }
+  },
+  "T_thick_nature_tree_0": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.45
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.5,
+   "tris": 20000,
+   "bytes": 2829532,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 15.955
+   }
+  }
+ },
+ "nature_tree_5": {
+  "baseline": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.0038
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.0042,
+   "tris": 3000,
+   "bytes": 178512,
+   "texture": {
+    "size": [
+     512,
+     512
+    ],
+    "sharpness512": 6.966
+   }
+  },
+  "T_same": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.0039
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.0043,
+   "tris": 20000,
+   "bytes": 2462544,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 13.556
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.4,
+   "vram_peak_GB": 8.03,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_nature/nature_tree_5.png",
+   "prep_size": [
+    432,
+    536
+   ]
+  },
+  "T_same_nature_tree_5": {
+   "dims_xyz_glb": [
+    0.9,
+    0.9,
+    0.0039
+   ],
+   "height": 0.9,
+   "depth_over_height": 0.0043,
+   "tris": 20000,
+   "bytes": 2462544,
+   "texture": {
+    "size": [
+     1024,
+     1024
+    ],
+    "sharpness512": 13.556
+   },
+   "trellis_s": 30.0,
+   "total_s": 35.4,
+   "vram_peak_GB": 8.03,
+   "sprite": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/roman/sprites_nature/nature_tree_5.png",
+   "prep_size": [
+    432,
+    536
+   ]
+  }
+ }
+}
