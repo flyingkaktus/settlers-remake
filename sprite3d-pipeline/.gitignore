@@ -1,0 +1,12 @@
+# Regenerable intermediates (627 MB work dir, raw TRELLIS output, renders, extracted sprites)
+output/work/
+output/roman/work/
+output/raw/
+output/processed/
+output/renders/
+output/roman/sprites/
+output/roman/sprites_buildings/
+output/roman/sprites_figures/
+output/roman/sprites_items/
+exporter/classes/
+__pycache__/

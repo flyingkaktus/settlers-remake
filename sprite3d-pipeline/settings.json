@@ -1,0 +1,90 @@
+{
+ "asset": {
+  "source": "exported-assets/amazon-lumberjack-final.png",
+  "sha256": "afe111d5e8db4c9deaf5d397d3a0db3c8b4afddba21d76caf43da95229bfcaf1",
+  "size_px": [
+   74,
+   130
+  ],
+  "provenance": "Im Repo committet in cc858f66d ('feat: testen von neuen grafiken', Repo-Owner). Gebäudedaten: jsettlers.common/.../amazon/lumberjack.xml (Bild amazon_lumberjack_lumberjack, FINAL). Kein externes Lizenzdokument im Repo; nur lokaler Prototyp-Test, keine Weitergabe.",
+  "shadow": "exported-assets/amazon-lumberjack-final_shadow.png separat, NICHT in Objektmaske komponiert"
+ },
+ "input_prep": {
+  "method": "ganzzahlig x4 Nearest Neighbor, Transparenz erhalten",
+  "file": "output/input/lumberjack_transparent_x4.png",
+  "size_px": [
+   296,
+   520
+  ],
+  "sha256": "a1f30763b3fdbc8ff2a3544a813e3cda5ccfbfaf3d119fc2f3761842636ba2e3"
+ },
+ "comfyui": {
+  "url": "http://127.0.0.1:8190",
+  "workflow": "TRELLIS.2 - Mesh bereinigen.json (lokal gespeichert)",
+  "geometry_stage": "512 (ImageCropToMask 512x512, pad 1.1)",
+  "seed": 43,
+  "remesh": {
+   "node": "Remesh Mesh (Narrow-Band DC)",
+   "resolution": 256,
+   "sign_mode": "solid",
+   "fill": 20.0,
+   "qef": false,
+   "band": 1.0,
+   "project_back": 0.0,
+   "fix_poles": true,
+   "smooth_iters": 3,
+   "drop_small_components": 0.01
+  },
+  "after_remesh": {
+   "decimate": "60000 midpoint",
+   "unwrap": "pec, 1024, padding 1, weld 0.0002",
+   "bake_texture": 1024,
+   "smooth_normals_crease_angle": 180
+  },
+  "model_file": "trellis_2_int8_convrot.safetensors",
+  "prompt_id": "bd8a3f5c-6ce6-4cf1-b787-e51e5fc06c34",
+  "api_prompt": "output/raw/trellis_api_prompt.json"
+ },
+ "blender": {
+  "process": "output/processed/processed_notexswap.glb",
+  "target_faces": 8000,
+  "island_removal": "positions-verschweißte Komponenten <4% der Hauptkomponente entfernt (Stumpf-Insel, 1832/60000 Faces)",
+  "normalize": "Footprint-Breite 2 Tiles, Boden z=0, xy zentriert",
+  "dimensions_tiles": [
+   2.0,
+   1.894,
+   2.822
+  ]
+ },
+ "texture": {
+  "variant_chosen": "256er Basis, Palette 32 Farben nur aus opaken Sprite-Pixeln (Median-Cut), BOX-Downscale, NN-x4 auf 1024",
+  "file": "output/processed/texture_pixel256.png",
+  "filter_in_game": "NEAREST",
+  "compared_against": "128er/24-Farben-Variante (zu verwaschen) und gebackene 1024er Textur (proc8k-Renders)"
+ },
+ "final_glb": {
+  "file": "output/final/amazon_lumberjack_3d.glb",
+  "bytes": 479140,
+  "sha256": "40af80dc0e302c9678051aac679639611d81dde0493bad60745c5079fa76a44f",
+  "qa": {
+   "faces": 8000,
+   "boundary_edges_welded": 0,
+   "nonmanifold_edges_welded": 0,
+   "islands": 1,
+   "textures": "1024x1024 (Basis 256, NN)"
+  }
+ },
+ "google_banana_3": {
+  "used": false,
+  "reason": "Kein konkreter Mangel der 2D-Referenz: Front/Seite aus Sprite ableitbar, Rückseite plausibel ergänzt. Keine Kosten entstanden."
+ },
+ "game_test": {
+  "map": "maps/test/productiontest.rmap (enthält LUMBERJACK-Gebäude)",
+  "building_tile": [
+   73,
+   228
+  ],
+  "camera_start": "Gebäude +4.2/+4.2 Tiles, Augenhöhe 3.2 über Gelände",
+  "toggle": "F9 im laufenden Spiel (Desktop); QA-Lauf per jsettlers.fp.autostart + autostart.frames"
+ }
+}
