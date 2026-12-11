@@ -83,13 +83,18 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	}
 
 	private LoadedTypeModel loadTypeModel(jsettlers.common.player.ECivilisation civ, EBuildingType type) {
-		String key = civ + "_" + type;
+		if (civ != jsettlers.common.player.ECivilisation.ROMAN) return null;
+		return loadModelFile("roman_building_" + type.name().toLowerCase(Locale.ROOT));
+	}
+
+	private LoadedTypeModel loadModelFile(String baseName) {
+		String key = "FILE_" + baseName;
 		if (typeCache.containsKey(key)) return typeCache.get(key);
 		LoadedTypeModel result = null;
 		try {
-			if (civ == jsettlers.common.player.ECivilisation.ROMAN) {
+			{
 				Path p = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"))
-						.resolve("roman_building_" + type.name().toLowerCase(Locale.ROOT) + ".glb");
+						.resolve(baseName + ".glb");
 				if (java.nio.file.Files.exists(p)) {
 					GlbLoader.Model m = GlbLoader.load(p);
 					result = new LoadedTypeModel();
@@ -539,6 +544,68 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				glUniform1i(uUseTex, 0);
 			}
 			glDrawElements(GL_TRIANGLES, modelIndexCount, GL_UNSIGNED_INT, 0);
+		}
+
+		// Figures and item stacks in the patch (real positions, interpolated for walkers)
+		for (int ty = minTy; ty <= maxTy; ty++) {
+			for (int tx = minTx; tx <= maxTx; tx++) {
+				jsettlers.common.movable.IGraphicsMovable mv = map.getMovableAt(tx, ty);
+				if (mv != null && !mv.getMovableType().isShip() && mv.getPlayer() != null
+						&& mv.getPlayer().getCivilisation() == jsettlers.common.player.ECivilisation.ROMAN) {
+					LoadedTypeModel lm = loadModelFile("roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT));
+					if (lm != null) {
+						float ex = tx, ey = ty;
+						float eh = terrainHeight(map, tx, ty);
+						if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+							jsettlers.common.movable.EDirection inv = mv.getDirection().getInverseDirection();
+							float f = 1f - mv.getMoveProgress();
+							ex += inv.gridDeltaX * f;
+							ey += inv.gridDeltaY * f;
+							eh = terrainHeight(map, Math.round(ex), Math.round(ey));
+						}
+						float figYaw = Float.parseFloat(System.getProperty("jsettlers.fp.figureYawDeg", "215"));
+						Matrix4f mm = new Matrix4f().translate(ex + 0.5f, eh, ey + 0.5f)
+								.rotateY((float) Math.toRadians(figYaw));
+						glUniformMatrix4fv(uModel, false, mm.get(direct16()));
+						glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
+						glBindVertexArray(lm.vao);
+						if (lm.texture != -1) {
+							glActiveTexture(GL_TEXTURE0);
+							glBindTexture(GL_TEXTURE_2D, lm.texture);
+							glUniform1i(uUseTex, 1);
+						} else {
+							glUniform1i(uUseTex, 0);
+						}
+						glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+					}
+				}
+				IMapObject so = map.getVisibleMapObjectsAt(tx, ty);
+				while (so != null) {
+					if (so.getObjectType() == EMapObjectType.STACK_OBJECT && so instanceof jsettlers.common.mapobject.IStackMapObject) {
+						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
+						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
+							LoadedTypeModel lm = loadModelFile("roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT));
+							if (lm != null) {
+								float gz = terrainHeight(map, tx, ty);
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+										.rotateY((float) Math.toRadians(modelYaw));
+								glUniformMatrix4fv(uModel, false, mm.get(direct16()));
+								glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
+								glBindVertexArray(lm.vao);
+								if (lm.texture != -1) {
+									glActiveTexture(GL_TEXTURE0);
+									glBindTexture(GL_TEXTURE_2D, lm.texture);
+									glUniform1i(uUseTex, 1);
+								} else {
+									glUniform1i(uUseTex, 0);
+								}
+								glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+							}
+						}
+					}
+					so = so.getNextObject();
+				}
+			}
 		}
 		glBindVertexArray(0);
 		glUseProgram(0);

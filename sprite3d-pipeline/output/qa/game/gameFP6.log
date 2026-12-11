@@ -1,0 +1,13 @@
+Argument: settlers-folder -> /home/pluto/Dokumente/repos/settlers-remake/local-data/s3-ultimate/app
+Argument: maps -> /home/pluto/Dokumente/repos/settlers-remake/maps/release
+Argument: settlers-folder-version-id -> default
+Source: (file:/home/pluto/Dokumente/repos/settlers-remake/jsettlers.main.swing/build/libs/JSettlers.jar <no signer certificates>)
+Warning: Could not load LocaleSuffix [locale=de_DE, useCountry=true]. Falling back to next file.
+[ALSOFT] (EE) Failed to set real-time priority for thread: Vorgang nicht zulässig (1)
+[ALSOFT] (EE) Failed to set real-time priority for thread: Vorgang nicht zulässig (1)
+[LWJGL] Failed to load a library. Possible solutions:
+	a) Install the library or the driver that provides the library.
+	b) Ensure that the library is accessible from the system library paths.
+[LWJGL] Enable debug mode with -Dorg.lwjgl.util.Debug=true for better diagnostics.
+[LWJGL] Enable the SharedLibraryLoader debug mode with -Dorg.lwjgl.util.DebugLoader=true for better diagnostics.
+created player settings: [PlayerSetting{available=true, teamId=0, civilisation=ROMAN, playerType=HUMAN}, PlayerSetting{available=true, teamId=1, civilisation=ROMAN, playerType=AI_EASY}, PlayerSetting{available=true, teamId=2, civilisation=ROMAN, playerType=AI_HARD}, PlayerSetting{available=true, teamId=3, civilisation=ROMAN, playerType=AI_VERY_HARD}, PlayerSetting{available=true, teamId=4, civilisation=ROMAN, playerType=AI_VERY_EASY}, PlayerSetting{available=true, teamId=5, civilisation=ROMAN, playerType=AI_EASY}, PlayerSetting{available=true, teamId=6, civilisation=ROMAN, playerType=AI_HARD}, PlayerSetting{available=true, teamId=7, civilisation=ROMAN, playerType=AI_VERY_HARD}, PlayerSetting{available=true, teamId=8, civilisation=ROMAN, playerType=AI_VERY_EASY}, PlayerSetting{available=true, teamId=9, civilisation=ROMAN, playerType=AI_EASY}]

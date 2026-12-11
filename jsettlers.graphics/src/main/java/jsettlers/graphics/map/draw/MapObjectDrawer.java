@@ -867,6 +867,10 @@ public class MapObjectDrawer {
 		if (fogStatus <= CommonConstants.FOG_OF_WAR_EXPLORED) {
 			return; // break
 		}
+		// Bird-view 3D prototype: figures with a GLB model are drawn by IBird3DRenderer instead of sprites.
+		if (FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasFigureModel(movable)) {
+			return;
+		}
 		boolean isUndercover = false;
 		if(!CommonConstants.CONTROL_ALL && localPlayer != null &&
 				movable.getMovableType() == EMovableType.THIEF &&
@@ -1276,7 +1280,7 @@ public class MapObjectDrawer {
 	 */
 	private void drawStack(int x, int y, IStackMapObject object, float color) {
 		byte elements = object.getSize();
-		if (elements > 0) {
+		if (elements > 0 && !(FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasItemModel(object.getMaterialType()))) {
 			drawStackAtScreen(x, y, object.getMaterialType(), elements, color);
 		}
 	}

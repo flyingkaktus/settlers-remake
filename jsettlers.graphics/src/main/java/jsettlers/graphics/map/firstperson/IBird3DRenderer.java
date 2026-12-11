@@ -3,6 +3,8 @@ package jsettlers.graphics.map.firstperson;
 import go.graphics.GLDrawContext;
 import jsettlers.common.buildings.EBuildingType;
 import jsettlers.common.map.IGraphicsGrid;
+import jsettlers.common.material.EMaterialType;
+import jsettlers.common.movable.IGraphicsMovable;
 import jsettlers.common.player.ECivilisation;
 import jsettlers.graphics.map.MapDrawContext;
 
@@ -14,6 +16,12 @@ import jsettlers.graphics.map.MapDrawContext;
 public interface IBird3DRenderer {
 
 	boolean hasModel(ECivilisation civilisation, EBuildingType type);
+
+	/** True if this movable (settler/animal) has a GLB figure model and its sprite should be skipped. */
+	boolean hasFigureModel(IGraphicsMovable movable);
+
+	/** True if this material stack has a GLB item model and its sprite should be skipped. */
+	boolean hasItemModel(EMaterialType material);
 
 	void drawBird3D(GLDrawContext gl, MapDrawContext context, IGraphicsGrid map, int width, int height);
 }

@@ -84,6 +84,93 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		return civilisation == ECivilisation.ROMAN && Files.exists(modelPath(type));
 	}
 
+	private Path figurePath(jsettlers.common.movable.IGraphicsMovable movable) {
+		return modelsDir.resolve("roman_figure_" + movable.getMovableType().name().toLowerCase(Locale.ROOT) + ".glb");
+	}
+
+	private Path itemPath(jsettlers.common.material.EMaterialType material) {
+		return modelsDir.resolve("roman_item_" + material.name().toLowerCase(Locale.ROOT) + ".glb");
+	}
+
+	@Override
+	public boolean hasFigureModel(jsettlers.common.movable.IGraphicsMovable movable) {
+		try {
+			if (movable == null || movable.getMovableType() == null || movable.getMovableType().isShip()) return false;
+			if (movable.getPlayer() == null || movable.getPlayer().getCivilisation() != ECivilisation.ROMAN) return false;
+			return Files.exists(figurePath(movable));
+		} catch (Throwable t) {
+			return false;
+		}
+	}
+
+	@Override
+	public boolean hasItemModel(jsettlers.common.material.EMaterialType material) {
+		return material != null && material.getStackIndex() > 0 && Files.exists(itemPath(material));
+	}
+
+	private final Map<String, LoadedModel> fileCache = new HashMap<>();
+
+	private LoadedModel loadFile(String baseName) throws Exception {
+		LoadedModel cached = fileCache.get(baseName);
+		if (cached != null) return cached;
+		GlbLoader.Model model = GlbLoader.load(modelsDir.resolve(baseName + ".glb"));
+		LoadedModel lm = new LoadedModel();
+		lm.vao = glGenVertexArrays();
+		glBindVertexArray(lm.vao);
+		upload(model.positions, 0, 3);
+		upload(model.normals != null ? model.normals : new float[model.positions.length], 1, 3);
+		upload(model.uvs != null ? model.uvs : new float[model.positions.length / 3 * 2], 2, 2);
+		int colVbo = glGenBuffers(); glBindBuffer(GL_ARRAY_BUFFER, colVbo);
+		float[] white = new float[model.positions.length / 3 * 4];
+		java.util.Arrays.fill(white, 1f);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(white.length); fb.put(white); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 16, 0);
+		int ibo = glGenBuffers(); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+		IntBuffer ib = BufferUtils.createIntBuffer(model.indices.length); ib.put(model.indices); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		lm.indexCount = model.indices.length;
+		glBindVertexArray(0);
+		if (model.imageBytes != null) {
+			BufferedImage img = ImageIO.read(new ByteArrayInputStream(model.imageBytes));
+			if (img != null) {
+				int tex = glGenTextures();
+				glBindTexture(GL_TEXTURE_2D, tex);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+				int w = img.getWidth(), h = img.getHeight();
+				ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+				for (int y = 0; y < h; y++)
+					for (int x = 0; x < w; x++) {
+						int argb = img.getRGB(x, y);
+						px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+						px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+					}
+				px.flip();
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+				lm.texture = tex;
+			}
+		}
+		fileCache.put(baseName, lm);
+		return lm;
+	}
+
+	private void drawLoaded(LoadedModel lm, Matrix4f proj, Matrix4f modelMat) {
+		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(modelMat).get(direct16()));
+		glBindVertexArray(lm.vao);
+		if (lm.texture != -1) {
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, lm.texture);
+			glUniform1i(uUseTex, 1);
+		} else {
+			glUniform1i(uUseTex, 0);
+		}
+		glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+	}
+
 	@Override
 	public void drawBird3D(GLDrawContext gl, MapDrawContext context, IGraphicsGrid map, int width, int height) {
 		if (!(gl instanceof LWJGLDrawContext) || initFailed) {
@@ -209,6 +296,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		int maxY = Math.min(map.getHeight() - 1, rect.getMinY() + rect.getHeight());
 
 		List<Placed> placed = new ArrayList<>();
+		List<jsettlers.common.movable.IGraphicsMovable> figures = new ArrayList<>();
+		List<Object[]> stacks = new ArrayList<>(); // [material, x, y, size]
 		for (int y = minY; y <= maxY; y++) {
 			for (int x = minX; x <= maxX; x++) {
 				IMapObject o = map.getVisibleMapObjectsAt(x, y);
@@ -218,12 +307,19 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 						if (b.getStateProgress() >= 0.99f && hasModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType())) {
 							placed.add(new Placed(b, x, y));
 						}
+					} else if (o.getObjectType() == EMapObjectType.STACK_OBJECT && o instanceof jsettlers.common.mapobject.IStackMapObject) {
+						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) o;
+						if (st.getSize() > 0 && hasItemModel(st.getMaterialType())) {
+							stacks.add(new Object[]{st.getMaterialType(), x, y, (int) st.getSize()});
+						}
 					}
 					o = o.getNextObject();
 				}
+				jsettlers.common.movable.IGraphicsMovable mv = map.getMovableAt(x, y);
+				if (mv != null && hasFigureModel(mv)) figures.add(mv);
 			}
 		}
-		if (placed.isEmpty()) return;
+		if (placed.isEmpty() && figures.isEmpty() && stacks.isEmpty()) return;
 		placed.sort(Comparator.comparingInt(p -> p.x + p.y));
 
 		float yaw = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.yawDeg", "35")));
@@ -272,6 +368,54 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				glUniform1i(uUseTex, 0);
 			}
 			glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+		}
+
+		// Figures (settlers/animals) at their interpolated walking positions
+		float figScaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureScaleMul", "3.2"));
+		float figYaw = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureYawDeg", "215"));
+		for (jsettlers.common.movable.IGraphicsMovable mv : figures) {
+			jsettlers.common.position.ShortPoint2D pos = mv.getPosition();
+			float ex = pos.x, ey = pos.y;
+			float eh = map.getVisibleHeightAt(pos.x, pos.y);
+			if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+				jsettlers.common.movable.EDirection inv = mv.getDirection().getInverseDirection();
+				float f = 1f - mv.getMoveProgress();
+				ex += inv.gridDeltaX * f;
+				ey += inv.gridDeltaY * f;
+				int tx2 = Math.max(0, Math.min(map.getWidth() - 1, Math.round(ex)));
+				int ty2 = Math.max(0, Math.min(map.getHeight() - 1, Math.round(ey)));
+				eh = eh + f * (map.getVisibleHeightAt(tx2, ty2) - eh);
+			}
+			float drawX = context.getConverter().getViewX(ex, ey, eh);
+			float drawY = context.getConverter().getViewY(ex, ey, eh);
+			float px = (drawX - left) * zoom;
+			float py = flipY * (drawY - bottom) * zoom;
+			float s = DrawConstants.DISTANCE_X * zoom * figScaleMul;
+			Matrix4f modelMat = new Matrix4f()
+					.translate(px, py, 0)
+					.rotateX(pitch)
+					.rotateY((float) Math.toRadians(figYaw))
+					.scale(s);
+			drawLoaded(loadFile("roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT)), proj, modelMat);
+		}
+
+		// Item stacks
+		float itemScaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemScaleMul", "2.2"));
+		for (Object[] st : stacks) {
+			jsettlers.common.material.EMaterialType mat = (jsettlers.common.material.EMaterialType) st[0];
+			int sx = (Integer) st[1], sy = (Integer) st[2];
+			float tileH = map.getVisibleHeightAt(sx, sy);
+			float drawX = context.getConverter().getViewX(sx + 0.5f, sy + 0.5f, tileH);
+			float drawY = context.getConverter().getViewY(sx + 0.5f, sy + 0.5f, tileH);
+			float px = (drawX - left) * zoom;
+			float py = flipY * (drawY - bottom) * zoom;
+			float s = DrawConstants.DISTANCE_X * zoom * itemScaleMul;
+			Matrix4f modelMat = new Matrix4f()
+					.translate(px, py, 0)
+					.rotateX(pitch)
+					.rotateY(yaw)
+					.scale(s);
+			drawLoaded(loadFile("roman_item_" + mat.name().toLowerCase(Locale.ROOT)), proj, modelMat);
 		}
 		glBindVertexArray(0);
 		glUseProgram(0);
