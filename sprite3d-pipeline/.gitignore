@@ -10,3 +10,9 @@ output/roman/sprites_figures/
 output/roman/sprites_items/
 exporter/classes/
 __pycache__/
+output/workflow-v2/work/
+output/workflow-v2/work-batch/
+output/workflow-v2/inputs/
+output/workflow-v2/final/
+output/workflow-v2/final-gain/
+output/workflow-v2/renders/

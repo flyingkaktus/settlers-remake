@@ -1,0 +1,23 @@
+{
+ "roman_building_castle": {
+  "name": "roman_building_castle",
+  "status": "ok",
+  "prompt_id": "4be92129-473c-4610-bca2-414760f74a5d",
+  "trellis_duration_s": 75.1,
+  "total_s": 80.7,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 1,
+  "island_count": 1,
+  "bytes": 3732696,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ }
+}

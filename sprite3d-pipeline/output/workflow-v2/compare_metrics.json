@@ -1,0 +1,92 @@
+[
+ {
+  "building": "roman_building_castle",
+  "sprite_mean_rgb": [
+   95.1,
+   68.4,
+   42.1
+  ],
+  "base_fg_mean_rgb": [
+   94.5,
+   83.6,
+   67.2
+  ],
+  "base_fg_pixels": 34725,
+  "base_color_dist_to_sprite": 29.3,
+  "v2_fg_mean_rgb": [
+   63.4,
+   50.2,
+   38.6
+  ],
+  "v2_fg_pixels": 34950,
+  "v2_color_dist_to_sprite": 36.8,
+  "v2_texture_sharpness_2048crop": 6.65,
+  "base_texture_sharpness_pixelcrop": 3.14,
+  "v2_faces": 40000,
+  "v2_bytes": 3740772,
+  "base_faces": 8000,
+  "base_bytes": 531276,
+  "v2_trellis_duration_s": 75.1,
+  "v2_vram_peak_used_gb": 8.69
+ },
+ {
+  "building": "roman_building_lumberjack",
+  "sprite_mean_rgb": [
+   140.3,
+   94.4,
+   13.3
+  ],
+  "base_fg_mean_rgb": [
+   104.2,
+   86.6,
+   43.0
+  ],
+  "base_fg_pixels": 15396,
+  "base_color_dist_to_sprite": 47.4,
+  "v2_fg_mean_rgb": [
+   79.5,
+   56.1,
+   26.7
+  ],
+  "v2_fg_pixels": 15254,
+  "v2_color_dist_to_sprite": 73.1,
+  "v2_texture_sharpness_2048crop": 3.63,
+  "base_texture_sharpness_pixelcrop": 3.58,
+  "v2_faces": 39998,
+  "v2_bytes": 3008116,
+  "base_faces": 8000,
+  "base_bytes": 469292,
+  "v2_trellis_duration_s": 45.0,
+  "v2_vram_peak_used_gb": 8.65
+ },
+ {
+  "building": "roman_building_small_livinghouse",
+  "sprite_mean_rgb": [
+   107.7,
+   49.0,
+   19.9
+  ],
+  "base_fg_mean_rgb": [
+   83.5,
+   65.2,
+   43.2
+  ],
+  "base_fg_pixels": 26761,
+  "base_color_dist_to_sprite": 37.2,
+  "v2_fg_mean_rgb": [
+   45.8,
+   32.4,
+   27.4
+  ],
+  "v2_fg_pixels": 26842,
+  "v2_color_dist_to_sprite": 64.5,
+  "v2_texture_sharpness_2048crop": 2.35,
+  "base_texture_sharpness_pixelcrop": 2.19,
+  "v2_faces": 40000,
+  "v2_bytes": 2861936,
+  "base_faces": 8000,
+  "base_bytes": 428908,
+  "v2_trellis_duration_s": 50.2,
+  "v2_vram_peak_used_gb": 8.17
+ }
+]
