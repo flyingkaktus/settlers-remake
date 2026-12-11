@@ -1,0 +1,510 @@
+{
+ "roman_building_baker": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_big_temple": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_big_livinghouse": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_barrack": {
+  "status": "rework",
+  "aspects": [
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_building_castle": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_big_tower": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_charcoal_burner": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_coalmine": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_dockyard": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_donkey_farm": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_fisher": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_farm": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_forester": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_goldmelt": {
+  "status": "rework",
+  "aspects": [
+   "Textur"
+  ],
+  "note": ""
+ },
+ "roman_building_harbor": {
+  "status": "rework",
+  "aspects": [
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_building_goldmine": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_hospital": {
+  "status": "rework",
+  "aspects": [
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_building_ironmelt": {
+  "status": "rework",
+  "aspects": [
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_building_lookout_tower": {
+  "status": "rework",
+  "aspects": [
+   "Textur",
+   "Form",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_building_ironmine": {
+  "status": "rework",
+  "aspects": [
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_building_lumberjack": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_market_place": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_mill": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_medium_livinghouse": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_pig_farm": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_sawmill": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_slaughterhouse": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_small_livinghouse": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_stock": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_stonecutter": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_toolsmith": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_temple": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_tower": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_waterworks": {
+  "status": "rework",
+  "aspects": [
+   "Textur"
+  ],
+  "note": ""
+ },
+ "roman_building_weaponsmith": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_building_winegrower": {
+  "status": "ok",
+  "aspects": [],
+  "note": ""
+ },
+ "roman_figure_bearer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_baker": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_bowman_l1": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_bowman_l2": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_bowman_l3": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_charcoal_burner": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_digger": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_dockworker": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_donkey": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_donkey_farmer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Farbe",
+   "Textur"
+  ],
+  "note": ""
+ },
+ "roman_figure_farmer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_fisherman": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_forester": {
+  "status": "rework",
+  "aspects": [
+   "Textur",
+   "Farbe",
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_figure_geologist": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_healer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_lumberjack": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_mage": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Farbe",
+   "Textur"
+  ],
+  "note": ""
+ },
+ "roman_figure_melter": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_miner": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_miller": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_pig_farmer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_pikeman_l1": {
+  "status": "rework",
+  "aspects": [
+   "Textur",
+   "Farbe",
+   "Form"
+  ],
+  "note": ""
+ },
+ "roman_figure_pikeman_l3": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_pikeman_l2": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe"
+  ],
+  "note": ""
+ },
+ "roman_figure_pioneer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe",
+   "Position",
+   "Sonstiges"
+  ],
+  "note": ""
+ },
+ "roman_figure_sawmiller": {
+  "status": "rework",
+  "aspects": [
+   "Textur",
+   "Farbe",
+   "Form",
+   "Position",
+   "Sonstiges"
+  ],
+  "note": ""
+ },
+ "roman_figure_smith": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe",
+   "Größe",
+   "Position",
+   "Sonstiges"
+  ],
+  "note": ""
+ },
+ "roman_figure_slaughterer": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Sonstiges",
+   "Textur",
+   "Farbe",
+   "Größe",
+   "Position"
+  ],
+  "note": ""
+ },
+ "roman_figure_stonecutter": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe",
+   "Größe",
+   "Position",
+   "Sonstiges"
+  ],
+  "note": ""
+ },
+ "roman_figure_swordsman_l1": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Sonstiges",
+   "Textur",
+   "Farbe",
+   "Größe",
+   "Position"
+  ],
+  "note": ""
+ },
+ "roman_item_axe": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Farbe",
+   "Größe",
+   "Textur",
+   "Position",
+   "Sonstiges"
+  ],
+  "note": ""
+ },
+ "roman_item_ballista_ammo": {
+  "status": "rework",
+  "aspects": [
+   "Form",
+   "Textur",
+   "Farbe",
+   "Größe",
+   "Position",
+   "Sonstiges"
+  ],
+  "note": ""
+ }
+}

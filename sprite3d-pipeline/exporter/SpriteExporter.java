@@ -9,6 +9,7 @@ import java.util.List;
 import javax.imageio.ImageIO;
 
 import jsettlers.graphics.image.sequence.Sequence;
+import jsettlers.graphics.image.SettlerImage;
 import jsettlers.graphics.image.SingleImage;
 import jsettlers.graphics.map.draw.ImageProvider;
 
@@ -55,7 +56,7 @@ public class SpriteExporter {
 					log.println(name + "\tEMPTY\t0\t0"); fail++; continue;
 				}
 				int w = img.getWidth(), h = img.getHeight();
-				BufferedImage bi = img.convertToBufferedImage(); // handles ABGR->ARGB rotation
+				BufferedImage bi = composite(img); // handles ABGR->ARGB rotation; SettlerImage: base+torso
 				ImageIO.write(bi, "PNG", new File(outDir, name + ".png"));
 				log.println(name + "\tOK\t" + w + "\t" + h); ok++;
 			} catch (Throwable t) {
@@ -64,5 +65,32 @@ public class SpriteExporter {
 		}
 		log.close();
 		System.out.println("EXPORT_DONE ok=" + ok + " fail=" + fail + " out=" + outDir);
+	}
+
+	/**
+	 * Full sprite as the game shows it: for SettlerImage, composite the torso
+	 * overlay under the base image using both offsets (shadow excluded).
+	 * The plain base image alone has transparent holes where the torso sits.
+	 */
+	static BufferedImage composite(SingleImage img) {
+		BufferedImage base = img.convertToBufferedImage();
+		if (!(img instanceof SettlerImage)) {
+			return base;
+		}
+		SettlerImage settler = (SettlerImage) img;
+		SingleImage torso = settler.getTorso();
+		if (torso == null || torso.getWidth() <= 0 || torso.getHeight() <= 0) {
+			return base;
+		}
+		int minX = Math.min(img.getOffsetX(), torso.getOffsetX());
+		int minY = Math.min(img.getOffsetY(), torso.getOffsetY());
+		int maxX = Math.max(img.getOffsetX() + img.getWidth(), torso.getOffsetX() + torso.getWidth());
+		int maxY = Math.max(img.getOffsetY() + img.getHeight(), torso.getOffsetY() + torso.getHeight());
+		BufferedImage canvas = new BufferedImage(maxX - minX, maxY - minY, BufferedImage.TYPE_INT_ARGB);
+		java.awt.Graphics2D g = canvas.createGraphics();
+		g.drawImage(torso.convertToBufferedImage(), torso.getOffsetX() - minX, torso.getOffsetY() - minY, null);
+		g.drawImage(base, img.getOffsetX() - minX, img.getOffsetY() - minY, null);
+		g.dispose();
+		return canvas;
 	}
 }

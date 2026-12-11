@@ -63,7 +63,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		}
 		return footprints;
 	}
-	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1;
+	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1;
+	private int quadVao = -1;
+	private final Map<String, Integer> spriteTexCache = new HashMap<>();
+	private final Map<String, int[]> spriteDimCache = new HashMap<>();
 	private boolean initFailed = false;
 	private boolean loggedOnce = false;
 
@@ -92,12 +95,28 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		return modelsDir.resolve("roman_item_" + material.name().toLowerCase(Locale.ROOT) + ".glb");
 	}
 
+	/** Sprite PNG for a base name under models/sprites/ or models/../sprites_banana_all/. */
+	private Path spritePath(String baseName) {
+		Path p = modelsDir.resolve("sprites").resolve(baseName + ".png");
+		if (Files.exists(p)) return p;
+		Path q = modelsDir.getParent() != null ? modelsDir.getParent().resolve("sprites_banana_all").resolve(baseName + ".png") : null;
+		return q != null && Files.exists(q) ? q : p;
+	}
+
+	private boolean spriteExists(String baseName) {
+		return Files.exists(spritePath(baseName));
+	}
+
+	static boolean isGlbItem(jsettlers.common.material.EMaterialType material) {
+		return material == jsettlers.common.material.EMaterialType.IRON || material == jsettlers.common.material.EMaterialType.COAL;
+	}
+
 	@Override
 	public boolean hasFigureModel(jsettlers.common.movable.IGraphicsMovable movable) {
 		try {
 			if (movable == null || movable.getMovableType() == null || movable.getMovableType().isShip()) return false;
 			if (movable.getPlayer() == null || movable.getPlayer().getCivilisation() != ECivilisation.ROMAN) return false;
-			return Files.exists(figurePath(movable));
+			return spriteExists("roman_figure_" + movable.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + movable.getDirection().name().toLowerCase(Locale.ROOT));
 		} catch (Throwable t) {
 			return false;
 		}
@@ -105,7 +124,9 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasItemModel(jsettlers.common.material.EMaterialType material) {
-		return material != null && material.getStackIndex() > 0 && Files.exists(itemPath(material));
+		if (material == null || material.getStackIndex() <= 0) return false;
+		if (isGlbItem(material)) return Files.exists(itemPath(material));
+		return spriteExists("roman_item_" + material.name().toLowerCase(Locale.ROOT));
 	}
 
 	static int treeTypeAt(int x, int y) {
@@ -120,7 +141,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasTreeModel(int x, int y, float progress) {
-		return progress >= 0.33f && Files.exists(modelsDir.resolve(treeModelBase(x, y, progress) + ".glb"));
+		// Per current plan only buildings are GLB-rendered; trees stay original 2D sprites.
+		return false;
 	}
 
 	private final Map<String, LoadedModel> fileCache = new HashMap<>();
@@ -215,10 +237,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n";
 		String frag = "#version 330 core\n"
 				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
-				+ "uniform sampler2D uTex; uniform int uUseTex;\n"
+				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest;\n"
 				+ "out vec4 oColor;\n"
 				+ "void main(){ vec3 base = vColor.rgb;"
-				+ " if(uUseTex==1) base = texture(uTex, vUv).rgb;"
+				+ " if(uUseTex==1){ vec4 t = texture(uTex, vUv); if(uAlphaTest==1 && t.a < 0.5) discard; base = t.rgb; }"
 				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
 				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
 				+ " float lit = 0.55 + 0.45*diff; oColor = vec4(base*lit, 1.0); }\n";
@@ -231,6 +253,74 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		uMvp = glGetUniformLocation(program, "uMvp");
 		uModel = glGetUniformLocation(program, "uModel");
 		uUseTex = glGetUniformLocation(program, "uUseTex");
+		uAlphaTest = glGetUniformLocation(program, "uAlphaTest");
+	}
+
+	/** Unit quad: x in [-0.5,0.5], y in [0,1] (anchor bottom-center). UV v=0 at top row of image. */
+	private int quadVao() {
+		if (quadVao != -1) return quadVao;
+		quadVao = glGenVertexArrays();
+		glBindVertexArray(quadVao);
+		float[] pos = {-0.5f, 0, 0, 0.5f, 0, 0, 0.5f, 1, 0, -0.5f, 1, 0};
+		float[] nor = {0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1};
+		float[] uv = {0, 1, 1, 1, 1, 0, 0, 0};
+		float[] col = new float[16]; java.util.Arrays.fill(col, 1f);
+		upload(pos, 0, 3); upload(nor, 1, 3); upload(uv, 2, 2); upload(col, 3, 4);
+		int ibo = glGenBuffers(); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+		IntBuffer ib = BufferUtils.createIntBuffer(6); ib.put(new int[]{0, 1, 2, 0, 2, 3}); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		glBindVertexArray(0);
+		return quadVao;
+	}
+
+	private Integer spriteTexture(String baseName) {
+		Integer cached = spriteTexCache.get(baseName);
+		if (cached != null) return cached;
+		try {
+			BufferedImage img = ImageIO.read(spritePath(baseName).toFile());
+			if (img == null) return null;
+			int tex = glGenTextures();
+			glBindTexture(GL_TEXTURE_2D, tex);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			int w = img.getWidth(), h = img.getHeight();
+			ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+			for (int y = 0; y < h; y++)
+				for (int x = 0; x < w; x++) {
+					int argb = img.getRGB(x, y);
+					px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+					px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+				}
+			px.flip();
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+			spriteTexCache.put(baseName, tex);
+			spriteDimCache.put(baseName, new int[]{w, h});
+			return tex;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	private void drawSprite(String baseName, Matrix4f proj, Matrix4f modelMat) {
+		Integer tex = spriteTexture(baseName);
+		if (tex == null) return;
+		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(modelMat).get(direct16()));
+		glUniform1i(uAlphaTest, 1);
+		glBindVertexArray(quadVao());
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, tex);
+		glUniform1i(uUseTex, 1);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glUniform1i(uAlphaTest, 0);
+	}
+
+	private float spriteAspect(String baseName, float fallback) {
+		int[] d = spriteDimCache.get(baseName);
+		if (d == null) { spriteTexture(baseName); d = spriteDimCache.get(baseName); }
+		return d != null && d[1] > 0 ? (float) d[0] / d[1] : fallback;
 	}
 
 	private LoadedModel load(EBuildingType type) throws Exception {
@@ -411,9 +501,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			drawLoaded(loadFile(base), proj, modelMat);
 		}
 
-		// Figures (settlers/animals) at their interpolated walking positions
-		float figScaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureScaleMul", "3.2"));
-		float figYaw = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureYawDeg", "215"));
+		// Figures (settlers/animals) as upright 3D sprites at interpolated walking positions.
+		// Sprite frame = the movable's own direction (all 6 directions exist in the game data).
+		float figHeight = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureSpriteHeight", "52"));
+		figures.sort(Comparator.comparingDouble(mv2 -> mv2.getPosition().x + mv2.getPosition().y));
 		for (jsettlers.common.movable.IGraphicsMovable mv : figures) {
 			jsettlers.common.position.ShortPoint2D pos = mv.getPosition();
 			float ex = pos.x, ey = pos.y;
@@ -431,17 +522,18 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(ex, ey, eh);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
-			float s = DrawConstants.DISTANCE_X * zoom * figScaleMul;
+			String base = "roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + mv.getDirection().name().toLowerCase(Locale.ROOT);
+			float h = figHeight * zoom;
+			float w = h * spriteAspect(base, 0.62f);
 			Matrix4f modelMat = new Matrix4f()
 					.translate(px, py, 0)
-					.rotateX(pitch)
-					.rotateY((float) Math.toRadians(figYaw))
-					.scale(s);
-			drawLoaded(loadFile("roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT)), proj, modelMat);
+					.scale(w, h, 1);
+			drawSprite(base, proj, modelMat);
 		}
 
-		// Item stacks
+		// Item stacks: weapons/tools lie flat as 3D sprites; iron and coal sacks stay GLB objects.
 		float itemScaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemScaleMul", "2.2"));
+		float itemSpriteW = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemSpriteWidth", "30"));
 		for (Object[] st : stacks) {
 			jsettlers.common.material.EMaterialType mat = (jsettlers.common.material.EMaterialType) st[0];
 			int sx = (Integer) st[1], sy = (Integer) st[2];
@@ -450,13 +542,26 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(sx + 0.5f, sy + 0.5f, tileH);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
-			float s = DrawConstants.DISTANCE_X * zoom * itemScaleMul;
-			Matrix4f modelMat = new Matrix4f()
-					.translate(px, py, 0)
-					.rotateX(pitch)
-					.rotateY(yaw)
-					.scale(s);
-			drawLoaded(loadFile("roman_item_" + mat.name().toLowerCase(Locale.ROOT)), proj, modelMat);
+			if (isGlbItem(mat)) {
+				float s = DrawConstants.DISTANCE_X * zoom * itemScaleMul;
+				Matrix4f modelMat = new Matrix4f()
+						.translate(px, py, 0)
+						.rotateX(pitch)
+						.rotateY(yaw)
+						.scale(s);
+				drawLoaded(loadFile("roman_item_" + mat.name().toLowerCase(Locale.ROOT)), proj, modelMat);
+			} else {
+				String base = "roman_item_" + mat.name().toLowerCase(Locale.ROOT);
+				float w = itemSpriteW * zoom;
+				float h = w / spriteAspect(base, 1.4f);
+				Matrix4f modelMat = new Matrix4f()
+						.translate(px, py, 0)
+						.rotateX(pitch)
+						.rotateY(yaw)
+						.rotateX(-(float) Math.PI / 2)
+						.scale(w, h, 1);
+				drawSprite(base, proj, modelMat);
+			}
 		}
 		glBindVertexArray(0);
 		glUseProgram(0);

@@ -53,7 +53,10 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 
 	// GL objects
 	private int program = -1;
-	private int uMvp = -1, uModel = -1, uUseTex = -1;
+	private int uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1;
+	private int quadVao = -1;
+	private final Map<String, Integer> spriteTexCache = new HashMap<>();
+	private final Map<String, int[]> spriteDimCache = new HashMap<>();
 	private int terrainVao = -1, terrainVbo = -1, terrainIndexCount = 0;
 	private int modelVao = -1, modelVboPos = -1, modelVboNorm = -1, modelVboUv = -1, modelIbo = -1;
 	private int modelIndexCount = 0, modelTexture = -1;
@@ -484,10 +487,10 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n"; // uMvp already includes model matrix
 		String frag = "#version 330 core\n"
 				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
-				+ "uniform sampler2D uTex; uniform int uUseTex;\n"
+				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest;\n"
 				+ "out vec4 oColor;\n"
 				+ "void main(){ vec3 base = vColor.rgb;"
-				+ " if(uUseTex==1) base = texture(uTex, vUv).rgb;"
+				+ " if(uUseTex==1){ vec4 t = texture(uTex, vUv); if(uAlphaTest==1 && t.a < 0.5) discard; base = t.rgb; }"
 				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
 				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
 				+ " float lit = 0.5 + 0.5*diff; oColor = vec4(base*lit, 1.0); }\n";
@@ -500,6 +503,100 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		uMvp = glGetUniformLocation(program, "uMvp");
 		uModel = glGetUniformLocation(program, "uModel");
 		uUseTex = glGetUniformLocation(program, "uUseTex");
+		uAlphaTest = glGetUniformLocation(program, "uAlphaTest");
+	}
+
+	private Path modelsDir() {
+		return Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"));
+	}
+
+	private Path spritePath(String baseName) {
+		Path p = modelsDir().resolve("sprites").resolve(baseName + ".png");
+		if (java.nio.file.Files.exists(p)) return p;
+		Path parent = modelsDir().getParent();
+		Path q = parent != null ? parent.resolve("sprites_banana_all").resolve(baseName + ".png") : null;
+		return q != null && java.nio.file.Files.exists(q) ? q : p;
+	}
+
+	private Integer spriteTexture(String baseName) {
+		Integer cached = spriteTexCache.get(baseName);
+		if (cached != null) return cached;
+		try {
+			BufferedImage img = ImageIO.read(spritePath(baseName).toFile());
+			if (img == null) return null;
+			int tex = glGenTextures();
+			glBindTexture(GL_TEXTURE_2D, tex);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			int w = img.getWidth(), h = img.getHeight();
+			ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+			for (int y = 0; y < h; y++)
+				for (int x = 0; x < w; x++) {
+					int argb = img.getRGB(x, y);
+					px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+					px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+				}
+			px.flip();
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+			spriteTexCache.put(baseName, tex);
+			spriteDimCache.put(baseName, new int[]{w, h});
+			return tex;
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	private int quadVao() {
+		if (quadVao != -1) return quadVao;
+		quadVao = glGenVertexArrays();
+		glBindVertexArray(quadVao);
+		float[] pos = {-0.5f, 0, 0, 0.5f, 0, 0, 0.5f, 1, 0, -0.5f, 1, 0};
+		float[] nor = {0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1};
+		float[] uv = {0, 1, 1, 1, 1, 0, 0, 0};
+		float[] col = new float[16]; java.util.Arrays.fill(col, 1f);
+		upload(pos, 0, 3); upload(nor, 1, 3); upload(uv, 2, 2); upload(col, 3, 4);
+		int ibo = glGenBuffers(); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+		IntBuffer ib = BufferUtils.createIntBuffer(6); ib.put(new int[]{0, 1, 2, 0, 2, 3}); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		glBindVertexArray(0);
+		return quadVao;
+	}
+
+	private float spriteAspect(String baseName, float fallback) {
+		int[] d = spriteDimCache.get(baseName);
+		if (d == null) { spriteTexture(baseName); d = spriteDimCache.get(baseName); }
+		return d != null && d[1] > 0 ? (float) d[0] / d[1] : fallback;
+	}
+
+	/** Draw a sprite quad; mvp must already be proj*view*model. */
+	private void drawSprite(String baseName, Matrix4f mvp, Matrix4f modelMat) {
+		Integer tex = spriteTexture(baseName);
+		if (tex == null) return;
+		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+		glUniformMatrix4fv(uMvp, false, mvp.get(direct16()));
+		glUniform1i(uAlphaTest, 1);
+		glBindVertexArray(quadVao());
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, tex);
+		glUniform1i(uUseTex, 1);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glUniform1i(uAlphaTest, 0);
+	}
+
+	private static final String[] FP_FRAME_ORDER = {"south_east", "east", "north_east", "north_west", "west", "south_west"};
+
+	/** Frame seen from the FP camera: rel=0 means the figure faces the camera (front frame). */
+	private String fpFrameName(jsettlers.common.movable.EDirection dir, float ex, float ey) {
+		float facing = (float) Math.atan2(dir.gridDeltaY, dir.gridDeltaX);
+		float toCam = (float) Math.atan2(camY - ey, camX - ex);
+		float rel = facing - toCam;
+		while (rel > Math.PI) rel -= 2 * (float) Math.PI;
+		while (rel < -Math.PI) rel += 2 * (float) Math.PI;
+		int sector = (int) Math.floor((rel + Math.PI / 6) / (Math.PI / 3));
+		sector = ((sector % 6) + 6) % 6;
+		return FP_FRAME_ORDER[sector];
 	}
 
 	private void uploadModel() {
@@ -674,36 +771,29 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				jsettlers.common.movable.IGraphicsMovable mv = map.getMovableAt(tx, ty);
 				if (mv != null && !mv.getMovableType().isShip() && mv.getPlayer() != null
 						&& mv.getPlayer().getCivilisation() == jsettlers.common.player.ECivilisation.ROMAN) {
-					LoadedTypeModel lm = loadModelFile("roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT));
-					if (lm != null) {
-						float ex = tx, ey = ty;
-						float eh = terrainHeight(map, tx, ty);
-						if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
-							jsettlers.common.movable.EDirection inv = mv.getDirection().getInverseDirection();
-							float f = 1f - mv.getMoveProgress();
-							ex += inv.gridDeltaX * f;
-							ey += inv.gridDeltaY * f;
-							eh = terrainHeight(map, Math.round(ex), Math.round(ey));
-						}
-						float figYaw = Float.parseFloat(System.getProperty("jsettlers.fp.figureYawDeg", "215"));
-						Matrix4f mm = new Matrix4f().translate(ex + 0.5f, eh, ey + 0.5f)
-								.rotateY((float) Math.toRadians(figYaw));
-						glUniformMatrix4fv(uModel, false, mm.get(direct16()));
-						glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
-						glBindVertexArray(lm.vao);
-						if (lm.texture != -1) {
-							glActiveTexture(GL_TEXTURE0);
-							glBindTexture(GL_TEXTURE_2D, lm.texture);
-							glUniform1i(uUseTex, 1);
-						} else {
-							glUniform1i(uUseTex, 0);
-						}
-						glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+					float ex = tx, ey = ty;
+					float eh = terrainHeight(map, tx, ty);
+					if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+						jsettlers.common.movable.EDirection inv = mv.getDirection().getInverseDirection();
+						float f = 1f - mv.getMoveProgress();
+						ex += inv.gridDeltaX * f;
+						ey += inv.gridDeltaY * f;
+						eh = terrainHeight(map, Math.round(ex), Math.round(ey));
 					}
+					// Upright billboard sprite; frame depends on facing relative to the camera.
+					String base = "roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + fpFrameName(mv.getDirection(), ex + 0.5f, ey + 0.5f);
+					float fh = Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteHeight", "1.0"));
+					float fw = fh * spriteAspect(base, 0.62f);
+					float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
+					float billboardYaw = (float) Math.atan2(-fx2, -fz2);
+					Matrix4f mm = new Matrix4f().translate(ex + 0.5f, eh, ey + 0.5f)
+							.rotateY(billboardYaw)
+							.scale(fw, fh, 1);
+					drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
 				}
 				IMapObject so = map.getVisibleMapObjectsAt(tx, ty);
 				while (so != null) {
-					if (so.getObjectType() == EMapObjectType.TREE_ADULT || so.getObjectType() == EMapObjectType.TREE_GROWING) {
+					if (so.getObjectType() == EMapObjectType.TREE_ADULT || so.getObjectType() == EMapObjectType.TREE_GROWING) { // FP keeps GLB trees (no 2D fallback in FP)
 						float prog = so.getObjectType() == EMapObjectType.TREE_ADULT ? 1f : so.getStateProgress();
 						if (prog >= 0.33f) {
 							int tt = (tx + tx / 5 + ty / 3 + ty + ty / 7) % 7;
@@ -731,22 +821,35 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 					} else if (so.getObjectType() == EMapObjectType.STACK_OBJECT && so instanceof jsettlers.common.mapobject.IStackMapObject) {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
-							LoadedTypeModel lm = loadModelFile("roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT));
-							if (lm != null) {
-								float gz = terrainHeight(map, tx, ty);
-								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
-										.rotateY((float) Math.toRadians(modelYaw));
-								glUniformMatrix4fv(uModel, false, mm.get(direct16()));
-								glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
-								glBindVertexArray(lm.vao);
-								if (lm.texture != -1) {
-									glActiveTexture(GL_TEXTURE0);
-									glBindTexture(GL_TEXTURE_2D, lm.texture);
-									glUniform1i(uUseTex, 1);
-								} else {
-									glUniform1i(uUseTex, 0);
+							float gz = terrainHeight(map, tx, ty);
+							boolean glbItem = st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL;
+							if (glbItem) {
+								LoadedTypeModel lm = loadModelFile("roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT));
+								if (lm != null) {
+									Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+											.rotateY((float) Math.toRadians(modelYaw));
+									glUniformMatrix4fv(uModel, false, mm.get(direct16()));
+									glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
+									glBindVertexArray(lm.vao);
+									if (lm.texture != -1) {
+										glActiveTexture(GL_TEXTURE0);
+										glBindTexture(GL_TEXTURE_2D, lm.texture);
+										glUniform1i(uUseTex, 1);
+									} else {
+										glUniform1i(uUseTex, 0);
+									}
+									glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
 								}
-								glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+							} else {
+								// Weapons/tools lie flat on the ground as 3D sprites.
+								String base = "roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT);
+								float iw = Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteWidth", "0.55"));
+								float ih = iw / spriteAspect(base, 1.4f);
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz + 0.02f, ty + 0.5f)
+										.rotateY((float) Math.toRadians(modelYaw))
+										.rotateX(-(float) Math.PI / 2)
+										.scale(iw, ih, 1);
+								drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
 							}
 						}
 					}
