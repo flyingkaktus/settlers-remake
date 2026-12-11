@@ -623,6 +623,15 @@ public class LWJGLDrawContext extends GLDrawContext {
 	}
 
 	
+	/** Clears binding caches after external raw-GL rendering (first-person prototype) so this context rebinds correctly. */
+	public void resetBindingCaches() {
+		finishFrame();
+		lastProgram = null;
+		lastGeometry = null;
+		lastTextures = new TextureHandle[2];
+		lastFormat = 0;
+	}
+
 	public void clearDepthBuffer() {
 		finishFrame();
 		glClear(GL_DEPTH_BUFFER_BIT);
@@ -643,5 +652,27 @@ public class LWJGLDrawContext extends GLDrawContext {
 		finishFrame();
 		glReadPixels(0, 0, width, height, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
 		glClear(GL_COLOR_BUFFER_BIT);
+	}
+
+	@Override
+	public void writeScreenshot(String path, int width, int height) {
+		try {
+			finishFrame();
+			java.nio.IntBuffer pixels = BufferUtils.createIntBuffer(width * height);
+			glReadPixels(0, 0, width, height, GL_BGRA, GL_UNSIGNED_INT_8_8_8_8_REV, pixels);
+			java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(width, height, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+			for (int y = 0; y < height; y++) {
+				int srcY = height - 1 - y;
+				for (int x = 0; x < width; x++) {
+					img.setRGB(x, y, pixels.get(srcY * width + x));
+				}
+			}
+			java.io.File out = new java.io.File(path);
+			if (out.getParentFile() != null) out.getParentFile().mkdirs();
+			javax.imageio.ImageIO.write(img, "PNG", out);
+			System.out.println("[bird-screenshot] written to " + path);
+		} catch (Exception e) {
+			System.err.println("[bird-screenshot] failed: " + e);
+		}
 	}
 }

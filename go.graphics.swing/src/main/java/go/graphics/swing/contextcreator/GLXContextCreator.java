@@ -21,6 +21,7 @@ import org.lwjgl.opengl.GLX13;
 import org.lwjgl.opengl.GLXARBCreateContext;
 import org.lwjgl.opengl.GLXARBCreateContextProfile;
 import org.lwjgl.opengl.GLXCapabilities;
+import org.lwjgl.system.jawt.JAWTX11DrawingSurfaceInfo;
 import org.lwjgl.system.linux.X11;
 import org.lwjgl.system.linux.XVisualInfo;
 
@@ -77,12 +78,34 @@ public class GLXContextCreator extends JAWTContextCreator {
 
 		GLXCapabilities glxcaps = GL.createCapabilitiesGLX(windowConnection, screen);
 		if(glxcaps.GLX13 && glxcaps.GLX_ARB_create_context && glxcaps.GLX_ARB_create_context_profile) {
-			PointerBuffer fbc = GLX13.glXChooseFBConfig(windowConnection, screen, new int[] {0});
-			if(fbc == null || fbc.capacity() < 1) error("GLX could not find any FBConfig!");
+			long visualId = JAWTX11DrawingSurfaceInfo.create(surfaceinfo.platformInfo()).visualID();
+			int[] attributes = {
+				GLX13.GLX_DRAWABLE_TYPE, GLX13.GLX_WINDOW_BIT,
+				GLX.GLX_DOUBLEBUFFER, 1,
+				0
+			};
+			PointerBuffer configs = GLX13.glXChooseFBConfig(windowConnection, screen, attributes);
+			long config = 0;
+			if (configs != null) {
+				int[] configVisualId = new int[1];
+				try {
+					for (int index = 0; index < configs.capacity(); index++) {
+						long candidate = configs.get(index);
+						if (GLX13.glXGetFBConfigAttrib(windowConnection, candidate, GLX13.GLX_VISUAL_ID, configVisualId) == 0
+								&& configVisualId[0] == visualId) {
+							config = candidate;
+							break;
+						}
+					}
+				} finally {
+					X11.XFree(configs);
+				}
+			}
+			if (config == 0) error("GLX could not find a double-buffered config matching the AWT canvas");
 
 			int i = 0;
 			while(context == 0 && ctx_attrs.length > i) {
-				context = GLXARBCreateContext.glXCreateContextAttribsARB(windowConnection, fbc.get(), 0, true, ctx_attrs[i++][debug?0:1]);
+				context = GLXARBCreateContext.glXCreateContextAttribsARB(windowConnection, config, 0, true, ctx_attrs[i++][debug?0:1]);
 			}
 		} else {
 			if(debug) error("GLX could not create a debug context!");

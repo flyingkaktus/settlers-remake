@@ -149,6 +149,10 @@ public abstract class GLDrawContext {
 
 	public abstract void clearDepthBuffer();
 
+	/** Prototype/test hook: write current framebuffer to a PNG. No-op by default. */
+	public void writeScreenshot(String path, int width, int height) {
+	}
+
 	protected void add(UnifiedDrawHandle cache) {
 		caches.add(cache);
 	}
