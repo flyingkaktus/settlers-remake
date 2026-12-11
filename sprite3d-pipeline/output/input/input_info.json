@@ -1,0 +1,12 @@
+{
+ "source": "exported-assets/amazon-lumberjack-final.png",
+ "sha256": "afe111d5e8db4c9deaf5d397d3a0db3c8b4afddba21d76caf43da95229bfcaf1",
+ "size": [
+  74,
+  130
+ ],
+ "shadow_separate_file": "exported-assets/amazon-lumberjack-final_shadow.png (not composited into object mask)",
+ "upscale": "x4 Nearest Neighbor -> 296x520",
+ "provenance": "committed to this repo in cc858f66d 'feat: testen von neuen grafiken' by repo owner; building def jsettlers.common/.../amazon/lumberjack.xml uses amazon_lumberjack_lumberjack image (FINAL). No external licence document in repo; local prototype test only.",
+ "opaque_fraction": 0.520997920997921
+}

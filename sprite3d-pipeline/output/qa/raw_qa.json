@@ -1,0 +1,46 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/raw/amazon_lumberjack_trellis512_remesh256.glb",
+ "bytes": 3494808,
+ "verts_welded": 29900,
+ "faces": 60000,
+ "edges": 90000,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "islands": [
+  {
+   "verts": 28982,
+   "faces Approx": 87252,
+   "centroid": [
+    -0.003,
+    0.002,
+    0.068
+   ]
+  },
+  {
+   "verts": 918,
+   "faces Approx": 2748,
+   "centroid": [
+    0.109,
+    -0.005,
+    -0.42
+   ]
+  }
+ ],
+ "island_count": 2,
+ "textures": [
+  {
+   "name": "Image_0",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "Image_1",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}

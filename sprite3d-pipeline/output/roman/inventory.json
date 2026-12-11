@@ -1,0 +1,1211 @@
+{
+ "buildings": [
+  {
+   "name": "roman_building_baker",
+   "xml": "baker.xml",
+   "worker": "BAKER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 23,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_barrack",
+   "xml": "barrack.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 34,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_big_livinghouse",
+   "xml": "big_livinghouse.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 26,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_big_temple",
+   "xml": "big_temple.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 32,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_big_tower",
+   "xml": "big_tower.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 18,
+   "image": 0,
+   "alternates": [
+    {
+     "file": 13,
+     "image": 2,
+     "sequence": 18,
+     "type": "SETTLER"
+    }
+   ]
+  },
+  {
+   "name": "roman_building_castle",
+   "xml": "castle.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 16,
+   "image": 0,
+   "alternates": [
+    {
+     "file": 13,
+     "image": 2,
+     "sequence": 16,
+     "type": "SETTLER"
+    }
+   ]
+  },
+  {
+   "name": "roman_building_charcoal_burner",
+   "xml": "charcoal_burner.xml",
+   "worker": "CHARCOAL_BURNER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 30,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_coalmine",
+   "xml": "coalmine.xml",
+   "worker": "MINER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 6,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_dockyard",
+   "xml": "dockyard.xml",
+   "worker": "DOCKWORKER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 44,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_donkey_farm",
+   "xml": "donkey_farm.xml",
+   "worker": "DONKEY_FARMER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 35,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_farm",
+   "xml": "farm.xml",
+   "worker": "FARMER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 21,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_fisher",
+   "xml": "fisher.xml",
+   "worker": "FISHERMAN",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 22,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_forester",
+   "xml": "forester.xml",
+   "worker": "FORESTER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 7,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_goldmelt",
+   "xml": "goldmelt.xml",
+   "worker": "MELTER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 8,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_goldmine",
+   "xml": "goldmine.xml",
+   "worker": "MINER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 5,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_harbor",
+   "xml": "harbor.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 45,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_hospital",
+   "xml": "hospital.xml",
+   "worker": "HEALER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 29,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_ironmelt",
+   "xml": "ironmelt.xml",
+   "worker": "MELTER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 9,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_ironmine",
+   "xml": "ironmine.xml",
+   "worker": "MINER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 4,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_lookout_tower",
+   "xml": "lookout_tower.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 2,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_lumberjack",
+   "xml": "lumberjack.xml",
+   "worker": "LUMBERJACK",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 0,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_market_place",
+   "xml": "market_place.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 28,
+   "image": 0,
+   "alternates": [
+    {
+     "file": 13,
+     "image": 1,
+     "sequence": 28,
+     "type": "SETTLER"
+    }
+   ]
+  },
+  {
+   "name": "roman_building_medium_livinghouse",
+   "xml": "medium_livinghouse.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 25,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_mill",
+   "xml": "mill.xml",
+   "worker": "MILLER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 14,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_pig_farm",
+   "xml": "pig_farm.xml",
+   "worker": "PIG_FARMER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 20,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_sawmill",
+   "xml": "sawmill.xml",
+   "worker": "SAWMILLER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 1,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_slaughterhouse",
+   "xml": "slaughterhouse.xml",
+   "worker": "SLAUGHTERER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 13,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_small_livinghouse",
+   "xml": "small_livinghouse.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 24,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_stock",
+   "xml": "stock.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 12,
+   "image": 0,
+   "alternates": [
+    {
+     "file": 13,
+     "image": 1,
+     "sequence": 12,
+     "type": "SETTLER"
+    },
+    {
+     "file": 13,
+     "image": 2,
+     "sequence": 12,
+     "type": "SETTLER"
+    },
+    {
+     "file": 13,
+     "image": 3,
+     "sequence": 12,
+     "type": "SETTLER"
+    },
+    {
+     "file": 13,
+     "image": 4,
+     "sequence": 12,
+     "type": "SETTLER"
+    },
+    {
+     "file": 13,
+     "image": 5,
+     "sequence": 12,
+     "type": "SETTLER"
+    }
+   ]
+  },
+  {
+   "name": "roman_building_stonecutter",
+   "xml": "stonecutter.xml",
+   "worker": "STONECUTTER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 3,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_temple",
+   "xml": "temple.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 31,
+   "image": 0,
+   "alternates": [
+    {
+     "file": 13,
+     "image": 2,
+     "sequence": 31,
+     "type": "SETTLER"
+    }
+   ]
+  },
+  {
+   "name": "roman_building_toolsmith",
+   "xml": "toolsmith.xml",
+   "worker": "SMITH",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 10,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_tower",
+   "xml": "tower.xml",
+   "worker": "",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 17,
+   "image": 0,
+   "alternates": [
+    {
+     "file": 13,
+     "image": 2,
+     "sequence": 17,
+     "type": "SETTLER"
+    }
+   ]
+  },
+  {
+   "name": "roman_building_waterworks",
+   "xml": "waterworks.xml",
+   "worker": "WATERWORKER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 19,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_weaponsmith",
+   "xml": "weaponsmith.xml",
+   "worker": "SMITH",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 11,
+   "image": 0,
+   "alternates": []
+  },
+  {
+   "name": "roman_building_winegrower",
+   "xml": "winegrower.xml",
+   "worker": "WINEGROWER",
+   "kind": "settler",
+   "file": 13,
+   "sequence": 33,
+   "image": 0,
+   "alternates": []
+  }
+ ],
+ "figures": [
+  {
+   "name": "roman_figure_baker",
+   "movableType": "BAKER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 125,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_charcoal_burner",
+   "movableType": "CHARCOAL_BURNER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 172,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_dockworker",
+   "movableType": "DOCKWORKER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 212,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_donkey_farmer",
+   "movableType": "DONKEY_FARMER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 142,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_farmer",
+   "movableType": "FARMER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 87,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_fisherman",
+   "movableType": "FISHERMAN",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 100,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_forester",
+   "movableType": "FORESTER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 34,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_healer",
+   "movableType": "HEALER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 188,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_lumberjack",
+   "movableType": "LUMBERJACK",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 29,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_melter",
+   "movableType": "MELTER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 58,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_miller",
+   "movableType": "MILLER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 69,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_miner",
+   "movableType": "MINER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 202,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_pig_farmer",
+   "movableType": "PIG_FARMER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 142,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_sawmiller",
+   "movableType": "SAWMILLER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 14,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_slaughterer",
+   "movableType": "SLAUGHTERER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 78,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_smith",
+   "movableType": "SMITH",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 43,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_stonecutter",
+   "movableType": "STONECUTTER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 24,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_waterworker",
+   "movableType": "WATERWORKER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 154,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_winegrower",
+   "movableType": "WINEGROWER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 161,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_bearer",
+   "movableType": "BEARER",
+   "kind": "settler",
+   "file": 10,
+   "sequence": 2,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_digger",
+   "movableType": "DIGGER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 206,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_pioneer",
+   "movableType": "PIONEER",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 204,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_geologist",
+   "movableType": "GEOLOGIST",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 37,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_thief",
+   "movableType": "THIEF",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 231,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_mage",
+   "movableType": "MAGE",
+   "kind": "settler",
+   "file": 11,
+   "sequence": 195,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_swordsman_l1",
+   "movableType": "SWORDSMAN_L1",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 9,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_swordsman_l2",
+   "movableType": "SWORDSMAN_L2",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 11,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_swordsman_l3",
+   "movableType": "SWORDSMAN_L3",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 10,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_pikeman_l1",
+   "movableType": "PIKEMAN_L1",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 15,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_pikeman_l2",
+   "movableType": "PIKEMAN_L2",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 17,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_pikeman_l3",
+   "movableType": "PIKEMAN_L3",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 16,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_bowman_l1",
+   "movableType": "BOWMAN_L1",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 21,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_bowman_l2",
+   "movableType": "BOWMAN_L2",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 23,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_bowman_l3",
+   "movableType": "BOWMAN_L3",
+   "kind": "settler",
+   "file": 12,
+   "sequence": 22,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_donkey",
+   "movableType": "DONKEY",
+   "kind": "settler",
+   "file": 6,
+   "sequence": 15,
+   "image": 0,
+   "source_resolved": true
+  },
+  {
+   "name": "roman_figure_ferry",
+   "movableType": "FERRY",
+   "kind": "settler",
+   "file": null,
+   "sequence": null,
+   "image": 0,
+   "source_resolved": false
+  },
+  {
+   "name": "roman_figure_cargo_ship",
+   "movableType": "CARGO_SHIP",
+   "kind": "settler",
+   "file": null,
+   "sequence": null,
+   "image": 0,
+   "source_resolved": false
+  }
+ ],
+ "items": [
+  {
+   "name": "roman_item_axe",
+   "material": "AXE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 46,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 153
+   }
+  },
+  {
+   "name": "roman_item_bow",
+   "material": "BOW",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 63,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 114
+   }
+  },
+  {
+   "name": "roman_item_blade",
+   "material": "BLADE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 55,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 138
+   }
+  },
+  {
+   "name": "roman_item_bread",
+   "material": "BREAD",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 49,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 186
+   }
+  },
+  {
+   "name": "roman_item_coal",
+   "material": "COAL",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 34,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 144
+   }
+  },
+  {
+   "name": "roman_item_crop",
+   "material": "CROP",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 50,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 180
+   }
+  },
+  {
+   "name": "roman_item_fish",
+   "material": "FISH",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 47,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 189
+   }
+  },
+  {
+   "name": "roman_item_fishingrod",
+   "material": "FISHINGROD",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 66,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 141
+   }
+  },
+  {
+   "name": "roman_item_flour",
+   "material": "FLOUR",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 48,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 183
+   }
+  },
+  {
+   "name": "roman_item_gold",
+   "material": "GOLD",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 37,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 135
+   }
+  },
+  {
+   "name": "roman_item_goldore",
+   "material": "GOLDORE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 36,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 150
+   }
+  },
+  {
+   "name": "roman_item_hammer",
+   "material": "HAMMER",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 51,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 126
+   }
+  },
+  {
+   "name": "roman_item_iron",
+   "material": "IRON",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 42,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 132
+   }
+  },
+  {
+   "name": "roman_item_ironore",
+   "material": "IRONORE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 39,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 147
+   }
+  },
+  {
+   "name": "roman_item_meat",
+   "material": "MEAT",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 52,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 162
+   }
+  },
+  {
+   "name": "roman_item_pick",
+   "material": "PICK",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 53,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 129
+   }
+  },
+  {
+   "name": "roman_item_pig",
+   "material": "PIG",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 73,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 159
+   }
+  },
+  {
+   "name": "roman_item_plank",
+   "material": "PLANK",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 33,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 168
+   }
+  },
+  {
+   "name": "roman_item_saw",
+   "material": "SAW",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 54,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 177
+   }
+  },
+  {
+   "name": "roman_item_scythe",
+   "material": "SCYTHE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 56,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 165
+   }
+  },
+  {
+   "name": "roman_item_spear",
+   "material": "SPEAR",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 60,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 117
+   }
+  },
+  {
+   "name": "roman_item_stone",
+   "material": "STONE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 43,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 174
+   }
+  },
+  {
+   "name": "roman_item_sword",
+   "material": "SWORD",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 59,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 111
+   }
+  },
+  {
+   "name": "roman_item_trunk",
+   "material": "TRUNK",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 41,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 171
+   }
+  },
+  {
+   "name": "roman_item_water",
+   "material": "WATER",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 77,
+   "image": 0,
+   "gui_icon": {
+    "file": 3,
+    "sequence": 156
+   }
+  },
+  {
+   "name": "roman_item_wine",
+   "material": "WINE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 69,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 123
+   }
+  },
+  {
+   "name": "roman_item_mead",
+   "material": "MEAD",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 90,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 126
+   }
+  },
+  {
+   "name": "roman_item_honey",
+   "material": "HONEY",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 89,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 129
+   }
+  },
+  {
+   "name": "roman_item_gems",
+   "material": "GEMS",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 79,
+   "image": 0,
+   "gui_icon": {
+    "file": 24,
+    "sequence": 120
+   }
+  },
+  {
+   "name": "roman_item_sulfur",
+   "material": "SULFUR",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 80,
+   "image": 0,
+   "gui_icon": {
+    "file": 34,
+    "sequence": 126
+   }
+  },
+  {
+   "name": "roman_item_rice",
+   "material": "RICE",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 78,
+   "image": 0,
+   "gui_icon": {
+    "file": 34,
+    "sequence": 129
+   }
+  },
+  {
+   "name": "roman_item_keg",
+   "material": "KEG",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 70,
+   "image": 0,
+   "gui_icon": {
+    "file": 24,
+    "sequence": 123
+   }
+  },
+  {
+   "name": "roman_item_liquor",
+   "material": "LIQUOR",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 71,
+   "image": 0,
+   "gui_icon": {
+    "file": 34,
+    "sequence": 132
+   }
+  },
+  {
+   "name": "roman_item_gun_powder",
+   "material": "GUN_POWDER",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 82,
+   "image": 0,
+   "gui_icon": {
+    "file": 34,
+    "sequence": 135
+   }
+  },
+  {
+   "name": "roman_item_cannon_ammo",
+   "material": "CANNON_AMMO",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 86,
+   "image": 0,
+   "gui_icon": {
+    "file": 34,
+    "sequence": 249
+   }
+  },
+  {
+   "name": "roman_item_ballista_ammo",
+   "material": "BALLISTA_AMMO",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 87,
+   "image": 0,
+   "gui_icon": {
+    "file": 24,
+    "sequence": 234
+   }
+  },
+  {
+   "name": "roman_item_catapult_ammo",
+   "material": "CATAPULT_AMMO",
+   "kind": "settler",
+   "file": 1,
+   "sequence": 88,
+   "image": 0,
+   "gui_icon": {
+    "file": 14,
+    "sequence": 240
+   }
+  }
+ ]
+}

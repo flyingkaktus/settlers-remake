@@ -1,0 +1,290 @@
+{
+ "baker": {
+  "dx_min": -2,
+  "dx_max": 3,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 6,
+  "depth_tiles": 7
+ },
+ "barrack": {
+  "dx_min": -2,
+  "dx_max": 5,
+  "dy_min": -5,
+  "dy_max": 2,
+  "width_tiles": 8,
+  "depth_tiles": 8
+ },
+ "big_livinghouse": {
+  "dx_min": -4,
+  "dx_max": 5,
+  "dy_min": -7,
+  "dy_max": 5,
+  "width_tiles": 10,
+  "depth_tiles": 13
+ },
+ "big_temple": {
+  "dx_min": -4,
+  "dx_max": 6,
+  "dy_min": -6,
+  "dy_max": 7,
+  "width_tiles": 11,
+  "depth_tiles": 14
+ },
+ "big_tower": {
+  "dx_min": -3,
+  "dx_max": 3,
+  "dy_min": -4,
+  "dy_max": 4,
+  "width_tiles": 7,
+  "depth_tiles": 9
+ },
+ "castle": {
+  "dx_min": -5,
+  "dx_max": 4,
+  "dy_min": -7,
+  "dy_max": 6,
+  "width_tiles": 10,
+  "depth_tiles": 14
+ },
+ "charcoal_burner": {
+  "dx_min": -2,
+  "dx_max": 5,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 8,
+  "depth_tiles": 7
+ },
+ "coalmine": {
+  "dx_min": -2,
+  "dx_max": 2,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 5,
+  "depth_tiles": 7
+ },
+ "dockyard": {
+  "dx_min": -2,
+  "dx_max": 2,
+  "dy_min": -4,
+  "dy_max": 2,
+  "width_tiles": 5,
+  "depth_tiles": 7
+ },
+ "donkey_farm": {
+  "dx_min": -4,
+  "dx_max": 7,
+  "dy_min": -4,
+  "dy_max": 7,
+  "width_tiles": 12,
+  "depth_tiles": 12
+ },
+ "farm": {
+  "dx_min": -4,
+  "dx_max": 6,
+  "dy_min": -5,
+  "dy_max": 6,
+  "width_tiles": 11,
+  "depth_tiles": 12
+ },
+ "fisher": {
+  "dx_min": -1,
+  "dx_max": 2,
+  "dy_min": -2,
+  "dy_max": 3,
+  "width_tiles": 4,
+  "depth_tiles": 6
+ },
+ "forester": {
+  "dx_min": -3,
+  "dx_max": 3,
+  "dy_min": -5,
+  "dy_max": 3,
+  "width_tiles": 7,
+  "depth_tiles": 9
+ },
+ "goldmelt": {
+  "dx_min": -3,
+  "dx_max": 2,
+  "dy_min": -5,
+  "dy_max": 3,
+  "width_tiles": 6,
+  "depth_tiles": 9
+ },
+ "goldmine": {
+  "dx_min": -2,
+  "dx_max": 2,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 5,
+  "depth_tiles": 7
+ },
+ "harbor": {
+  "dx_min": -2,
+  "dx_max": 2,
+  "dy_min": -4,
+  "dy_max": 1,
+  "width_tiles": 5,
+  "depth_tiles": 6
+ },
+ "hospital": {
+  "dx_min": -3,
+  "dx_max": 4,
+  "dy_min": -5,
+  "dy_max": 3,
+  "width_tiles": 8,
+  "depth_tiles": 9
+ },
+ "ironmelt": {
+  "dx_min": -3,
+  "dx_max": 3,
+  "dy_min": -6,
+  "dy_max": 4,
+  "width_tiles": 7,
+  "depth_tiles": 11
+ },
+ "ironmine": {
+  "dx_min": -2,
+  "dx_max": 2,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 5,
+  "depth_tiles": 7
+ },
+ "lookout_tower": {
+  "dx_min": -1,
+  "dx_max": 2,
+  "dy_min": -2,
+  "dy_max": 3,
+  "width_tiles": 4,
+  "depth_tiles": 6
+ },
+ "lumberjack": {
+  "dx_min": -3,
+  "dx_max": 3,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 7,
+  "depth_tiles": 7
+ },
+ "market_place": {
+  "dx_min": -1,
+  "dx_max": 1,
+  "dy_min": -1,
+  "dy_max": 1,
+  "width_tiles": 3,
+  "depth_tiles": 3
+ },
+ "medium_livinghouse": {
+  "dx_min": -1,
+  "dx_max": 5,
+  "dy_min": -5,
+  "dy_max": 4,
+  "width_tiles": 7,
+  "depth_tiles": 10
+ },
+ "mill": {
+  "dx_min": -2,
+  "dx_max": 1,
+  "dy_min": -2,
+  "dy_max": 2,
+  "width_tiles": 4,
+  "depth_tiles": 5
+ },
+ "pig_farm": {
+  "dx_min": -3,
+  "dx_max": 6,
+  "dy_min": -5,
+  "dy_max": 5,
+  "width_tiles": 10,
+  "depth_tiles": 11
+ },
+ "sawmill": {
+  "dx_min": -2,
+  "dx_max": 5,
+  "dy_min": -4,
+  "dy_max": 5,
+  "width_tiles": 8,
+  "depth_tiles": 10
+ },
+ "slaughterhouse": {
+  "dx_min": -3,
+  "dx_max": 7,
+  "dy_min": -4,
+  "dy_max": 6,
+  "width_tiles": 11,
+  "depth_tiles": 11
+ },
+ "small_livinghouse": {
+  "dx_min": -1,
+  "dx_max": 3,
+  "dy_min": -2,
+  "dy_max": 4,
+  "width_tiles": 5,
+  "depth_tiles": 7
+ },
+ "stock": {
+  "dx_min": -4,
+  "dx_max": 4,
+  "dy_min": -4,
+  "dy_max": 3,
+  "width_tiles": 9,
+  "depth_tiles": 8
+ },
+ "stonecutter": {
+  "dx_min": -3,
+  "dx_max": 3,
+  "dy_min": -2,
+  "dy_max": 4,
+  "width_tiles": 7,
+  "depth_tiles": 7
+ },
+ "temple": {
+  "dx_min": -2,
+  "dx_max": 6,
+  "dy_min": -1,
+  "dy_max": 6,
+  "width_tiles": 9,
+  "depth_tiles": 8
+ },
+ "toolsmith": {
+  "dx_min": -4,
+  "dx_max": 3,
+  "dy_min": -5,
+  "dy_max": 2,
+  "width_tiles": 8,
+  "depth_tiles": 8
+ },
+ "tower": {
+  "dx_min": -1,
+  "dx_max": 2,
+  "dy_min": -2,
+  "dy_max": 2,
+  "width_tiles": 4,
+  "depth_tiles": 5
+ },
+ "waterworks": {
+  "dx_min": -2,
+  "dx_max": 3,
+  "dy_min": -3,
+  "dy_max": 4,
+  "width_tiles": 6,
+  "depth_tiles": 8
+ },
+ "weaponsmith": {
+  "dx_min": -3,
+  "dx_max": 4,
+  "dy_min": -4,
+  "dy_max": 2,
+  "width_tiles": 8,
+  "depth_tiles": 7
+ },
+ "winegrower": {
+  "dx_min": -3,
+  "dx_max": 2,
+  "dy_min": -3,
+  "dy_max": 3,
+  "width_tiles": 6,
+  "depth_tiles": 7
+ }
+}

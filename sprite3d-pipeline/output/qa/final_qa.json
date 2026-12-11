@@ -1,0 +1,37 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/final/amazon_lumberjack_3d.glb",
+ "bytes": 479140,
+ "verts_welded": 3898,
+ "faces": 8000,
+ "edges": 12000,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "islands": [
+  {
+   "verts": 3898,
+   "faces Approx": 12000,
+   "centroid": [
+    0.059,
+    0.013,
+    0.951
+   ]
+  }
+ ],
+ "island_count": 1,
+ "textures": [
+  {
+   "name": "texture_pixel256",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "name": "texture_pixel256",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}
