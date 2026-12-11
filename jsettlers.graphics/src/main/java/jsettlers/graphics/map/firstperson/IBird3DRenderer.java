@@ -23,5 +23,11 @@ public interface IBird3DRenderer {
 	/** True if this material stack has a GLB item model and its sprite should be skipped. */
 	boolean hasItemModel(EMaterialType material);
 
+	/**
+	 * True if a GLB tree model exists for the tree at (x,y) with the given growth
+	 * progress (1 = adult). Tree variant follows the game's deterministic formula.
+	 */
+	boolean hasTreeModel(int x, int y, float progress);
+
 	void drawBird3D(GLDrawContext gl, MapDrawContext context, IGraphicsGrid map, int width, int height);
 }

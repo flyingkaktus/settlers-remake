@@ -296,7 +296,123 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		return map.getVisibleHeightAt(x, y) * HEIGHT_SCALE;
 	}
 
+	private int terrainTexture = -1;
+
+	private Map<Integer, Integer> loadAtlasIndex(Path modelsDir) {
+		Map<Integer, Integer> map2 = new HashMap<>();
+		try {
+			for (String line : java.nio.file.Files.readAllLines(modelsDir.resolve("atlas_index.tsv"))) {
+				if (line.startsWith("#") || line.isBlank()) continue;
+				String[] p = line.split("\t");
+				map2.put(Integer.parseInt(p[0]), Integer.parseInt(p[1]));
+			}
+		} catch (Exception ignored) {
+		}
+		return map2;
+	}
+
+	private int uploadAtlasTexture(Path modelsDir) {
+		try {
+			java.io.File f = modelsDir.resolve("landscape_atlas.png").toFile();
+			if (!f.exists()) return -1;
+			BufferedImage img = ImageIO.read(f);
+			if (img == null) return -1;
+			int tex = glGenTextures();
+			glBindTexture(GL_TEXTURE_2D, tex);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			int w = img.getWidth(), h = img.getHeight();
+			ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+			for (int y = 0; y < h; y++)
+				for (int x = 0; x < w; x++) {
+					int argb = img.getRGB(x, y);
+					px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+					px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+				}
+			px.flip();
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+			glGenerateMipmap(GL_TEXTURE_2D);
+			return tex;
+		} catch (Exception e) {
+			System.err.println("[FP] terrain atlas load failed: " + e);
+			return -1;
+		}
+	}
+
 	private void buildTerrain(IGraphicsGrid map) {
+		Path modelsDir = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"));
+		Map<Integer, Integer> atlasIndex = loadAtlasIndex(modelsDir);
+		terrainTexture = atlasIndex.isEmpty() ? -1 : uploadAtlasTexture(modelsDir);
+		if (terrainTexture != -1) {
+			buildTerrainTextured(map, atlasIndex);
+			return;
+		}
+		buildTerrainColored(map);
+	}
+
+	private void buildTerrainTextured(IGraphicsGrid map, Map<Integer, Integer> atlasIndex) {
+		int r = TERRAIN_RADIUS;
+		int tiles = 2 * r;
+		// per-tile quad: pos3 + norm3 + uv2 + color4 = 12 floats
+		float[] verts = new float[tiles * tiles * 4 * 12];
+		int[] idx = new int[tiles * tiles * 6];
+		int p = 0, ii = 0;
+		final int atlasCols = 8, cellPx = 128, atlasW = 1024, atlasH = 512;
+		for (int ty = terrainCy - r; ty < terrainCy + r; ty++) {
+			for (int tx = terrainCx - r; tx < terrainCx + r; tx++) {
+				int cx = Math.max(0, Math.min(map.getWidth() - 1, tx));
+				int cy = Math.max(0, Math.min(map.getHeight() - 1, ty));
+				int typeNum = 0;
+				try {
+					typeNum = map.getVisibleLandscapeTypeAt(cx, cy).getImageNumber();
+				} catch (Throwable ignored) {
+				}
+				int cell = atlasIndex.getOrDefault(typeNum, 0);
+				float cellU = (cell % atlasCols) * cellPx, cellV = (cell / atlasCols) * cellPx;
+				float inset = 1.5f;
+				float u0 = (cellU + inset) / atlasW, u1 = (cellU + cellPx - inset) / atlasW;
+				// GL texture row 0 (first uploaded) = image top row, so v grows with image rows
+				float vTop = (cellV + inset) / atlasH, vBot = (cellV + cellPx - inset) / atlasH;
+				int[][] corners = {{tx, ty}, {tx + 1, ty}, {tx, ty + 1}, {tx + 1, ty + 1}};
+				float[][] uvs = {{u0, vTop}, {u1, vTop}, {u0, vBot}, {u1, vBot}};
+				int base = p / 12;
+				for (int c = 0; c < 4; c++) {
+					int gx = corners[c][0], gy = corners[c][1];
+					float h = terrainHeight(map, gx, gy);
+					float hx1 = terrainHeight(map, gx - 1, gy), hx2 = terrainHeight(map, gx + 1, gy);
+					float hy1 = terrainHeight(map, gx, gy - 1), hy2 = terrainHeight(map, gx, gy + 1);
+					float nx = hx1 - hx2, ny = 2f, nz = hy1 - hy2;
+					float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+					verts[p++] = gx; verts[p++] = h; verts[p++] = gy;
+					verts[p++] = nx / len; verts[p++] = ny / len; verts[p++] = nz / len;
+					verts[p++] = uvs[c][0]; verts[p++] = uvs[c][1];
+					verts[p++] = 1f; verts[p++] = 1f; verts[p++] = 1f; verts[p++] = 1f;
+				}
+				idx[ii++] = base; idx[ii++] = base + 2; idx[ii++] = base + 1;
+				idx[ii++] = base + 1; idx[ii++] = base + 2; idx[ii++] = base + 3;
+			}
+		}
+		terrainIndexCount = idx.length;
+		terrainVao = glGenVertexArrays();
+		glBindVertexArray(terrainVao);
+		terrainVbo = glGenBuffers();
+		glBindBuffer(GL_ARRAY_BUFFER, terrainVbo);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(verts.length); fb.put(verts); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, false, 12 * 4, 0);
+		glEnableVertexAttribArray(1); glVertexAttribPointer(1, 3, GL_FLOAT, false, 12 * 4, 3 * 4);
+		glEnableVertexAttribArray(2); glVertexAttribPointer(2, 2, GL_FLOAT, false, 12 * 4, 6 * 4);
+		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 12 * 4, 8 * 4);
+		int ibo = glGenBuffers();
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+		IntBuffer ib = BufferUtils.createIntBuffer(idx.length); ib.put(idx); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		glBindVertexArray(0);
+	}
+
+	private void buildTerrainColored(IGraphicsGrid map) {
 		int r = TERRAIN_RADIUS;
 		int n = 2 * r + 1;
 		float[] verts = new float[n * n * (3 + 4)]; // pos3 + color4
@@ -469,8 +585,14 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		glEnable(GL_DEPTH_TEST);
 		glUseProgram(program);
 
-		// terrain (vertex colors, no texture)
-		glUniform1i(uUseTex, 0);
+		// terrain (landscape atlas texture if available, else vertex colors)
+		if (terrainTexture != -1) {
+			glActiveTexture(GL_TEXTURE0);
+			glBindTexture(GL_TEXTURE_2D, terrainTexture);
+			glUniform1i(uUseTex, 1);
+		} else {
+			glUniform1i(uUseTex, 0);
+		}
 		Matrix4f identity = new Matrix4f();
 		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(identity).get(direct16()));
 		glUniformMatrix4fv(uModel, false, identity.get(direct16()));
@@ -581,7 +703,32 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				}
 				IMapObject so = map.getVisibleMapObjectsAt(tx, ty);
 				while (so != null) {
-					if (so.getObjectType() == EMapObjectType.STACK_OBJECT && so instanceof jsettlers.common.mapobject.IStackMapObject) {
+					if (so.getObjectType() == EMapObjectType.TREE_ADULT || so.getObjectType() == EMapObjectType.TREE_GROWING) {
+						float prog = so.getObjectType() == EMapObjectType.TREE_ADULT ? 1f : so.getStateProgress();
+						if (prog >= 0.33f) {
+							int tt = (tx + tx / 5 + ty / 3 + ty + ty / 7) % 7;
+							String base = prog >= 0.99f ? "nature_tree_" + tt : (prog >= 0.66f ? "nature_tree_medium" : "nature_tree_small");
+							LoadedTypeModel lm = loadModelFile(base);
+							if (lm != null) {
+								float gz = terrainHeight(map, tx, ty);
+								float treeScale = Float.parseFloat(System.getProperty("jsettlers.fp.treeScale", "2.2"));
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+										.rotateY((float) Math.toRadians(tt * 51.0))
+										.scale(treeScale);
+								glUniformMatrix4fv(uModel, false, mm.get(direct16()));
+								glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
+								glBindVertexArray(lm.vao);
+								if (lm.texture != -1) {
+									glActiveTexture(GL_TEXTURE0);
+									glBindTexture(GL_TEXTURE_2D, lm.texture);
+									glUniform1i(uUseTex, 1);
+								} else {
+									glUniform1i(uUseTex, 0);
+								}
+								glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+							}
+						}
+					} else if (so.getObjectType() == EMapObjectType.STACK_OBJECT && so instanceof jsettlers.common.mapobject.IStackMapObject) {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
 							LoadedTypeModel lm = loadModelFile("roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT));

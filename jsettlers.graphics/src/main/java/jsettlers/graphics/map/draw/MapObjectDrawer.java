@@ -1160,6 +1160,9 @@ public class MapObjectDrawer {
 
 	//Tree
 	private void drawGrowingTree(int x, int y, float progress, float color) {
+		if (progress >= 0.33f && FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, progress)) {
+			return; // drawn as GLB by IBird3DRenderer
+		}
 		Image image;
 		if (progress < 0.33) {
 			Sequence<? extends Image> seq = this.imageProvider.getSettlerSequence(OBJECTS_FILE, SMALL_GROWING_TREE);
@@ -1204,6 +1207,9 @@ public class MapObjectDrawer {
 	}
 
 	private void drawTree(int x, int y, float color) {
+		if (FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, 1f)) {
+			return; // drawn as GLB by IBird3DRenderer
+		}
 		int treeType = getTreeType(x, y);
 		Sequence<? extends Image> seq = this.imageProvider.getSettlerSequence(OBJECTS_FILE, TREE_SEQUENCES[treeType]);
 

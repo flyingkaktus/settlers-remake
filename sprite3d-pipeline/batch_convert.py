@@ -19,6 +19,7 @@ CAT = {
     "buildings": {"faces": 8000, "width": 2.0, "tex": 256, "colors": 32},
     "figures":   {"faces": 3000, "width": 0.4, "tex": 128, "colors": 24},
     "items":     {"faces": 2000, "width": 0.5, "tex": 128, "colors": 24},
+    "nature":    {"faces": 3000, "width": 0.9, "tex": 128, "colors": 24},
 }
 
 def run(cmd, **kw):

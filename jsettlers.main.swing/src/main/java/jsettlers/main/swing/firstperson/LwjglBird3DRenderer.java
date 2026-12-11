@@ -108,6 +108,21 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		return material != null && material.getStackIndex() > 0 && Files.exists(itemPath(material));
 	}
 
+	static int treeTypeAt(int x, int y) {
+		return (x + x / 5 + y / 3 + y + y / 7) % 7;
+	}
+
+	static String treeModelBase(int x, int y, float progress) {
+		if (progress >= 0.99f) return "nature_tree_" + treeTypeAt(x, y);
+		if (progress >= 0.66f) return "nature_tree_medium";
+		return "nature_tree_small";
+	}
+
+	@Override
+	public boolean hasTreeModel(int x, int y, float progress) {
+		return progress >= 0.33f && Files.exists(modelsDir.resolve(treeModelBase(x, y, progress) + ".glb"));
+	}
+
 	private final Map<String, LoadedModel> fileCache = new HashMap<>();
 
 	private LoadedModel loadFile(String baseName) throws Exception {
@@ -298,6 +313,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		List<Placed> placed = new ArrayList<>();
 		List<jsettlers.common.movable.IGraphicsMovable> figures = new ArrayList<>();
 		List<Object[]> stacks = new ArrayList<>(); // [material, x, y, size]
+		List<Object[]> trees = new ArrayList<>(); // [baseName, x, y]
 		for (int y = minY; y <= maxY; y++) {
 			for (int x = minX; x <= maxX; x++) {
 				IMapObject o = map.getVisibleMapObjectsAt(x, y);
@@ -307,6 +323,11 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 						if (b.getStateProgress() >= 0.99f && hasModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType())) {
 							placed.add(new Placed(b, x, y));
 						}
+					} else if (o.getObjectType() == EMapObjectType.TREE_ADULT) {
+						if (hasTreeModel(x, y, 1f)) trees.add(new Object[]{treeModelBase(x, y, 1f), x, y});
+					} else if (o.getObjectType() == EMapObjectType.TREE_GROWING) {
+						float pr = o.getStateProgress();
+						if (hasTreeModel(x, y, pr)) trees.add(new Object[]{treeModelBase(x, y, pr), x, y});
 					} else if (o.getObjectType() == EMapObjectType.STACK_OBJECT && o instanceof jsettlers.common.mapobject.IStackMapObject) {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) o;
 						if (st.getSize() > 0 && hasItemModel(st.getMaterialType())) {
@@ -319,7 +340,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				if (mv != null && hasFigureModel(mv)) figures.add(mv);
 			}
 		}
-		if (placed.isEmpty() && figures.isEmpty() && stacks.isEmpty()) return;
+		if (placed.isEmpty() && figures.isEmpty() && stacks.isEmpty() && trees.isEmpty()) return;
 		placed.sort(Comparator.comparingInt(p -> p.x + p.y));
 
 		float yaw = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.yawDeg", "35")));
@@ -368,6 +389,26 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				glUniform1i(uUseTex, 0);
 			}
 			glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+		}
+
+		// Trees at their tile positions
+		float treeScaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.treeScaleMul", "3.0"));
+		trees.sort(Comparator.comparingInt(t -> (Integer) t[1] + (Integer) t[2]));
+		for (Object[] tr : trees) {
+			String base = (String) tr[0];
+			int tx2 = (Integer) tr[1], ty2 = (Integer) tr[2];
+			float tileH = map.getVisibleHeightAt(tx2, ty2);
+			float drawX = context.getConverter().getViewX(tx2 + 0.5f, ty2 + 0.5f, tileH);
+			float drawY = context.getConverter().getViewY(tx2 + 0.5f, ty2 + 0.5f, tileH);
+			float px = (drawX - left) * zoom;
+			float py = flipY * (drawY - bottom) * zoom;
+			float s = DrawConstants.DISTANCE_X * zoom * treeScaleMul;
+			Matrix4f modelMat = new Matrix4f()
+					.translate(px, py, 0)
+					.rotateX(pitch)
+					.rotateY(yaw)
+					.scale(s);
+			drawLoaded(loadFile(base), proj, modelMat);
 		}
 
 		// Figures (settlers/animals) at their interpolated walking positions

@@ -42,7 +42,9 @@ public class SpriteExporter {
 			int idx = Integer.parseInt(p[4]);
 			try {
 				SingleImage img;
-				if (kind.equals("gui")) {
+				if (kind.equals("landscape")) {
+					img = (SingleImage) provider.getFileSet(file).getLandscapes().getImageSafe(seq, () -> name);
+				} else if (kind.equals("gui")) {
 					img = provider.getGuiImage(file, seq, () -> name);
 				} else {
 					Sequence<? extends jsettlers.graphics.image.Image> sequence = provider.getSettlerSequence(file, seq);
