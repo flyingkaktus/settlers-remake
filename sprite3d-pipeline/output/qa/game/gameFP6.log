@@ -11,3 +11,21 @@ Warning: Could not load LocaleSuffix [locale=de_DE, useCountry=true]. Falling ba
 [LWJGL] Enable debug mode with -Dorg.lwjgl.util.Debug=true for better diagnostics.
 [LWJGL] Enable the SharedLibraryLoader debug mode with -Dorg.lwjgl.util.DebugLoader=true for better diagnostics.
 created player settings: [PlayerSetting{available=true, teamId=0, civilisation=ROMAN, playerType=HUMAN}, PlayerSetting{available=true, teamId=1, civilisation=ROMAN, playerType=AI_EASY}, PlayerSetting{available=true, teamId=2, civilisation=ROMAN, playerType=AI_HARD}, PlayerSetting{available=true, teamId=3, civilisation=ROMAN, playerType=AI_VERY_HARD}, PlayerSetting{available=true, teamId=4, civilisation=ROMAN, playerType=AI_VERY_EASY}, PlayerSetting{available=true, teamId=5, civilisation=ROMAN, playerType=AI_EASY}, PlayerSetting{available=true, teamId=6, civilisation=ROMAN, playerType=AI_HARD}, PlayerSetting{available=true, teamId=7, civilisation=ROMAN, playerType=AI_VERY_HARD}, PlayerSetting{available=true, teamId=8, civilisation=ROMAN, playerType=AI_VERY_EASY}, PlayerSetting{available=true, teamId=9, civilisation=ROMAN, playerType=AI_EASY}]
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x0000701a4579260e, pid=3940761, tid=3941037
+#
+# JRE version: OpenJDK Runtime Environment Temurin-17.0.19+10 (17.0.19+10) (build 17.0.19+10)
+# Java VM: OpenJDK 64-Bit Server VM Temurin-17.0.19+10 (17.0.19+10, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, linux-amd64)
+# Problematic frame:
+# C  [libEGL_nvidia.so.0+0xb660e]
+#
+# Core dump will be written. Default location: Core dumps may be processed with "/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E" (or dumping to /home/pluto/Dokumente/repos/settlers-remake/core.3940761)
+#
+# An error report file with more information is saved as:
+# /home/pluto/Dokumente/repos/settlers-remake/hs_err_pid3940761.log
+#
+# If you would like to submit a bug report, please visit:
+#   https://github.com/adoptium/adoptium-support/issues
+#
