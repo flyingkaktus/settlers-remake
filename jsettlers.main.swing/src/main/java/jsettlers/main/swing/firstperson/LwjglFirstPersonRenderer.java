@@ -12,7 +12,9 @@ import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import javax.imageio.ImageIO;
 
@@ -56,6 +58,88 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	private int modelVao = -1, modelVboPos = -1, modelVboNorm = -1, modelVboUv = -1, modelIbo = -1;
 	private int modelIndexCount = 0, modelTexture = -1;
 	private GlbLoader.Model model;
+
+	// Per-building-type GLB cache for drawing ALL buildings in the FP terrain patch,
+	// not just the nearest one. Keyed by enum name + civilisation.
+	private final Map<String, LoadedTypeModel> typeCache = new HashMap<>();
+	private Map<String, float[]> footprints; // type -> [dxMin, dxMax, dyMin, dyMax]
+
+	private Map<String, float[]> footprints() {
+		if (footprints != null) return footprints;
+		footprints = new HashMap<>();
+		try {
+			Path models = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"));
+			for (String line : java.nio.file.Files.readAllLines(models.resolve("footprints.tsv"))) {
+				String[] p = line.split("\t");
+				if (p.length == 5) footprints.put(p[0], new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]), Float.parseFloat(p[4])});
+			}
+		} catch (Exception ignored) {
+		}
+		return footprints;
+	}
+
+	private static final class LoadedTypeModel {
+		int vao, indexCount, texture = -1;
+	}
+
+	private LoadedTypeModel loadTypeModel(jsettlers.common.player.ECivilisation civ, EBuildingType type) {
+		String key = civ + "_" + type;
+		if (typeCache.containsKey(key)) return typeCache.get(key);
+		LoadedTypeModel result = null;
+		try {
+			if (civ == jsettlers.common.player.ECivilisation.ROMAN) {
+				Path p = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"))
+						.resolve("roman_building_" + type.name().toLowerCase(Locale.ROOT) + ".glb");
+				if (java.nio.file.Files.exists(p)) {
+					GlbLoader.Model m = GlbLoader.load(p);
+					result = new LoadedTypeModel();
+					result.vao = glGenVertexArrays();
+					glBindVertexArray(result.vao);
+					upload(m.positions, 0, 3);
+					upload(m.normals != null ? m.normals : new float[m.positions.length], 1, 3);
+					upload(m.uvs != null ? m.uvs : new float[m.positions.length / 3 * 2], 2, 2);
+					int colVbo = glGenBuffers(); glBindBuffer(GL_ARRAY_BUFFER, colVbo);
+					float[] white = new float[m.positions.length / 3 * 4];
+					java.util.Arrays.fill(white, 1f);
+					FloatBuffer fb = BufferUtils.createFloatBuffer(white.length); fb.put(white); fb.flip();
+					glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+					glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 16, 0);
+					int ibo = glGenBuffers(); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+					IntBuffer ib = BufferUtils.createIntBuffer(m.indices.length); ib.put(m.indices); ib.flip();
+					glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+					result.indexCount = m.indices.length;
+					glBindVertexArray(0);
+					if (m.imageBytes != null) {
+						BufferedImage img = ImageIO.read(new ByteArrayInputStream(m.imageBytes));
+						if (img != null) {
+							int tex = glGenTextures();
+							glBindTexture(GL_TEXTURE_2D, tex);
+							glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+							glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+							glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+							glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+							int w = img.getWidth(), h = img.getHeight();
+							ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+							for (int y = 0; y < h; y++)
+								for (int x = 0; x < w; x++) {
+									int argb = img.getRGB(x, y);
+									px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+									px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+								}
+							px.flip();
+							glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+							result.texture = tex;
+						}
+					}
+				}
+			}
+		} catch (Throwable t) {
+			System.err.println("[FP] type model load failed for " + key + ": " + t);
+			result = null;
+		}
+		typeCache.put(key, result);
+		return result;
+	}
 
 	// placement / camera in tile coordinates
 	private int buildingX, buildingY;
@@ -138,6 +222,10 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 			yaw = (float) -Math.PI / 2f; // look north (-tileY)
 		}
 		pitch = -0.08f;
+		String yawOverride = System.getProperty("jsettlers.fp.yawDeg");
+		if (yawOverride != null) {
+			yaw = (float) Math.toRadians(Double.parseDouble(yawOverride));
+		}
 		String dbg = "[FP] center tile=" + centerX + "," + centerY + " building=" + buildingType + "/" + buildingCiv
 				+ " tile=" + buildingX + "," + buildingY + " cam=" + camX + "," + camY
 				+ " pitch=" + pitch + " yaw=" + yaw + " model=" + (model != null)
@@ -384,14 +472,62 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		glBindVertexArray(terrainVao);
 		glDrawElements(GL_TRIANGLES, terrainIndexCount, GL_UNSIGNED_INT, 0);
 
-		// building model at its real tile position, ground = terrain height there
-		// (only inside the generated terrain patch, otherwise it would float over sky)
-		if (model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
-			float gz = terrainHeight(map, buildingX, buildingY);
-			float modelYaw = Float.parseFloat(System.getProperty("jsettlers.fp.modelYawDeg", "0"));
+		// ALL finished buildings inside the terrain patch, as 3D models at their real
+		// tile positions (the bird-view sprite pass is bypassed in FP mode, so other
+		// houses would otherwise be missing entirely).
+		float modelYaw = Float.parseFloat(System.getProperty("jsettlers.fp.modelYawDeg", "0"));
+		boolean drewPrimaryViaCache = false;
+		int minTx = Math.max(0, terrainCx - TERRAIN_RADIUS), maxTx = Math.min(map.getWidth() - 1, terrainCx + TERRAIN_RADIUS);
+		int minTy = Math.max(0, terrainCy - TERRAIN_RADIUS), maxTy = Math.min(map.getHeight() - 1, terrainCy + TERRAIN_RADIUS);
+		for (int ty = minTy; ty <= maxTy; ty++) {
+			for (int tx = minTx; tx <= maxTx; tx++) {
+				IMapObject o = map.getVisibleMapObjectsAt(tx, ty);
+				while (o != null) {
+					if (o.getObjectType() == EMapObjectType.BUILDING && o instanceof IBuilding) {
+						IBuilding b = (IBuilding) o;
+						if (b.getStateProgress() >= 0.99f && b.getBuildingVariant() != null) {
+							LoadedTypeModel lm = loadTypeModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType());
+							if (lm != null) {
+								// Scale/anchor from the building's blocked-tile footprint (original map proportions)
+								float[] fp = footprints().get(b.getBuildingVariant().getType().name().toLowerCase(Locale.ROOT));
+								float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
+								float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
+								float sc = fp != null ? (fp[1] - fp[0] + 1) / 2f : 1f;
+								float gz = terrainHeight(map, Math.round(tx + ox), Math.round(ty + oy));
+								Matrix4f modelMat = new Matrix4f()
+										.translate(tx + 0.5f + ox, gz, ty + 0.5f + oy)
+										.rotateY((float) Math.toRadians(modelYaw))
+										.scale(sc);
+								glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+								glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(modelMat).get(direct16()));
+								glBindVertexArray(lm.vao);
+								if (lm.texture != -1) {
+									glActiveTexture(GL_TEXTURE0);
+									glBindTexture(GL_TEXTURE_2D, lm.texture);
+									glUniform1i(uUseTex, 1);
+								} else {
+									glUniform1i(uUseTex, 0);
+								}
+								glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+								if (tx == buildingX && ty == buildingY) drewPrimaryViaCache = true;
+							}
+						}
+					}
+					o = o.getNextObject();
+				}
+			}
+		}
+		// Fallback: configured single GLB for the primary building if no per-type model exists.
+		if (!drewPrimaryViaCache && model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
+			float[] fp = buildingType != null ? footprints().get(buildingType.name().toLowerCase(Locale.ROOT)) : null;
+			float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
+			float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
+			float sc = fp != null ? (fp[1] - fp[0] + 1) / 2f : 1f;
+			float gz = terrainHeight(map, Math.round(buildingX + ox), Math.round(buildingY + oy));
 			Matrix4f modelMat = new Matrix4f()
-					.translate(buildingX + 0.5f, gz, buildingY + 0.5f)
-					.rotateY((float) Math.toRadians(modelYaw));
+					.translate(buildingX + 0.5f + ox, gz, buildingY + 0.5f + oy)
+					.rotateY((float) Math.toRadians(modelYaw))
+					.scale(sc);
 			glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
 			glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(modelMat).get(direct16()));
 			glBindVertexArray(modelVao);

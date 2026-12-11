@@ -49,6 +49,20 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	private final Path modelsDir;
 	private final Map<EBuildingType, LoadedModel> cache = new HashMap<>();
+	private Map<String, float[]> footprints;
+
+	private Map<String, float[]> footprints() {
+		if (footprints != null) return footprints;
+		footprints = new HashMap<>();
+		try {
+			for (String line : Files.readAllLines(modelsDir.resolve("footprints.tsv"))) {
+				String[] p = line.split("\t");
+				if (p.length == 5) footprints.put(p[0], new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]), Float.parseFloat(p[4])});
+			}
+		} catch (Exception ignored) {
+		}
+		return footprints;
+	}
 	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1;
 	private boolean initFailed = false;
 	private boolean loggedOnce = false;
@@ -214,7 +228,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 		float yaw = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.yawDeg", "35")));
 		float pitch = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.pitchDeg", "20")));
-		float scaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.scaleMul", "2.8"));
+		float scaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.scaleMul", "1.05"));
 		float dxTiles = Float.parseFloat(System.getProperty("jsettlers.bird3d.dxTiles", "0"));
 		float dyTiles = Float.parseFloat(System.getProperty("jsettlers.bird3d.dyTiles", "0"));
 
@@ -231,12 +245,16 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		for (Placed p : placed) {
 			EBuildingType type = p.building.getBuildingVariant().getType();
 			LoadedModel lm = load(type);
-			float tileH = map.getVisibleHeightAt(p.x, p.y);
-			float drawX = context.getConverter().getViewX(p.x + dxTiles, p.y + dyTiles, tileH);
-			float drawY = context.getConverter().getViewY(p.x + dxTiles, p.y + dyTiles, tileH);
+			float[] fp = footprints().get(type.name().toLowerCase(Locale.ROOT));
+			float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
+			float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
+			float typeScale = fp != null ? (fp[1] - fp[0] + 1) / 2f : 1f;
+			float tileH = map.getVisibleHeightAt(Math.round(p.x + ox), Math.round(p.y + oy));
+			float drawX = context.getConverter().getViewX(p.x + ox + dxTiles, p.y + oy + dyTiles, tileH);
+			float drawY = context.getConverter().getViewY(p.x + ox + dxTiles, p.y + oy + dyTiles, tileH);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
-			float s = DrawConstants.DISTANCE_X * zoom * scaleMul;
+			float s = DrawConstants.DISTANCE_X * zoom * scaleMul * typeScale;
 			Matrix4f modelMat = new Matrix4f()
 					.translate(px, py, 0)
 					.rotateX(pitch)
