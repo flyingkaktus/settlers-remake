@@ -1,0 +1,262 @@
+package jsettlers.main.swing.firstperson;
+
+import static org.lwjgl.opengl.GL11.*;
+import static org.lwjgl.opengl.GL15.*;
+import static org.lwjgl.opengl.GL20.*;
+import static org.lwjgl.opengl.GL30.*;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+import javax.imageio.ImageIO;
+
+import org.joml.Matrix4f;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+
+import go.graphics.GLDrawContext;
+import go.graphics.swing.opengl.LWJGLDrawContext;
+import jsettlers.common.buildings.EBuildingType;
+import jsettlers.common.buildings.IBuilding;
+import jsettlers.common.map.IGraphicsGrid;
+import jsettlers.common.mapobject.EMapObjectType;
+import jsettlers.common.mapobject.IMapObject;
+import jsettlers.common.player.ECivilisation;
+import jsettlers.common.position.FloatRectangle;
+import jsettlers.graphics.map.MapDrawContext;
+import jsettlers.graphics.map.draw.DrawConstants;
+import jsettlers.graphics.map.firstperson.IBird3DRenderer;
+
+/**
+ * Draws Roman buildings as textured GLB models in the normal isometric bird view
+ * (prototype phase 1 of the 3D renderer rebuild). Models are anchored at the same
+ * screen position the building sprite would occupy (game draw-space transform),
+ * then rotated/scaled in screen space — matching the game's fixed affine
+ * projection. Tunable via -Djsettlers.bird3d.yawDeg/pitchDeg/scaleMul/dxTiles/dyTiles.
+ */
+public final class LwjglBird3DRenderer implements IBird3DRenderer {
+
+	private final Path modelsDir;
+	private final Map<EBuildingType, LoadedModel> cache = new HashMap<>();
+	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1;
+	private boolean initFailed = false;
+	private boolean loggedOnce = false;
+
+	private static final class LoadedModel {
+		int vao, indexCount, texture = -1;
+	}
+
+	public LwjglBird3DRenderer(Path modelsDir) {
+		this.modelsDir = modelsDir;
+	}
+
+	private Path modelPath(EBuildingType type) {
+		return modelsDir.resolve("roman_building_" + type.name().toLowerCase(Locale.ROOT) + ".glb");
+	}
+
+	@Override
+	public boolean hasModel(ECivilisation civilisation, EBuildingType type) {
+		return civilisation == ECivilisation.ROMAN && Files.exists(modelPath(type));
+	}
+
+	@Override
+	public void drawBird3D(GLDrawContext gl, MapDrawContext context, IGraphicsGrid map, int width, int height) {
+		if (!(gl instanceof LWJGLDrawContext) || initFailed) {
+			return;
+		}
+		try {
+			if (program == -1) compileProgram();
+			render(gl, context, map, width, height);
+		} catch (Throwable t) {
+			initFailed = true;
+			System.err.println("[Bird3D] disabled after error: " + t);
+			t.printStackTrace();
+		} finally {
+			((LWJGLDrawContext) gl).resetBindingCaches();
+		}
+	}
+
+	private void compileProgram() {
+		String vert = "#version 330 core\n"
+				+ "layout(location=0) in vec3 aPos;\n"
+				+ "layout(location=1) in vec3 aNorm;\n"
+				+ "layout(location=2) in vec2 aUv;\n"
+				+ "layout(location=3) in vec4 aColor;\n"
+				+ "uniform mat4 uMvp; uniform mat4 uModel;\n"
+				+ "out vec3 vNorm; out vec2 vUv; out vec4 vColor;\n"
+				+ "void main(){ vNorm = normalize(mat3(uModel) * aNorm); vUv = aUv; vColor = aColor;"
+				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n";
+		String frag = "#version 330 core\n"
+				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
+				+ "uniform sampler2D uTex; uniform int uUseTex;\n"
+				+ "out vec4 oColor;\n"
+				+ "void main(){ vec3 base = vColor.rgb;"
+				+ " if(uUseTex==1) base = texture(uTex, vUv).rgb;"
+				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
+				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
+				+ " float lit = 0.55 + 0.45*diff; oColor = vec4(base*lit, 1.0); }\n";
+		int vs = glCreateShader(GL_VERTEX_SHADER); glShaderSource(vs, vert); glCompileShader(vs);
+		int fs = glCreateShader(GL_FRAGMENT_SHADER); glShaderSource(fs, frag); glCompileShader(fs);
+		program = glCreateProgram();
+		glAttachShader(program, vs); glAttachShader(program, fs); glLinkProgram(program);
+		if (glGetProgrami(program, GL_LINK_STATUS) == 0)
+			throw new RuntimeException("Bird3D shader link failed: " + glGetProgramInfoLog(program));
+		uMvp = glGetUniformLocation(program, "uMvp");
+		uModel = glGetUniformLocation(program, "uModel");
+		uUseTex = glGetUniformLocation(program, "uUseTex");
+	}
+
+	private LoadedModel load(EBuildingType type) throws Exception {
+		LoadedModel cached = cache.get(type);
+		if (cached != null) return cached;
+		GlbLoader.Model model = GlbLoader.load(modelPath(type));
+		LoadedModel lm = new LoadedModel();
+		lm.vao = glGenVertexArrays();
+		glBindVertexArray(lm.vao);
+		upload(model.positions, 0, 3);
+		upload(model.normals != null ? model.normals : new float[model.positions.length], 1, 3);
+		upload(model.uvs != null ? model.uvs : new float[model.positions.length / 3 * 2], 2, 2);
+		int colVbo = glGenBuffers(); glBindBuffer(GL_ARRAY_BUFFER, colVbo);
+		float[] white = new float[model.positions.length / 3 * 4];
+		java.util.Arrays.fill(white, 1f);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(white.length); fb.put(white); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 16, 0);
+		int ibo = glGenBuffers(); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+		IntBuffer ib = BufferUtils.createIntBuffer(model.indices.length); ib.put(model.indices); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		lm.indexCount = model.indices.length;
+		glBindVertexArray(0);
+		if (model.imageBytes != null) {
+			BufferedImage img = ImageIO.read(new ByteArrayInputStream(model.imageBytes));
+			if (img != null) {
+				int tex = glGenTextures();
+				glBindTexture(GL_TEXTURE_2D, tex);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+				int w = img.getWidth(), h = img.getHeight();
+				ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+				for (int y = 0; y < h; y++)
+					for (int x = 0; x < w; x++) {
+						int argb = img.getRGB(x, y);
+						px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+						px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+					}
+				px.flip();
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+				lm.texture = tex;
+			}
+		}
+		cache.put(type, lm);
+		if (!loggedOnce) {
+			loggedOnce = true;
+			System.err.println("[Bird3D] first model loaded: " + type + " tris=" + lm.indexCount / 3 + " dir=" + modelsDir);
+		}
+		return lm;
+	}
+
+	private int upload(float[] data, int attrib, int size) {
+		int vbo = glGenBuffers();
+		glBindBuffer(GL_ARRAY_BUFFER, vbo);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(data.length); fb.put(data); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(attrib);
+		glVertexAttribPointer(attrib, size, GL_FLOAT, false, size * 4, 0);
+		return vbo;
+	}
+
+	private static FloatBuffer direct16() {
+		return BufferUtils.createFloatBuffer(16);
+	}
+
+	private static final class Placed {
+		final IBuilding building; final int x, y;
+		Placed(IBuilding building, int x, int y) { this.building = building; this.x = x; this.y = y; }
+	}
+
+	private void render(GLDrawContext gl, MapDrawContext context, IGraphicsGrid map, int width, int height) throws Exception {
+		FloatRectangle screenRect = context.getScreen().getPosition().bigger(400f);
+		jsettlers.common.map.shapes.MapRectangle rect = context.getConverter().getMapForScreen(screenRect);
+		int minX = Math.max(0, rect.getMinX()), minY = Math.max(0, rect.getMinY());
+		int maxX = Math.min(map.getWidth() - 1, rect.getMinX() + rect.getWidth());
+		int maxY = Math.min(map.getHeight() - 1, rect.getMinY() + rect.getHeight());
+
+		List<Placed> placed = new ArrayList<>();
+		for (int y = minY; y <= maxY; y++) {
+			for (int x = minX; x <= maxX; x++) {
+				IMapObject o = map.getVisibleMapObjectsAt(x, y);
+				while (o != null) {
+					if (o.getObjectType() == EMapObjectType.BUILDING && o instanceof IBuilding) {
+						IBuilding b = (IBuilding) o;
+						if (b.getStateProgress() >= 0.99f && hasModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType())) {
+							placed.add(new Placed(b, x, y));
+						}
+					}
+					o = o.getNextObject();
+				}
+			}
+		}
+		if (placed.isEmpty()) return;
+		placed.sort(Comparator.comparingInt(p -> p.x + p.y));
+
+		float yaw = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.yawDeg", "35")));
+		float pitch = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.pitchDeg", "20")));
+		float scaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.scaleMul", "2.8"));
+		float dxTiles = Float.parseFloat(System.getProperty("jsettlers.bird3d.dxTiles", "0"));
+		float dyTiles = Float.parseFloat(System.getProperty("jsettlers.bird3d.dyTiles", "0"));
+
+		float zoom = context.getScreen().getZoom();
+		float left = context.getScreen().getLeft();
+		float bottom = context.getScreen().getBottom();
+		float flipY = "true".equalsIgnoreCase(System.getProperty("jsettlers.bird3d.flipY", "false")) ? -1f : 1f;
+
+		glViewport(0, 0, width, height);
+		glClear(GL_DEPTH_BUFFER_BIT);
+		glEnable(GL_DEPTH_TEST);
+		glUseProgram(program);
+		Matrix4f proj = new Matrix4f().ortho(0, width, 0, height, -1000f, 1000f);
+		for (Placed p : placed) {
+			EBuildingType type = p.building.getBuildingVariant().getType();
+			LoadedModel lm = load(type);
+			float tileH = map.getVisibleHeightAt(p.x, p.y);
+			float drawX = context.getConverter().getViewX(p.x + dxTiles, p.y + dyTiles, tileH);
+			float drawY = context.getConverter().getViewY(p.x + dxTiles, p.y + dyTiles, tileH);
+			float px = (drawX - left) * zoom;
+			float py = flipY * (drawY - bottom) * zoom;
+			float s = DrawConstants.DISTANCE_X * zoom * scaleMul;
+			Matrix4f modelMat = new Matrix4f()
+					.translate(px, py, 0)
+					.rotateX(pitch)
+					.rotateY(yaw)
+					.scale(s);
+			Matrix4f mvp = new Matrix4f(proj).mul(modelMat);
+			glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+			glUniformMatrix4fv(uMvp, false, mvp.get(direct16()));
+			glBindVertexArray(lm.vao);
+			if (lm.texture != -1) {
+				glActiveTexture(GL_TEXTURE0);
+				glBindTexture(GL_TEXTURE_2D, lm.texture);
+				glUniform1i(uUseTex, 1);
+			} else {
+				glUniform1i(uUseTex, 0);
+			}
+			glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+		}
+		glBindVertexArray(0);
+		glUseProgram(0);
+		GL11.glFinish();
+	}
+}

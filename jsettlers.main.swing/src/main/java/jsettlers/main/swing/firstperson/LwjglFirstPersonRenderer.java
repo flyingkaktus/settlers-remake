@@ -1,0 +1,468 @@
+package jsettlers.main.swing.firstperson;
+
+import static org.lwjgl.opengl.GL11.*;
+import static org.lwjgl.opengl.GL15.*;
+import static org.lwjgl.opengl.GL20.*;
+import static org.lwjgl.opengl.GL30.*;
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.nio.ByteBuffer;
+import java.nio.FloatBuffer;
+import java.nio.IntBuffer;
+import java.nio.file.Path;
+import java.util.Locale;
+
+import javax.imageio.ImageIO;
+
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.lwjgl.BufferUtils;
+import org.lwjgl.opengl.GL11;
+
+import go.graphics.GLDrawContext;
+import go.graphics.swing.opengl.LWJGLDrawContext;
+import jsettlers.common.buildings.EBuildingType;
+import jsettlers.common.buildings.IBuilding;
+import jsettlers.common.map.IGraphicsGrid;
+import jsettlers.common.mapobject.EMapObjectType;
+import jsettlers.common.mapobject.IMapObject;
+import jsettlers.graphics.map.firstperson.IFirstPersonRenderer;
+
+/**
+ * Experimental first-person view for the desktop (LWJGL/OpenGL) prototype.
+ * Renders a heightfield excerpt of the <em>actual running game map</em> around the
+ * lumberjack building (falling back to the first building) plus the sprite-generated
+ * GLB placed at that building's position. 1 map tile = 1 world unit horizontally.
+ * Toggle with F9 in the running game; WASD/arrows move, mouse motion looks around.
+ */
+public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
+
+	// 1 world unit = 1 tile horizontally; game draw-Y per height unit is 2 per 16 draw-X units (DrawConstants) -> 0.125
+	private static final float HEIGHT_SCALE = 0.125f;
+	private static final float EYE_HEIGHT = 3.2f;
+	private static final int TERRAIN_RADIUS = 26;
+	private static final float STEP = 0.45f;
+
+	private Path glbPath;
+	private boolean initialized = false;
+	private boolean initFailed = false;
+
+	// GL objects
+	private int program = -1;
+	private int uMvp = -1, uModel = -1, uUseTex = -1;
+	private int terrainVao = -1, terrainVbo = -1, terrainIndexCount = 0;
+	private int modelVao = -1, modelVboPos = -1, modelVboNorm = -1, modelVboUv = -1, modelIbo = -1;
+	private int modelIndexCount = 0, modelTexture = -1;
+	private GlbLoader.Model model;
+
+	// placement / camera in tile coordinates
+	private int buildingX, buildingY;
+	private int centerX, centerY; // tile at screen centre when FP was toggled on
+	private EBuildingType buildingType;
+	private jsettlers.common.player.ECivilisation buildingCiv;
+	private float camX, camY; // tile coords
+	private float yaw = -2.35f, pitch = -0.08f; // radians; yaw 0 = +x
+	private float lastMouseX = -1, lastMouseY = -1;
+	private int frames = 0;
+	private boolean screenshotDone = false;
+
+	public LwjglFirstPersonRenderer(Path glbPath) {
+		this.glbPath = glbPath;
+	}
+
+	@Override
+	public void draw(GLDrawContext gl, IGraphicsGrid map, jsettlers.graphics.map.MapDrawContext context, int width, int height) {
+		if (!(gl instanceof LWJGLDrawContext)) {
+			return; // prototype targets the LWJGL/OpenGL desktop backend only
+		}
+		try {
+			if (!initialized && !initFailed) {
+				init(map, context, width, height);
+				initialized = true;
+			}
+			if (initFailed) return;
+			renderFrame(map, width, height);
+		} catch (Throwable t) {
+			initFailed = true;
+			System.err.println("[FP] first-person renderer failed, staying in normal view unless toggled:");
+			t.printStackTrace();
+		} finally {
+			// Our raw GL calls desync LWJGLDrawContext's binding caches.
+			((LWJGLDrawContext) gl).resetBindingCaches();
+		}
+	}
+
+	private void init(IGraphicsGrid map, jsettlers.graphics.map.MapDrawContext context, int width, int height) throws Exception {
+		// Start where the player currently looks (screen centre), not at an arbitrary building.
+		centerX = map.getWidth() / 2;
+		centerY = map.getHeight() / 2;
+		if (context != null) {
+			try {
+				jsettlers.common.position.ShortPoint2D c = context.getPositionOnScreen(width / 2f, height / 2f);
+				if (c != null) {
+					centerX = Math.max(0, Math.min(map.getWidth() - 1, c.x));
+					centerY = Math.max(0, Math.min(map.getHeight() - 1, c.y));
+				}
+			} catch (Throwable ignored) {
+			}
+		}
+		findBuilding(map);
+		buildTerrain(map);
+		compileProgram();
+		Path chosenGlb = glbPath;
+		if (buildingType != null && buildingCiv == jsettlers.common.player.ECivilisation.ROMAN) {
+			Path roman = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"))
+					.resolve("roman_building_" + buildingType.name().toLowerCase(java.util.Locale.ROOT) + ".glb");
+			if (java.nio.file.Files.exists(roman)) chosenGlb = roman;
+		}
+		if (chosenGlb != null && java.nio.file.Files.exists(chosenGlb)) {
+			model = GlbLoader.load(chosenGlb);
+			glbPath = chosenGlb;
+			uploadModel();
+			System.out.println("[FP] loaded GLB " + glbPath + " verts=" + (model.positions.length / 3)
+					+ " tris=" + model.indices.length / 3 + " bbox=" + java.util.Arrays.toString(model.bboxMax));
+		} else {
+			System.out.println("[FP] GLB not found (" + glbPath + "), terrain only");
+		}
+		// Camera stands at the screen centre (where the player was looking in bird view)
+		// and looks roughly toward the nearest building if one is within 30 tiles,
+		// otherwise north (up-screen in bird view). No auto-centring on the building.
+		float distToBuilding = (float) Math.hypot(buildingX - centerX, buildingY - centerY);
+		camX = centerX + 0.5f;
+		camY = centerY + 0.5f;
+		if (buildingType != null && distToBuilding <= 30f && distToBuilding > 1f) {
+			yaw = (float) Math.atan2(buildingY - camY, buildingX - camX);
+		} else {
+			yaw = (float) -Math.PI / 2f; // look north (-tileY)
+		}
+		pitch = -0.08f;
+		String dbg = "[FP] center tile=" + centerX + "," + centerY + " building=" + buildingType + "/" + buildingCiv
+				+ " tile=" + buildingX + "," + buildingY + " cam=" + camX + "," + camY
+				+ " pitch=" + pitch + " yaw=" + yaw + " model=" + (model != null)
+				+ (model != null ? (" verts=" + model.positions.length / 3 + " tris=" + model.indices.length / 3
+						+ " bboxMax=" + java.util.Arrays.toString(model.bboxMax) + " tex=" + (model.imageBytes != null)) : "")
+				+ " glbExists=" + (glbPath != null && java.nio.file.Files.exists(glbPath)) + " glb=" + glbPath;
+		System.err.println(dbg);
+		try {
+			String dbgPath = System.getProperty("jsettlers.fp.debug", "/tmp/jsettlers-fp-debug.txt");
+			java.nio.file.Files.writeString(java.nio.file.Path.of(dbgPath), dbg + "\n");
+		} catch (Exception ignored) {
+		}
+		glEnable(GL_DEPTH_TEST);
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	}
+
+	private int terrainCx, terrainCy;
+
+	/** Nearest building to the screen-centre tile (lumberjacks preferred). */
+	private void findBuilding(IGraphicsGrid map) {
+		int w = map.getWidth(), h = map.getHeight();
+		double bestScore = Double.MAX_VALUE;
+		int bestX = -1, bestY = -1;
+		EBuildingType bestType = null;
+		jsettlers.common.player.ECivilisation bestCiv = null;
+		for (int y = 0; y < h; y++) {
+			for (int x = 0; x < w; x++) {
+				IMapObject o = map.getVisibleMapObjectsAt(x, y);
+				while (o != null) {
+					if (o.getObjectType() == EMapObjectType.BUILDING && o instanceof IBuilding) {
+						IBuilding b = (IBuilding) o;
+						try {
+							if (b.getBuildingVariant() != null) {
+								double dist = Math.hypot(x - centerX, y - centerY);
+								double score = dist - (b.getBuildingVariant().getType() == EBuildingType.LUMBERJACK ? 5.0 : 0.0);
+								if (score < bestScore) {
+									bestScore = score; bestX = x; bestY = y;
+									bestType = b.getBuildingVariant().getType();
+									bestCiv = b.getBuildingVariant().getCivilisation();
+								}
+							}
+						} catch (Throwable ignored) {
+						}
+					}
+					o = o.getNextObject();
+				}
+			}
+		}
+		if (bestX >= 0) {
+			buildingX = bestX; buildingY = bestY; buildingType = bestType; buildingCiv = bestCiv;
+		} else {
+			buildingX = centerX; buildingY = centerY;
+		}
+		// Terrain patch always centred where the player was looking.
+		terrainCx = centerX;
+		terrainCy = centerY;
+	}
+
+	private float terrainHeight(IGraphicsGrid map, int x, int y) {
+		x = Math.max(0, Math.min(map.getWidth() - 1, x));
+		y = Math.max(0, Math.min(map.getHeight() - 1, y));
+		return map.getVisibleHeightAt(x, y) * HEIGHT_SCALE;
+	}
+
+	private void buildTerrain(IGraphicsGrid map) {
+		int r = TERRAIN_RADIUS;
+		int n = 2 * r + 1;
+		float[] verts = new float[n * n * (3 + 4)]; // pos3 + color4
+		int p = 0;
+		for (int ty = terrainCy - r; ty <= terrainCy + r; ty++) {
+			for (int tx = terrainCx - r; tx <= terrainCx + r; tx++) {
+				int cx = Math.max(0, Math.min(map.getWidth() - 1, tx));
+				int cy = Math.max(0, Math.min(map.getHeight() - 1, ty));
+				float z = terrainHeight(map, tx, ty);
+				jsettlers.common.Color c = null;
+				try {
+					c = map.getVisibleLandscapeTypeAt(cx, cy).getColor();
+				} catch (Throwable ignored) {
+				}
+				float cr = 0.25f, cg = 0.5f, cb = 0.2f;
+				if (c != null) { cr = c.getRed(); cg = c.getGreen(); cb = c.getBlue(); }
+				// slope -> rock, deterministic per-tile variation (real map heights via neighbours)
+				float hC = map.getVisibleHeightAt(cx, cy);
+				float slope = Math.max(Math.abs(hC - map.getVisibleHeightAt(Math.min(map.getWidth() - 1, cx + 1), cy)),
+						Math.abs(hC - map.getVisibleHeightAt(cx, Math.min(map.getHeight() - 1, cy + 1))));
+				if (slope >= 3) {
+					float rock = Math.min(1f, (slope - 2) / 6f);
+					cr = cr * (1 - rock) + 0.45f * rock;
+					cg = cg * (1 - rock) + 0.44f * rock;
+					cb = cb * (1 - rock) + 0.42f * rock;
+				}
+				int hash = ((tx * 73856093) ^ (ty * 19349663)) & 7;
+				float vary = 0.94f + hash * 0.015f;
+				cr *= vary; cg *= vary; cb *= vary;
+				verts[p++] = tx; verts[p++] = z; verts[p++] = ty;
+				verts[p++] = cr; verts[p++] = cg; verts[p++] = cb; verts[p++] = 1f;
+			}
+		}
+		int[] idx = new int[(n - 1) * (n - 1) * 6];
+		int ii = 0;
+		for (int j = 0; j < n - 1; j++) {
+			for (int i = 0; i < n - 1; i++) {
+				int a = j * n + i, b = a + 1, c2 = a + n, d = c2 + 1;
+				idx[ii++] = a; idx[ii++] = c2; idx[ii++] = b;
+				idx[ii++] = b; idx[ii++] = c2; idx[ii++] = d;
+			}
+		}
+		terrainIndexCount = idx.length;
+		terrainVao = glGenVertexArrays();
+		glBindVertexArray(terrainVao);
+		terrainVbo = glGenBuffers();
+		glBindBuffer(GL_ARRAY_BUFFER, terrainVbo);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(verts.length); fb.put(verts); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, false, 7 * 4, 0);
+		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 7 * 4, 3 * 4);
+		int ibo = glGenBuffers();
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+		IntBuffer ib = BufferUtils.createIntBuffer(idx.length); ib.put(idx); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		glBindVertexArray(0);
+	}
+
+	private void compileProgram() {
+		String vert = "#version 330 core\n"
+				+ "layout(location=0) in vec3 aPos;\n"
+				+ "layout(location=1) in vec3 aNorm;\n"
+				+ "layout(location=2) in vec2 aUv;\n"
+				+ "layout(location=3) in vec4 aColor;\n"
+				+ "uniform mat4 uMvp; uniform mat4 uModel;\n"
+				+ "out vec3 vNorm; out vec2 vUv; out vec4 vColor;\n"
+				+ "void main(){"
+				+ " vNorm = normalize(mat3(uModel) * aNorm); vUv = aUv; vColor = aColor;"
+				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n"; // uMvp already includes model matrix
+		String frag = "#version 330 core\n"
+				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
+				+ "uniform sampler2D uTex; uniform int uUseTex;\n"
+				+ "out vec4 oColor;\n"
+				+ "void main(){ vec3 base = vColor.rgb;"
+				+ " if(uUseTex==1) base = texture(uTex, vUv).rgb;"
+				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
+				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
+				+ " float lit = 0.5 + 0.5*diff; oColor = vec4(base*lit, 1.0); }\n";
+		int vs = glCreateShader(GL_VERTEX_SHADER); glShaderSource(vs, vert); glCompileShader(vs);
+		int fs = glCreateShader(GL_FRAGMENT_SHADER); glShaderSource(fs, frag); glCompileShader(fs);
+		program = glCreateProgram();
+		glAttachShader(program, vs); glAttachShader(program, fs); glLinkProgram(program);
+		if (glGetProgrami(program, GL_LINK_STATUS) == 0)
+			throw new RuntimeException("FP shader link failed: " + glGetProgramInfoLog(program));
+		uMvp = glGetUniformLocation(program, "uMvp");
+		uModel = glGetUniformLocation(program, "uModel");
+		uUseTex = glGetUniformLocation(program, "uUseTex");
+	}
+
+	private void uploadModel() {
+		modelVao = glGenVertexArrays();
+		glBindVertexArray(modelVao);
+		modelVboPos = upload(model.positions, 0, 3);
+		if (model.normals != null) upload(model.normals, 1, 3);
+		else upload(new float[model.positions.length], 1, 3);
+		if (model.uvs != null) upload(model.uvs, 2, 2);
+		else upload(new float[model.positions.length / 3 * 2], 2, 2);
+		// constant white color attribute
+		int colVbo = glGenBuffers(); glBindBuffer(GL_ARRAY_BUFFER, colVbo);
+		float[] white = new float[model.positions.length / 3 * 4];
+		java.util.Arrays.fill(white, 1f);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(white.length); fb.put(white); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 16, 0);
+		modelIbo = glGenBuffers(); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, modelIbo);
+		IntBuffer ib = BufferUtils.createIntBuffer(model.indices.length); ib.put(model.indices); ib.flip();
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
+		modelIndexCount = model.indices.length;
+		glBindVertexArray(0);
+		// texture (NEAREST = pixel look)
+		if (model.imageBytes != null) {
+			try {
+				BufferedImage img = ImageIO.read(new ByteArrayInputStream(model.imageBytes));
+				if (img != null) {
+					int tex = glGenTextures();
+					glBindTexture(GL_TEXTURE_2D, tex);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+					glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+					int w = img.getWidth(), h = img.getHeight();
+					ByteBuffer px = BufferUtils.createByteBuffer(w * h * 4);
+					for (int y = 0; y < h; y++)
+						for (int x = 0; x < w; x++) {
+							int argb = img.getRGB(x, y);
+							px.put((byte) ((argb >> 16) & 0xFF)); px.put((byte) ((argb >> 8) & 0xFF));
+							px.put((byte) (argb & 0xFF)); px.put((byte) ((argb >> 24) & 0xFF));
+						}
+					px.flip();
+					glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+					modelTexture = tex;
+				}
+			} catch (Exception e) {
+				System.err.println("[FP] texture upload failed: " + e);
+			}
+		}
+	}
+
+	private int upload(float[] data, int attrib, int size) {
+		int vbo = glGenBuffers();
+		glBindBuffer(GL_ARRAY_BUFFER, vbo);
+		FloatBuffer fb = BufferUtils.createFloatBuffer(data.length); fb.put(data); fb.flip();
+		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
+		glEnableVertexAttribArray(attrib);
+		glVertexAttribPointer(attrib, size, GL_FLOAT, false, size * 4, 0);
+		return vbo;
+	}
+
+	/** JOML Unsafe mem access requires a DIRECT FloatBuffer (heap buffers segfault). */
+	private static FloatBuffer direct16() {
+		FloatBuffer buf = BufferUtils.createFloatBuffer(16);
+		return buf;
+	}
+
+	private void renderFrame(IGraphicsGrid map, int width, int height) {
+		// keep eye on terrain
+		float eyeY = terrainHeight(map, Math.round(camX), Math.round(camY)) + EYE_HEIGHT;
+		Vector3f eye = new Vector3f(camX, eyeY, camY);
+		Vector3f dir = new Vector3f((float) Math.cos(yaw) * (float) Math.cos(pitch), (float) Math.sin(pitch),
+				(float) Math.sin(yaw) * (float) Math.cos(pitch));
+		Vector3f target = new Vector3f(eye).add(dir);
+		float aspect = Math.max(1, height) / (float) Math.max(1, width);
+		aspect = 1f / aspect;
+		Matrix4f proj = new Matrix4f().perspective((float) Math.toRadians(68), aspect, 0.1f, 300f);
+		Matrix4f view = new Matrix4f().lookAt(eye, target, new Vector3f(0, 1, 0));
+
+		glViewport(0, 0, width, height);
+		glClearColor(0.55f, 0.72f, 0.92f, 1f);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+		glEnable(GL_DEPTH_TEST);
+		glUseProgram(program);
+
+		// terrain (vertex colors, no texture)
+		glUniform1i(uUseTex, 0);
+		Matrix4f identity = new Matrix4f();
+		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(identity).get(direct16()));
+		glUniformMatrix4fv(uModel, false, identity.get(direct16()));
+		glBindVertexArray(terrainVao);
+		glDrawElements(GL_TRIANGLES, terrainIndexCount, GL_UNSIGNED_INT, 0);
+
+		// building model at its real tile position, ground = terrain height there
+		// (only inside the generated terrain patch, otherwise it would float over sky)
+		if (model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
+			float gz = terrainHeight(map, buildingX, buildingY);
+			float modelYaw = Float.parseFloat(System.getProperty("jsettlers.fp.modelYawDeg", "0"));
+			Matrix4f modelMat = new Matrix4f()
+					.translate(buildingX + 0.5f, gz, buildingY + 0.5f)
+					.rotateY((float) Math.toRadians(modelYaw));
+			glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+			glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(modelMat).get(direct16()));
+			glBindVertexArray(modelVao);
+			if (modelTexture != -1) {
+				glActiveTexture(GL_TEXTURE0);
+				glBindTexture(GL_TEXTURE_2D, modelTexture);
+				glUniform1i(uUseTex, 1);
+			} else {
+				glUniform1i(uUseTex, 0);
+			}
+			glDrawElements(GL_TRIANGLES, modelIndexCount, GL_UNSIGNED_INT, 0);
+		}
+		glBindVertexArray(0);
+		glUseProgram(0);
+		GL11.glFinish();
+
+		frames++;
+		String shot = System.getProperty("jsettlers.fp.screenshot");
+		if (shot != null && !screenshotDone && frames >= 8) {
+			writeScreenshot(shot, width, height);
+			screenshotDone = true;
+		}
+	}
+
+	private void writeScreenshot(String path, int width, int height) {
+		try {
+			ByteBuffer buf = BufferUtils.createByteBuffer(width * height * 4);
+			glPixelStorei(GL_PACK_ALIGNMENT, 1);
+			glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, buf);
+			BufferedImage img = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+			for (int y = 0; y < height; y++) {
+				int srcY = height - 1 - y;
+				for (int x = 0; x < width; x++) {
+					int p = (srcY * width + x) * 4;
+					int r = buf.get(p) & 0xFF, g = buf.get(p + 1) & 0xFF, b = buf.get(p + 2) & 0xFF, a = buf.get(p + 3) & 0xFF;
+					img.setRGB(x, y, (a << 24) | (r << 16) | (g << 8) | b);
+				}
+			}
+			File out = new File(path);
+			out.getParentFile().mkdirs();
+			ImageIO.write(img, "PNG", out);
+			System.out.println("[FP] screenshot written to " + path);
+		} catch (Exception e) {
+			System.err.println("[FP] screenshot failed: " + e);
+		}
+	}
+
+	@Override
+	public boolean handleKey(String keyCode) {
+		if (keyCode == null) return false;
+		String k = keyCode.toLowerCase(Locale.ROOT);
+		float fx = (float) Math.cos(yaw), fz = (float) Math.sin(yaw);
+		float rx = -fz, rz = fx;
+		if (k.equals("w") || k.equals("arrowup") || k.equals("up")) { camX += fx * STEP; camY += fz * STEP; }
+		else if (k.equals("s") || k.equals("arrowdown") || k.equals("down")) { camX -= fx * STEP; camY -= fz * STEP; }
+		else if (k.equals("a") || k.equals("arrowleft") || k.equals("left")) { camX -= rx * STEP; camY -= rz * STEP; if (k.startsWith("arrow")) yaw += 0.18f; }
+		else if (k.equals("d") || k.equals("arrowright") || k.equals("right")) { camX += rx * STEP; camY += rz * STEP; if (k.startsWith("arrow")) yaw -= 0.18f; }
+		else return false;
+		camX = Math.max(buildingX - TERRAIN_RADIUS + 2, Math.min(buildingX + TERRAIN_RADIUS - 2, camX));
+		camY = Math.max(buildingY - TERRAIN_RADIUS + 2, Math.min(buildingY + TERRAIN_RADIUS - 2, camY));
+		return true;
+	}
+
+	@Override
+	public void onMouseMoved(float x, float y) {
+		if (lastMouseX >= 0) {
+			float dx = x - lastMouseX, dy = y - lastMouseY;
+			yaw -= dx * 0.0032f;
+			pitch -= dy * 0.0032f;
+			pitch = Math.max(-1.2f, Math.min(1.2f, pitch));
+		}
+		lastMouseX = x; lastMouseY = y;
+	}
+}

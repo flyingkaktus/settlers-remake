@@ -58,6 +58,8 @@ import jsettlers.common.position.ShortPoint2D;
 import jsettlers.common.sound.ISoundable;
 import jsettlers.graphics.image.Image;
 import jsettlers.graphics.image.SettlerImage;
+import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
+import jsettlers.graphics.map.firstperson.IBird3DRenderer;
 import jsettlers.graphics.image.SingleImage;
 import jsettlers.graphics.image.sequence.Sequence;
 import jsettlers.graphics.localization.Labels;
@@ -1326,7 +1328,14 @@ public class MapObjectDrawer {
 
 		float state = building.getStateProgress();
 
-		if (state >= 0.99) {
+		// Bird-view 3D prototype: finished buildings with a GLB model are drawn by IBird3DRenderer instead of sprites.
+		IBird3DRenderer bird3d = FirstPersonRendererProvider.isBird3DEnabled() ? FirstPersonRendererProvider.getBirdRenderer() : null;
+		if (state >= 0.99 && bird3d != null && bird3d.hasModel(variant.getCivilisation(), variant.getType())) {
+			byte fow = visibleGrid != null ? visibleGrid[x][y] : CommonConstants.FOG_OF_WAR_VISIBLE;
+			if (building instanceof IOccupied && fow > CommonConstants.FOG_OF_WAR_EXPLORED) {
+				drawOccupiers(x, y, (IOccupied) building, color);
+			}
+		} else if (state >= 0.99) {
 			if (variant.isVariantOf(EBuildingType.SLAUGHTERHOUSE) && building instanceof IBuilding.ISoundRequestable && ((IBuilding.ISoundRequestable) building).isSoundRequested()) {
 				playSound(building, SOUND_SLAUGHTERHOUSE, x, y);
 			}

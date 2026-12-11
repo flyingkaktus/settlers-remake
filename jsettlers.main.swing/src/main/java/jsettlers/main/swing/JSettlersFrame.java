@@ -31,6 +31,9 @@ import go.graphics.area.Area;
 import go.graphics.region.Region;
 import go.graphics.sound.SoundPlayer;
 import go.graphics.swing.AreaContainer;
+import jsettlers.main.swing.firstperson.LwjglFirstPersonRenderer;
+import jsettlers.main.swing.firstperson.LwjglBird3DRenderer;
+import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
 import go.graphics.swing.sound.SwingSoundPlayer;
 
 import jsettlers.common.CommitInfo;
@@ -195,6 +198,14 @@ public class JSettlersFrame extends JFrame {
 	}
 
 	public IMapInterfaceConnector showStartedGame(IStartedGame startedGame) {
+		if (FirstPersonRendererProvider.getRenderer() == null) {
+			String glb = System.getProperty("jsettlers.fp.glb", "sprite3d-pipeline/output/final/amazon_lumberjack_3d.glb");
+			FirstPersonRendererProvider.setRenderer(new LwjglFirstPersonRenderer(new java.io.File(glb).toPath()));
+		}
+		if (FirstPersonRendererProvider.getBirdRenderer() == null) {
+			String models = System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models");
+			FirstPersonRendererProvider.setBirdRenderer(new LwjglBird3DRenderer(new java.io.File(models).toPath()));
+		}
 		MapContent content = new MapContent(startedGame, soundPlayer, ETextDrawPosition.DESKTOP);
 		SwingUtilities.invokeLater(() -> setContent(content));
 		startedGame.setGameExitListener(exitGame -> SwingUtilities.invokeLater(() -> showEndgameStatistics(exitGame)));

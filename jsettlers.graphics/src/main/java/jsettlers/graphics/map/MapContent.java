@@ -84,6 +84,8 @@ import jsettlers.graphics.action.ActionHandler;
 import jsettlers.graphics.action.ActionThreadBlockingListener;
 import jsettlers.graphics.font.FontDrawerFactory;
 import jsettlers.graphics.localization.Labels;
+import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
+import jsettlers.graphics.map.firstperson.IFirstPersonRenderer;
 import jsettlers.graphics.map.controls.IControls;
 import jsettlers.graphics.map.controls.original.OriginalControls;
 import jsettlers.graphics.map.draw.Background;
@@ -208,6 +210,12 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 	private int windowWidth = 1;
 	private int windowHeight = 1;
 
+	/** Experimental first-person test mode (F9), only active if a renderer was provided by the platform module. */
+	private boolean firstPersonEnabled = false;
+	private boolean fpAutoCheckDone = false;
+	private boolean birdScreenshotDone = false;
+	private long fpFrameCount = 0;
+
 	private ShortPoint2D scrollMarker;
 	private long scrollMarkerTime;
 
@@ -324,6 +332,26 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 				resizeTo(newWidth, newHeight);
 			}
 
+			if (!fpAutoCheckDone) {
+				fpAutoCheckDone = true;
+				if (Boolean.getBoolean("jsettlers.fp.autostart") && FirstPersonRendererProvider.getRenderer() != null) {
+					firstPersonEnabled = true;
+					System.out.println("First-person test mode: ON (jsettlers.fp.autostart)");
+				}
+			}
+			IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+			if (firstPersonEnabled && fpRenderer != null) {
+				// Same running game state (same map object); only rendering/input differ.
+				fpRenderer.draw(gl, map, this.context, newWidth, newHeight);
+				// test hook: auto-return to bird view after N FP frames (same-session sequence check without synthetic keys)
+				String autoOff = System.getProperty("jsettlers.fp.autostart.frames");
+				if (autoOff != null && ++fpFrameCount >= Long.parseLong(autoOff)) {
+					firstPersonEnabled = false;
+					System.out.println("First-person test mode: OFF (jsettlers.fp.autostart.frames=" + autoOff + ")");
+				}
+				return;
+			}
+
 			adaptScreenSize();
 			this.objectDrawer.nextFrame();
 
@@ -348,6 +376,11 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			long foregroundDuration = System.nanoTime() - start;
 
 			start = System.nanoTime();
+			// Bird-view 3D buildings (prototype, -Djsettlers.bird3d=true): drawn over the sprite pass, under UI.
+			if (FirstPersonRendererProvider.isBird3DEnabled()) {
+				gl.clearDepthBuffer();
+				FirstPersonRendererProvider.getBirdRenderer().drawBird3D(gl, this.context, map, newWidth, newHeight);
+			}
 			gl.clearDepthBuffer();
 			gl.setGlobalAttributes(0, 0, 0, 1, 1, 1);
 			drawSelectionHint(gl);
@@ -362,6 +395,12 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			}
 			drawTooltip(gl);
 			long uiTime = System.nanoTime() - start;
+			// test hook: one bird-view screenshot via framebuffer readback (prototype QA)
+			String birdShot = System.getProperty("jsettlers.bird.screenshot");
+			if (birdShot != null && gl.getFrameIndex() >= 30 && !birdScreenshotDone) {
+				birdScreenshotDone = true;
+				gl.writeScreenshot(birdShot, newWidth, newHeight);
+			}
 
 			if (CommonConstants.ENABLE_GRAPHICS_TIMES_DEBUG_OUTPUT) {
 				System.out.println("Background: " + backgroundDuration/1000 + "µs, Foreground: " + foregroundDuration/1000 + "µs, UI: " + uiTime/1000 + "µs");
@@ -719,7 +758,21 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			// also set when action was null, to abort drawing.
 			fireActionEvent(event, action);
 		} else if (event instanceof GOKeyEvent) {
-			Optional<Action> actionForKeyboard = Optional.ofNullable(getActionForKeyboard(((GOKeyEvent) event).getKeyCode()));
+			String keyCode = ((GOKeyEvent) event).getKeyCode();
+			if ("F9".equalsIgnoreCase(keyCode)) {
+				if (FirstPersonRendererProvider.getRenderer() != null) {
+					firstPersonEnabled = !firstPersonEnabled;
+					System.out.println("First-person test mode: " + (firstPersonEnabled ? "ON" : "OFF"));
+				}
+				return;
+			}
+			if (firstPersonEnabled) {
+				IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+				if (fpRenderer != null && fpRenderer.handleKey(keyCode)) {
+					return; // consumed by first-person movement/look
+				}
+			}
+			Optional<Action> actionForKeyboard = Optional.ofNullable(getActionForKeyboard(keyCode));
 			actionForKeyboard.ifPresent(action -> 
 				fireActionEvent(event, actionForKeyboard)
 			);
@@ -861,6 +914,13 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 	 */
 	private void changeMousePosition(UIPoint position) {
 		mousePosition = position;
+		if (firstPersonEnabled) {
+			IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+			if (fpRenderer != null) {
+				fpRenderer.onMouseMoved((float) position.getX(), (float) position.getY());
+			}
+			return;
+		}
 
 		if (controls.containsPoint(position)) {
 			tooltipString = controls.getDescriptionFor(position);
