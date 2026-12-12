@@ -156,22 +156,7 @@ for (const name of BUILDINGS) {
   const vNew = makeViewer(canvases[1], errs[1]);
   if (vOld) loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
   if (vNew) loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
-  if (name === 'lookout_tower') {
-    const pair = row.querySelector('.pair');
-    pair.style.gridTemplateColumns = '1fr 1fr 1fr';
-    const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = `<div class="label new">Manuell <span class="sub">(Extrude-Bau, Default-Texturen)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
-    pair.appendChild(card);
-    const vMan = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
-    if (vMan) loadModel(vMan, 'manual_roman_building_lookout_tower.glb', card.querySelector('.err'));
-    const card2 = document.createElement('div'); card2.className = 'card';
-    card2.innerHTML = `<div class="label new">Neu FIX <span class="sub">(Banana-V2, 1.3× gestreckt)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
-    pair.appendChild(card2);
-    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr';
-    const vFix = makeViewer(card2.querySelector('canvas.gl'), card2.querySelector('.err'));
-    if (vFix) loadModel(vFix, 'lookout_fix/v6stretch13_final.glb', card2.querySelector('.err'));
   }
-}
 
 function setView(kind) {
   const dist = 5.2;

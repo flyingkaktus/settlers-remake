@@ -1,25 +1,22 @@
 {
  "comfy_url": "http://127.0.0.1:8190",
- "workflow_key": "cleanup512",
- "workflow": "/home/pluto/Applications/ComfyUI/user/default/workflows/TRELLIS.2 - Mesh bereinigen.json",
- "seed": 7,
- "input_image_uploaded": "input_v7stretch145s7.png",
- "input_path": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/input_v7stretch145s7.png",
- "input_sha256": "b647c35a33ea6e9ebc8fc587a0af730af4c50005ed37488ff6ec2e81e4c04fb0",
+ "workflow_key": "geo1024",
+ "workflow": "/home/pluto/Applications/ComfyUI/user/default/workflows/TRELLIS.2 - Geometrie 1024.json",
+ "seed": 43,
+ "input_image_uploaded": "input_pad768.png",
+ "input_path": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/input_pad768.png",
+ "input_sha256": "a7176122014a2b40e0283f96adba456f30229f92a8d8f816ff356c4c24769ce7",
  "overrides": [
   "BakeTextureFromVoxel.texture_size: 1024 -> 2048 (cli)",
   "DecimateMesh.target_face_count: 60000 -> 150000 (cli)",
-  "UnwrapMesh.resolution: 1024 -> 2048 (cli)",
-  "RemeshMesh.sign_mode.fill removed (mode switch)",
-  "RemeshMesh.sign_mode.qef removed (mode switch)",
-  "RemeshMesh sign_mode=solid qef=False"
+  "UnwrapMesh.resolution: 1024 -> 2048 (cli)"
  ],
  "args": {
-  "workflow": "cleanup512",
-  "input": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/input_v7stretch145s7.png",
+  "workflow": "geo1024",
+  "input": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/input_pad768.png",
   "outdir": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix",
-  "prefix": "v7stretch145s7",
-  "seed": 7,
+  "prefix": "v11geo",
+  "seed": 43,
   "remesh_res": 256,
   "sign_mode": "solid",
   "qef": 0,
@@ -33,10 +30,10 @@
  },
  "vram_before": {
   "vram_total": 10350886912,
-  "vram_free": 3396332086,
+  "vram_free": 3446647078,
   "torch_vram": 1644167168
  },
- "started_unix": 1797112956.198226,
+ "started_unix": 1797113667.8642642,
  "effective": {
   "147": {
    "texture_size": 2048
@@ -61,29 +58,20 @@
    "grow_mask": 0,
    "background": "#000000"
   },
-  "241": {
-   "resolution": 256,
-   "sign_mode": "solid",
-   "band": 1.0,
-   "project_back": 0.0,
-   "fix_poles": true,
-   "smooth_iters": 3,
-   "drop_small_components": 0.01,
-   "precluster_max_verts": 20000000,
-   "sign_mode.fill": 20.0,
-   "sign_mode.qef": false
+  "94": {
+   "target_resolution": 1024
   }
  },
- "prompt_id": "7a37eed0-d916-4655-8246-78201c90581d",
- "glb_source": "/home/pluto/Applications/ComfyUI/output/3d/TRELLIS2/v7stretch145s7_00001.glb",
- "glb_dst": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/v7stretch145s7.glb",
- "duration_s": 20.0,
- "vram_peak_used_bytes": 8255600928,
+ "prompt_id": "20d17aa6-6814-42c5-b05f-d0018237acce",
+ "glb_source": "/home/pluto/Applications/ComfyUI/output/3d/TRELLIS2/v11geo_00001.glb",
+ "glb_dst": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/v11geo.glb",
+ "duration_s": 70.1,
+ "vram_peak_used_bytes": 8971091009,
  "vram_after": {
   "vram_total": 10350886912,
-  "vram_free": 3429887830,
-  "torch_vram": 1644167168
+  "vram_free": 3444697622,
+  "torch_vram": 1677721600
  },
- "glb_sha256": "a21121ef326840619782ba4a8f25406111da01bb8f48c4a0fc3c808cc7b87c82",
- "glb_bytes": 6981280
+ "glb_sha256": "c99ee0b1207243bd059683248d355764bae6b648538f94a56d24edd3d14e6c16",
+ "glb_bytes": 12729908
 }
