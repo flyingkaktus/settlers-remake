@@ -65,7 +65,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		}
 		return footprints;
 	}
-	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1;
+	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1, uUnlit = -1;
 	private int quadVao = -1;
 	private final Map<String, Integer> spriteTexCache = new HashMap<>();
 	private final Map<String, int[]> spriteDimCache = new HashMap<>();
@@ -304,13 +304,13 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n";
 		String frag = "#version 330 core\n"
 				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
-				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest;\n"
+				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest; uniform int uUnlit;\n"
 				+ "out vec4 oColor;\n"
 				+ "void main(){ vec3 base = vColor.rgb;"
 				+ " if(uUseTex==1){ vec4 t = texture(uTex, vUv); if(uAlphaTest==1 && t.a < 0.5) discard; base = t.rgb; }"
 				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
 				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
-				+ " float lit = 0.55 + 0.45*diff; oColor = vec4(base*lit, 1.0); }\n";
+				+ " float lit = uUnlit==1 ? 1.0 : 0.55 + 0.45*diff; oColor = vec4(base*lit, 1.0); }\n";
 		int vs = glCreateShader(GL_VERTEX_SHADER); glShaderSource(vs, vert); glCompileShader(vs);
 		int fs = glCreateShader(GL_FRAGMENT_SHADER); glShaderSource(fs, frag); glCompileShader(fs);
 		program = glCreateProgram();
@@ -321,6 +321,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		uModel = glGetUniformLocation(program, "uModel");
 		uUseTex = glGetUniformLocation(program, "uUseTex");
 		uAlphaTest = glGetUniformLocation(program, "uAlphaTest");
+		uUnlit = glGetUniformLocation(program, "uUnlit");
 	}
 
 	/** Unit quad: x in [-0.5,0.5], y in [0,1] (anchor bottom-center). UV v=0 at top row of image. */
@@ -376,12 +377,14 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
 		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(modelMat).get(direct16()));
 		glUniform1i(uAlphaTest, 1);
+		glUniform1i(uUnlit, 1);
 		glBindVertexArray(quadVao());
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, tex);
 		glUniform1i(uUseTex, 1);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glUniform1i(uAlphaTest, 0);
+		glUniform1i(uUnlit, 0);
 	}
 
 	private float spriteAspect(String baseName, float fallback) {
@@ -542,8 +545,9 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				float bh = bw / spriteAspect(base, 1.1f);
 				float[] anch = origBuildingAnchor(base);
 				float th0 = map.getVisibleHeightAt(p.x, p.y);
-				float adx = context.getConverter().getViewX(p.x + dxTiles, p.y + dyTiles, th0);
-				float ady = context.getConverter().getViewY(p.x + dxTiles, p.y + dyTiles, th0);
+				// Anchor at tile center like the game (draw() passes tile ints to the converter, which centers them)
+				float adx = context.getConverter().getViewX(p.x + 0.5f + dxTiles, p.y + 0.5f + dyTiles, th0);
+				float ady = context.getConverter().getViewY(p.x + 0.5f + dxTiles, p.y + 0.5f + dyTiles, th0);
 				float apx = (adx - left) * zoom;
 				float apy = flipY * (ady - bottom) * zoom;
 				Matrix4f spriteMat = new Matrix4f().translate(apx - anch[0] * bw, apy - (1f - anch[1]) * bh, 0).scale(bw, bh, 1);
@@ -654,15 +658,14 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 						.scale(s);
 				drawLoaded(loadFile("roman_item_" + mat.name().toLowerCase(Locale.ROOT)), proj, modelMat);
 			} else {
+				// Upright screen-space sprite at original size (flat ground quads looked tiny/flat).
 				String base = "roman_item_" + mat.name().toLowerCase(Locale.ROOT);
 				int[] isz = origItemSizes.get(base);
 				float w = (itemSpriteWProp > 0 ? itemSpriteWProp : (isz != null ? isz[0] : 20f) * itemSpriteScale) * zoom;
-				float h = w / spriteAspect(base, 1.4f);
+				float h = (isz != null ? isz[1] : 20f) * zoom * itemSpriteScale;
+				if (itemSpriteWProp > 0) h = w / spriteAspect(base, 1.4f);
 				Matrix4f modelMat = new Matrix4f()
 						.translate(px, py, 0)
-						.rotateX(pitch)
-						.rotateY(yaw)
-						.rotateX(-(float) Math.PI / 2)
 						.scale(w, h, 1);
 				drawSprite(base, proj, modelMat);
 			}

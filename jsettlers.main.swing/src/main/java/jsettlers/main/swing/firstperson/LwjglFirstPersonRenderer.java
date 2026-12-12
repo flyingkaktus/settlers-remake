@@ -55,7 +55,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 
 	// GL objects
 	private int program = -1;
-	private int uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1;
+	private int uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1, uUnlit = -1;
 	private int quadVao = -1;
 	private final Map<String, Integer> spriteTexCache = new HashMap<>();
 	private final Map<String, int[]> spriteDimCache = new HashMap<>();
@@ -516,13 +516,13 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n"; // uMvp already includes model matrix
 		String frag = "#version 330 core\n"
 				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
-				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest;\n"
+				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest; uniform int uUnlit;\n"
 				+ "out vec4 oColor;\n"
 				+ "void main(){ vec3 base = vColor.rgb;"
 				+ " if(uUseTex==1){ vec4 t = texture(uTex, vUv); if(uAlphaTest==1 && t.a < 0.5) discard; base = t.rgb; }"
 				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
 				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
-				+ " float lit = 0.5 + 0.5*diff; oColor = vec4(base*lit, 1.0); }\n";
+				+ " float lit = uUnlit==1 ? 1.0 : 0.5 + 0.5*diff; oColor = vec4(base*lit, 1.0); }\n";
 		int vs = glCreateShader(GL_VERTEX_SHADER); glShaderSource(vs, vert); glCompileShader(vs);
 		int fs = glCreateShader(GL_FRAGMENT_SHADER); glShaderSource(fs, frag); glCompileShader(fs);
 		program = glCreateProgram();
@@ -533,6 +533,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		uModel = glGetUniformLocation(program, "uModel");
 		uUseTex = glGetUniformLocation(program, "uUseTex");
 		uAlphaTest = glGetUniformLocation(program, "uAlphaTest");
+		uUnlit = glGetUniformLocation(program, "uUnlit");
 	}
 
 	private Path modelsDir() {
@@ -612,12 +613,14 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
 		glUniformMatrix4fv(uMvp, false, mvp.get(direct16()));
 		glUniform1i(uAlphaTest, 1);
+		glUniform1i(uUnlit, 1);
 		glBindVertexArray(quadVao());
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, tex);
 		glUniform1i(uUseTex, 1);
 		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 		glUniform1i(uAlphaTest, 0);
+		glUniform1i(uUnlit, 0);
 	}
 
 	private static final String[] FP_FRAME_ORDER = {"south_east", "east", "north_east", "north_west", "west", "south_west"};
@@ -920,12 +923,13 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								float iwProp = Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteWidth", "0"));
 								if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv");
 								int[] isz = origItemSizes.get(base);
-								float iw = iwProp > 0 ? iwProp : (isz != null ? isz[0] / 45f : 0.5f)
+								float ih = iwProp > 0 ? iwProp / spriteAspect(base, 1.4f) : (isz != null ? isz[1] / 45f : 0.5f)
 										* Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteScale", "1.0"));
-								float ih = iw / spriteAspect(base, 1.4f);
-								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz + 0.02f, ty + 0.5f)
-										.rotateY((float) Math.toRadians(modelYaw))
-										.rotateX(-(float) Math.PI / 2)
+								float iw = ih * spriteAspect(base, 1.4f);
+								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
+								float billboardYaw = (float) Math.atan2(-fx2, -fz2);
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+										.rotateY(billboardYaw)
 										.scale(iw, ih, 1);
 								drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
 							}
