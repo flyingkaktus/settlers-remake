@@ -211,7 +211,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 					.resolve("roman_building_" + buildingType.name().toLowerCase(java.util.Locale.ROOT) + ".glb");
 			if (java.nio.file.Files.exists(roman)) chosenGlb = roman;
 		}
-		if (chosenGlb != null && java.nio.file.Files.exists(chosenGlb)) {
+		if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && chosenGlb != null && java.nio.file.Files.exists(chosenGlb)) {
 			model = GlbLoader.load(chosenGlb);
 			glbPath = chosenGlb;
 			uploadModel();

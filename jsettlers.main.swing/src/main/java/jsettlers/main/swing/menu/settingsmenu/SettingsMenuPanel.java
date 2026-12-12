@@ -53,6 +53,19 @@ public class SettingsMenuPanel extends JPanel {
 	private final SettingsSlider guiScaleSlider = new SettingsSlider("%", 50,400, "system default");
 	private final JCheckBox aiTowerFocusCheckBox = new JCheckBox();
 	private final BackendSelector backendSelector = new BackendSelector();
+	private final javax.swing.JComboBox<String> graphicsModeBox = new javax.swing.JComboBox<>();
+
+	private static String[] graphicsModeValues() {
+		return new String[]{"original", "upscaled", "glb"};
+	}
+
+	private int graphicsModeIndex(String mode) {
+		String[] values = graphicsModeValues();
+		for (int i = 0; i < values.length; i++) {
+			if (values[i].equals(mode)) return i;
+		}
+		return 0;
+	}
 
 	/**
 	 * Panel with the settings entries (2 column grid)
@@ -73,6 +86,10 @@ public class SettingsMenuPanel extends JPanel {
 
 		playerNameField.putClientProperty(ELFStyle.KEY, ELFStyle.TEXT_DEFAULT);
 		backendSelector.putClientProperty(ELFStyle.KEY, ELFStyle.COMBOBOX);
+		graphicsModeBox.addItem(Labels.getString("settings-graphics-original"));
+		graphicsModeBox.addItem(Labels.getString("settings-graphics-upscaled"));
+		graphicsModeBox.addItem(Labels.getString("settings-graphics-glb"));
+		graphicsModeBox.putClientProperty(ELFStyle.KEY, ELFStyle.COMBOBOX);
 		
 		SwingUtilities.updateComponentTreeUI(playerNameField);
 		addSetting("settings-name", playerNameField);
@@ -89,6 +106,8 @@ public class SettingsMenuPanel extends JPanel {
 
 		addSetting("settings-gui-scale", guiScaleSlider);
 		addSetting("settings-ai-tower-focus", aiTowerFocusCheckBox);
+
+		addSetting("settings-graphics-mode", graphicsModeBox);
 		
 		initButton();
 	}
@@ -128,6 +147,7 @@ public class SettingsMenuPanel extends JPanel {
 			settingsManager.setBackend(backendSelector.getSelectedItem()+"");
 			settingsManager.setGuiScale(guiScaleSlider.getValue()/100f);
 			settingsManager.setAiNoPioneers(aiTowerFocusCheckBox.isSelected());
+			settingsManager.setGraphicsMode(graphicsModeValues()[graphicsModeBox.getSelectedIndex()]);
 			mainMenuPanel.reset();
 		});
 
@@ -148,5 +168,10 @@ public class SettingsMenuPanel extends JPanel {
 		backendSelector.setSelectedItem(settingsManager.getBackend());
 		guiScaleSlider.setValue(Math.round(settingsManager.getGuiScale()*100));
 		aiTowerFocusCheckBox.setSelected(settingsManager.getAiTowerFocus());
+		String savedMode = settingsManager.getGraphicsModeSetting();
+		if (savedMode == null) {
+			savedMode = System.getProperty(SettingsManager.GRAPHICS_MODE_PROPERTY, "original");
+		}
+		graphicsModeBox.setSelectedIndex(graphicsModeIndex(savedMode));
 	}
 }

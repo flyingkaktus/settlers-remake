@@ -73,6 +73,10 @@ public class SettingsManager implements ISoundSettingsProvider {
 	private static final String SETTING_CIVILISATION = "civ";
 
 	private static final String SETTING_AI_TOWER_FOCUS = "ai-tower-focus";
+	private static final String SETTING_GRAPHICS_MODE = "graphics-mode";
+
+	/** System property read live by GraphicsMode.current(); setting it switches the mode without restart. */
+	public static final String GRAPHICS_MODE_PROPERTY = "jsettlers.graphics.mode";
 
 	private static SettingsManager manager;
 
@@ -81,6 +85,13 @@ public class SettingsManager implements ISoundSettingsProvider {
 
 	public static void setup(String... args) throws IOException {
 		manager = new SettingsManager(args);
+		// Persisted graphics mode applies at startup unless explicitly set via -D/env.
+		if (System.getProperty(GRAPHICS_MODE_PROPERTY) == null) {
+			String savedMode = manager.getGraphicsModeSetting();
+			if (savedMode != null) {
+				System.setProperty(GRAPHICS_MODE_PROPERTY, savedMode);
+			}
+		}
 
 		CommonConstants.PLAYALL_MUSIC = manager::isMusicPlayAll;
 		CommonConstants.MUSIC_VOLUME = manager::getMusicVolume;
@@ -225,6 +236,17 @@ public class SettingsManager implements ISoundSettingsProvider {
 	public Optional<ECivilisation> getCivilisation() {
 		return Optional.ofNullable(get(SETTING_CIVILISATION))
 				.map(s -> ECivilisation.valueOf(s.toUpperCase()));
+	}
+
+	/** Gespeicherter Grafik-Modus (original/upscaled/glb) oder null, wenn nie gesetzt. */
+	public String getGraphicsModeSetting() {
+		return get(SETTING_GRAPHICS_MODE);
+	}
+
+	/** Persistiert den Modus und stellt ihn sofort live um (ohne Neustart). */
+	public void setGraphicsMode(String mode) {
+		set(SETTING_GRAPHICS_MODE, mode);
+		System.setProperty(GRAPHICS_MODE_PROPERTY, mode);
 	}
 
 	public boolean getAiTowerFocus() {

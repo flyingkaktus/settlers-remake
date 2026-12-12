@@ -340,7 +340,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 				}
 			}
 			IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
-			if (firstPersonEnabled && fpRenderer != null) {
+			if (firstPersonEnabled && fpRenderer != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 				// Same running game state (same map object); only rendering/input differ.
 				fpRenderer.draw(gl, map, this.context, newWidth, newHeight);
 				// test hook: auto-return to bird view after N FP frames (same-session sequence check without synthetic keys)
@@ -759,6 +759,17 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			fireActionEvent(event, action);
 		} else if (event instanceof GOKeyEvent) {
 			String keyCode = ((GOKeyEvent) event).getKeyCode();
+			if ("F8".equalsIgnoreCase(keyCode)) {
+				// Cycle graphics mode live: original -> upscaled -> glb (no restart; mode is read per frame)
+				jsettlers.graphics.map.firstperson.GraphicsMode[] modes = jsettlers.graphics.map.firstperson.GraphicsMode.values();
+				jsettlers.graphics.map.firstperson.GraphicsMode next = modes[(FirstPersonRendererProvider.getGraphicsMode().ordinal() + 1) % modes.length];
+				System.setProperty("jsettlers.graphics.mode", next.name().toLowerCase(java.util.Locale.ROOT));
+				if (next == jsettlers.graphics.map.firstperson.GraphicsMode.ORIGINAL) {
+					firstPersonEnabled = false;
+				}
+				System.out.println("Graphics mode: " + next);
+				return;
+			}
 			if ("F9".equalsIgnoreCase(keyCode)) {
 				if (FirstPersonRendererProvider.getRenderer() != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 					firstPersonEnabled = !firstPersonEnabled;
