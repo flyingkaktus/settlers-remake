@@ -30,6 +30,8 @@ import jsettlers.common.buildings.IBuilding;
 import jsettlers.common.map.IGraphicsGrid;
 import jsettlers.common.mapobject.EMapObjectType;
 import jsettlers.common.mapobject.IMapObject;
+import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
+import jsettlers.graphics.map.firstperson.GraphicsMode;
 import jsettlers.graphics.map.firstperson.IFirstPersonRenderer;
 
 /**
@@ -71,7 +73,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		if (footprints != null) return footprints;
 		footprints = new HashMap<>();
 		try {
-			Path models = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"));
+			Path models = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"));
 			for (String line : java.nio.file.Files.readAllLines(models.resolve("footprints.tsv"))) {
 				String[] p = line.split("\t");
 				if (p.length == 5) footprints.put(p[0], new float[]{Float.parseFloat(p[1]), Float.parseFloat(p[2]), Float.parseFloat(p[3]), Float.parseFloat(p[4])});
@@ -96,7 +98,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		LoadedTypeModel result = null;
 		try {
 			{
-				Path p = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"))
+				Path p = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"))
 						.resolve(baseName + ".glb");
 				if (java.nio.file.Files.exists(p)) {
 					GlbLoader.Model m = GlbLoader.load(p);
@@ -205,7 +207,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		compileProgram();
 		Path chosenGlb = glbPath;
 		if (buildingType != null && buildingCiv == jsettlers.common.player.ECivilisation.ROMAN) {
-			Path roman = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"))
+			Path roman = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"))
 					.resolve("roman_building_" + buildingType.name().toLowerCase(java.util.Locale.ROOT) + ".glb");
 			if (java.nio.file.Files.exists(roman)) chosenGlb = roman;
 		}
@@ -345,7 +347,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	}
 
 	private void buildTerrain(IGraphicsGrid map) {
-		Path modelsDir = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"));
+		Path modelsDir = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"));
 		Map<Integer, Integer> atlasIndex = loadAtlasIndex(modelsDir);
 		terrainTexture = atlasIndex.isEmpty() ? -1 : uploadAtlasTexture(modelsDir);
 		if (terrainTexture != -1) {
@@ -507,13 +509,17 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	}
 
 	private Path modelsDir() {
-		return Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models"));
+		return Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"));
 	}
 
 	private Path spritePath(String baseName) {
+		Path parent = modelsDir().getParent();
+		if (parent != null) {
+			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
+			if (java.nio.file.Files.exists(up)) return up;
+		}
 		Path p = modelsDir().resolve("sprites").resolve(baseName + ".png");
 		if (java.nio.file.Files.exists(p)) return p;
-		Path parent = modelsDir().getParent();
 		Path q = parent != null ? parent.resolve("sprites_banana_all").resolve(baseName + ".png") : null;
 		return q != null && java.nio.file.Files.exists(q) ? q : p;
 	}
@@ -710,7 +716,24 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 					if (o.getObjectType() == EMapObjectType.BUILDING && o instanceof IBuilding) {
 						IBuilding b = (IBuilding) o;
 						if (b.getStateProgress() >= 0.99f && b.getBuildingVariant() != null) {
-							LoadedTypeModel lm = loadTypeModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType());
+							if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED) {
+								// Upscaled mode: building as camera-facing billboard sprite (no GLB).
+								float[] fp = footprints().get(b.getBuildingVariant().getType().name().toLowerCase(Locale.ROOT));
+								float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
+								float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
+								float gz = terrainHeight(map, Math.round(tx + ox), Math.round(ty + oy));
+								String base = "roman_building_" + b.getBuildingVariant().getType().name().toLowerCase(Locale.ROOT);
+								float bw = fp != null ? (fp[1] - fp[0] + 1) * Float.parseFloat(System.getProperty("jsettlers.fp.buildingSpriteScale", "1.6")) : 3.2f;
+								float bh = bw / spriteAspect(base, 1.1f);
+								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
+								float billboardYaw = (float) Math.atan2(-fx2, -fz2);
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f + ox, gz, ty + 0.5f + oy)
+										.rotateY(billboardYaw)
+										.scale(bw, bh, 1);
+								drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
+								if (tx == buildingX && ty == buildingY) drewPrimaryViaCache = true;
+							}
+							LoadedTypeModel lm = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB ? loadTypeModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType()) : null;
 							if (lm != null) {
 								// Scale/anchor from the building's blocked-tile footprint (original map proportions)
 								float[] fp = footprints().get(b.getBuildingVariant().getType().name().toLowerCase(Locale.ROOT));
@@ -742,7 +765,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 			}
 		}
 		// Fallback: configured single GLB for the primary building if no per-type model exists.
-		if (!drewPrimaryViaCache && model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
+		if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && !drewPrimaryViaCache && model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
 			float[] fp = buildingType != null ? footprints().get(buildingType.name().toLowerCase(Locale.ROOT)) : null;
 			float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
 			float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
@@ -822,7 +845,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
 							float gz = terrainHeight(map, tx, ty);
-							boolean glbItem = st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL;
+							boolean glbItem = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && (st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL);
 							if (glbItem) {
 								LoadedTypeModel lm = loadModelFile("roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT));
 								if (lm != null) {

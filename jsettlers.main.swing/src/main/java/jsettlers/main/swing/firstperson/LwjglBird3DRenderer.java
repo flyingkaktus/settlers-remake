@@ -36,6 +36,8 @@ import jsettlers.common.player.ECivilisation;
 import jsettlers.common.position.FloatRectangle;
 import jsettlers.graphics.map.MapDrawContext;
 import jsettlers.graphics.map.draw.DrawConstants;
+import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
+import jsettlers.graphics.map.firstperson.GraphicsMode;
 import jsettlers.graphics.map.firstperson.IBird3DRenderer;
 
 /**
@@ -84,7 +86,9 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasModel(ECivilisation civilisation, EBuildingType type) {
-		return civilisation == ECivilisation.ROMAN && Files.exists(modelPath(type));
+		// Buildings are GLB only in GLB mode; in upscaled mode they stay original 2D sprites.
+		return FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB
+				&& civilisation == ECivilisation.ROMAN && Files.exists(modelPath(type));
 	}
 
 	private Path figurePath(jsettlers.common.movable.IGraphicsMovable movable) {
@@ -95,11 +99,16 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		return modelsDir.resolve("roman_item_" + material.name().toLowerCase(Locale.ROOT) + ".glb");
 	}
 
-	/** Sprite PNG for a base name under models/sprites/ or models/../sprites_banana_all/. */
+	/** Sprite PNG for a base name: graphics-upscaled/ (current), legacy models/sprites/ or sprites_banana_all/. */
 	private Path spritePath(String baseName) {
+		Path parent = modelsDir.getParent();
+		if (parent != null) {
+			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
+			if (Files.exists(up)) return up;
+		}
 		Path p = modelsDir.resolve("sprites").resolve(baseName + ".png");
 		if (Files.exists(p)) return p;
-		Path q = modelsDir.getParent() != null ? modelsDir.getParent().resolve("sprites_banana_all").resolve(baseName + ".png") : null;
+		Path q = parent != null ? parent.resolve("sprites_banana_all").resolve(baseName + ".png") : null;
 		return q != null && Files.exists(q) ? q : p;
 	}
 
@@ -125,7 +134,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 	@Override
 	public boolean hasItemModel(jsettlers.common.material.EMaterialType material) {
 		if (material == null || material.getStackIndex() <= 0) return false;
-		if (isGlbItem(material)) return Files.exists(itemPath(material));
+		if (isGlbItem(material) && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB) return Files.exists(itemPath(material));
 		return spriteExists("roman_item_" + material.name().toLowerCase(Locale.ROOT));
 	}
 
@@ -542,7 +551,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(sx + 0.5f, sy + 0.5f, tileH);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
-			if (isGlbItem(mat)) {
+			if (isGlbItem(mat) && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB) {
 				float s = DrawConstants.DISTANCE_X * zoom * itemScaleMul;
 				Matrix4f modelMat = new Matrix4f()
 						.translate(px, py, 0)

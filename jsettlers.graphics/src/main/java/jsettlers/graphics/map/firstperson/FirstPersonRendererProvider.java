@@ -25,8 +25,23 @@ public final class FirstPersonRendererProvider {
 		return birdRenderer;
 	}
 
-	/** Bird-view 3D buildings are only active with -Djsettlers.bird3d=true and a platform renderer. */
+	/** Aktueller Grafik-Modus: original (Default) / upscaled / glb, siehe {@link GraphicsMode}. */
+	public static GraphicsMode getGraphicsMode() {
+		return GraphicsMode.current();
+	}
+
+	/** GLB-Modus: Gebäude (und Eisen/Kohle) werden als echte 3D-Modelle gezeichnet. */
 	public static boolean isBird3DEnabled() {
-		return birdRenderer != null && Boolean.getBoolean("jsettlers.bird3d");
+		return birdRenderer != null && getGraphicsMode() == GraphicsMode.GLB;
+	}
+
+	/** Upscaled-Modus: hochskalierte Sprites statt GLB-Gebäuden. */
+	public static boolean isUpscaledEnabled() {
+		return birdRenderer != null && getGraphicsMode() == GraphicsMode.UPSCALED;
+	}
+
+	/** Der Bird/FP-Renderer ist in den Modi upscaled und glb aktiv; im Original-Modus läuft das Originalspiel unverändert. */
+	public static boolean isBirdRendererActive() {
+		return birdRenderer != null && getGraphicsMode() != GraphicsMode.ORIGINAL;
 	}
 }

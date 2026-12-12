@@ -868,7 +868,7 @@ public class MapObjectDrawer {
 			return; // break
 		}
 		// Bird-view 3D prototype: figures with a GLB model are drawn by IBird3DRenderer instead of sprites.
-		if (FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasFigureModel(movable)) {
+		if (FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.getBirdRenderer().hasFigureModel(movable)) {
 			return;
 		}
 		boolean isUndercover = false;
@@ -1160,7 +1160,7 @@ public class MapObjectDrawer {
 
 	//Tree
 	private void drawGrowingTree(int x, int y, float progress, float color) {
-		if (progress >= 0.33f && FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, progress)) {
+		if (progress >= 0.33f && FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, progress)) {
 			return; // drawn as GLB by IBird3DRenderer
 		}
 		Image image;
@@ -1207,7 +1207,7 @@ public class MapObjectDrawer {
 	}
 
 	private void drawTree(int x, int y, float color) {
-		if (FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, 1f)) {
+		if (FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, 1f)) {
 			return; // drawn as GLB by IBird3DRenderer
 		}
 		int treeType = getTreeType(x, y);
@@ -1286,7 +1286,7 @@ public class MapObjectDrawer {
 	 */
 	private void drawStack(int x, int y, IStackMapObject object, float color) {
 		byte elements = object.getSize();
-		if (elements > 0 && !(FirstPersonRendererProvider.isBird3DEnabled() && FirstPersonRendererProvider.getBirdRenderer().hasItemModel(object.getMaterialType()))) {
+		if (elements > 0 && !(FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.getBirdRenderer().hasItemModel(object.getMaterialType()))) {
 			drawStackAtScreen(x, y, object.getMaterialType(), elements, color);
 		}
 	}

@@ -334,7 +334,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 
 			if (!fpAutoCheckDone) {
 				fpAutoCheckDone = true;
-				if (Boolean.getBoolean("jsettlers.fp.autostart") && FirstPersonRendererProvider.getRenderer() != null) {
+				if (Boolean.getBoolean("jsettlers.fp.autostart") && FirstPersonRendererProvider.getRenderer() != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 					firstPersonEnabled = true;
 					System.out.println("First-person test mode: ON (jsettlers.fp.autostart)");
 				}
@@ -377,7 +377,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 
 			start = System.nanoTime();
 			// Bird-view 3D buildings (prototype, -Djsettlers.bird3d=true): drawn over the sprite pass, under UI.
-			if (FirstPersonRendererProvider.isBird3DEnabled()) {
+			if (FirstPersonRendererProvider.isBirdRendererActive()) {
 				gl.clearDepthBuffer();
 				FirstPersonRendererProvider.getBirdRenderer().drawBird3D(gl, this.context, map, newWidth, newHeight);
 			}
@@ -760,7 +760,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 		} else if (event instanceof GOKeyEvent) {
 			String keyCode = ((GOKeyEvent) event).getKeyCode();
 			if ("F9".equalsIgnoreCase(keyCode)) {
-				if (FirstPersonRendererProvider.getRenderer() != null) {
+				if (FirstPersonRendererProvider.getRenderer() != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 					firstPersonEnabled = !firstPersonEnabled;
 					System.out.println("First-person test mode: " + (firstPersonEnabled ? "ON" : "OFF"));
 				}

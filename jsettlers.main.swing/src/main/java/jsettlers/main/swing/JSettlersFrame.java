@@ -203,7 +203,7 @@ public class JSettlersFrame extends JFrame {
 			FirstPersonRendererProvider.setRenderer(new LwjglFirstPersonRenderer(new java.io.File(glb).toPath()));
 		}
 		if (FirstPersonRendererProvider.getBirdRenderer() == null) {
-			String models = System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/models");
+			String models = System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb");
 			FirstPersonRendererProvider.setBirdRenderer(new LwjglBird3DRenderer(new java.io.File(models).toPath()));
 		}
 		MapContent content = new MapContent(startedGame, soundPlayer, ETextDrawPosition.DESKTOP);

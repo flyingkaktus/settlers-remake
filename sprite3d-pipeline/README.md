@@ -48,7 +48,21 @@ QA-Eigenschaften (SDL-/Wayland-unabhängig, nur für Tests):
 (automatisch nach N FP-Frames zurück zur Vogelansicht),
 `-Djsettlers.fp.screenshot=<png>`, `-Djsettlers.bird.screenshot=<png>`.
 
-Google Banana 3 wurde nicht eingesetzt (kein konkreter Mangel der 2D-Referenz, keine Kosten).
+## Grafik-Modi beim Spielstart (Default: Original)
+
+`-Djsettlers.graphics.mode=<original|upscaled|glb>` (Default `original`):
+
+- `original`: unverändertes Originalspiel (2D-Sprites aus den GFX-Daten), kein 3D/FP.
+- `upscaled`: hochskalierte Banana-Sprites als 3D-Sprites (`output/roman/graphics-upscaled/`):
+  Figuren richtungsabhängig, Waffen/Werkzeuge flach liegend, Gebäude in FP als Billboards,
+  in der Vogelansicht Original-2D-Gebäude, Bäume original 2D.
+- `glb`: echte GLB-Modelle für Gebäude (+ Eisen/Kohle) aus `output/roman/graphics-glb/`,
+  Figuren/Items wie in `upscaled`. Legacy `-Djsettlers.bird3d=true` = `glb`.
+
+Ordnerstruktur: `output/roman/graphics-original/` (README), `graphics-upscaled/`,
+`graphics-glb/`. Beispielstart (GLB-Modus) unten; für `upscaled` einfach
+`-Djsettlers.bird3d=true` durch `-Djsettlers.graphics.mode=upscaled` ersetzen,
+für `original` beide Optionen weglassen.
 
 ## 3D-Gebäude in der Vogelansicht (Phase 1, Java + LWJGL)
 
