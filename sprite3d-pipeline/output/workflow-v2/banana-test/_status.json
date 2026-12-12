@@ -1,0 +1,35 @@
+{
+ "roman_building_barrack": {
+  "name": "roman_building_barrack",
+  "status": "ok (finalized manually with absolute paths; batch _status was stale)",
+  "prompt_id": "49fe2942-4552-481c-be9a-89c05a4a54f9",
+  "trellis_duration_s": 45.1,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 2,
+  "island_count": 1,
+  "bytes": 3101304
+ },
+ "roman_building_harbor": {
+  "name": "roman_building_harbor",
+  "status": "ok (finalized manually with absolute paths; batch _status was stale)",
+  "prompt_id": "f8604579-6525-4bad-97ce-84c5fd258868",
+  "trellis_duration_s": 35.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3282676
+ },
+ "roman_building_lookout_tower": {
+  "name": "roman_building_lookout_tower",
+  "status": "ok (finalized manually with absolute paths; batch _status was stale)",
+  "prompt_id": "95a1e7a9-dcf3-49e1-9ad9-aa2f011b0952",
+  "trellis_duration_s": 35.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3045568
+ }
+}

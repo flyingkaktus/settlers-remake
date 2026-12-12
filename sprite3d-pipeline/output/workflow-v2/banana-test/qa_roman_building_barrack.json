@@ -1,0 +1,30 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/roman_building_barrack.glb",
+ "bytes": 3101304,
+ "verts_welded": 19875,
+ "faces": 40000,
+ "edges": 59998,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 2,
+ "islands": [
+  {
+   "verts": 19875,
+   "faces Approx": 60000,
+   "centroid": [
+    0.136,
+    0.141,
+    0.393
+   ]
+  }
+ ],
+ "island_count": 1,
+ "textures": [
+  {
+   "name": "texture_final1024",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}

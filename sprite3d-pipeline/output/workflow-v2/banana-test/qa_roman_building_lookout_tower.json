@@ -1,0 +1,30 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/roman_building_lookout_tower.glb",
+ "bytes": 3045568,
+ "verts_welded": 19966,
+ "faces": 40000,
+ "edges": 60000,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "islands": [
+  {
+   "verts": 19966,
+   "faces Approx": 60000,
+   "centroid": [
+    0.005,
+    -0.007,
+    0.966
+   ]
+  }
+ ],
+ "island_count": 1,
+ "textures": [
+  {
+   "name": "texture_final1024",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}

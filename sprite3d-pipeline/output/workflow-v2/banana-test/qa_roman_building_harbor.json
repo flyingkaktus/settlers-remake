@@ -1,0 +1,30 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/roman_building_harbor.glb",
+ "bytes": 3282676,
+ "verts_welded": 19976,
+ "faces": 40000,
+ "edges": 60000,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "islands": [
+  {
+   "verts": 19976,
+   "faces Approx": 60000,
+   "centroid": [
+    -0.17,
+    0.079,
+    0.589
+   ]
+  }
+ ],
+ "island_count": 1,
+ "textures": [
+  {
+   "name": "texture_final1024",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}
