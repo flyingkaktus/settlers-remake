@@ -1,0 +1,89 @@
+{
+ "comfy_url": "http://127.0.0.1:8190",
+ "workflow_key": "cleanup512",
+ "workflow": "/home/pluto/Applications/ComfyUI/user/default/workflows/TRELLIS.2 - Mesh bereinigen.json",
+ "seed": 43,
+ "input_image_uploaded": "input_pad768.png",
+ "input_path": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/input_pad768.png",
+ "input_sha256": "a7176122014a2b40e0283f96adba456f30229f92a8d8f816ff356c4c24769ce7",
+ "overrides": [
+  "BakeTextureFromVoxel.texture_size: 1024 -> 2048 (cli)",
+  "DecimateMesh.target_face_count: 60000 -> 150000 (cli)",
+  "UnwrapMesh.resolution: 1024 -> 2048 (cli)",
+  "RemeshMesh.sign_mode.fill removed (mode switch)",
+  "RemeshMesh.sign_mode.qef removed (mode switch)",
+  "RemeshMesh sign_mode=solid qef=False"
+ ],
+ "args": {
+  "workflow": "cleanup512",
+  "input": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/input_pad768.png",
+  "outdir": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix",
+  "prefix": "lookoutfix",
+  "seed": 43,
+  "remesh_res": 256,
+  "sign_mode": "solid",
+  "qef": 0,
+  "smooth_iters": null,
+  "project_back": null,
+  "decimate": 150000,
+  "bake_size": 2048,
+  "unwrap_size": 2048,
+  "crop_size": null,
+  "upsample_res": null
+ },
+ "vram_before": {
+  "vram_total": 10350886912,
+  "vram_free": 3039978838,
+  "torch_vram": 1644167168
+ },
+ "started_unix": 1797112475.9584076,
+ "effective": {
+  "147": {
+   "texture_size": 2048
+  },
+  "186": {
+   "target_face_count": 150000,
+   "placement_mode": "midpoint"
+  },
+  "196": {
+   "segmenter": "pec",
+   "resolution": 2048,
+   "padding": 1,
+   "weld_distance": 0.0002
+  },
+  "87": {
+   "batch_size": 1
+  },
+  "312": {
+   "width": 512,
+   "height": 512,
+   "pad_factor": 1.1,
+   "grow_mask": 0,
+   "background": "#000000"
+  },
+  "241": {
+   "resolution": 256,
+   "sign_mode": "solid",
+   "band": 1.0,
+   "project_back": 0.0,
+   "fix_poles": true,
+   "smooth_iters": 3,
+   "drop_small_components": 0.01,
+   "precluster_max_verts": 20000000,
+   "sign_mode.fill": 20.0,
+   "sign_mode.qef": false
+  }
+ },
+ "prompt_id": "80099e56-ad35-496e-977a-8fa0b48f0dbb",
+ "glb_source": "/home/pluto/Applications/ComfyUI/output/3d/TRELLIS2/lookoutfix_00001.glb",
+ "glb_dst": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/lookoutfix.glb",
+ "duration_s": 30.0,
+ "vram_peak_used_bytes": 9065575672,
+ "vram_after": {
+  "vram_total": 10350886912,
+  "vram_free": 3462901254,
+  "torch_vram": 1644167168
+ },
+ "glb_sha256": "71177822b0fa4e7269b12d9fd2e7648bd8e4cad6ea10bd7e5cb3d841f0356eb9",
+ "glb_bytes": 9445908
+}
