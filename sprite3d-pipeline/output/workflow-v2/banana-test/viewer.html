@@ -11,6 +11,7 @@
   button { background:#2a2f38; color:#ddd; border:1px solid #4a5261; border-radius:6px; padding:6px 12px; cursor:pointer; font-size:13px; }
   button:hover { background:#39414f; }
   button.active { background:#3d6db5; border-color:#6ea8ff; }
+  #errbar { display:none; background:#5a2323; color:#ffd7d7; border:1px solid #a55; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:13px; white-space:pre-wrap; }
   .row { margin-bottom:26px; }
   .row h2 { font-size:16px; margin:0 0 8px; color:#ffb35c; }
   .pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
@@ -18,19 +19,21 @@
   .card .label { padding:7px 12px; font-size:13.5px; font-weight:bold; }
   .card .label.old { color:#9fb4d8; } .card .label.new { color:#ffc46b; }
   .card .label .sub { font-weight:normal; color:#8a94a6; font-size:12px; }
-  .gl { width:100%; height:400px; display:block; touch-action:none; }
-  .err { color:#ff8f8f; font-size:12px; padding:0 12px 8px; }
+  .gl { width:100%; height:400px; display:block; touch-action:none; background:#232830; }
+  .err { color:#ff8f8f; font-size:12px; padding:0 12px 8px; white-space:pre-wrap; }
+  .sheet { max-width:100%; border-radius:8px; margin-bottom:18px; }
 </style>
 <script type="importmap">
 { "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
 } }
 </script>
 </head>
 <body>
 <h1>GLB Direktvergleich — Bestand (Default-Sprite) vs. Neu (Banana-Sprite, V2)</h1>
 <div class="hint">Live-3D: Ziehen = drehen, Scrollen = zoomen, Rechte Maustaste = schwenken. Die Kameras aller 6 Ansichten sind synchron.</div>
+<div id="errbar"></div>
 <div class="toolbar">
   <span>Ansicht:</span>
   <button data-view="iso" class="active">Iso (Spiel)</button>
@@ -41,11 +44,37 @@
 </div>
 <div id="rows"></div>
 
+<h2 style="color:#ffb35c">Zum Vergleich als Bild (Fallback &amp; Detail)</h2>
+<img class="sheet" src="compare_montage.png" alt="Montage Default | Banana | GLB Bestand | GLB neu">
+<img class="sheet" src="front_compare.png" alt="Frontvergleich Bestand vs neu">
+
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const errbar = document.getElementById('errbar');
+function showError(msg) {
+  errbar.style.display = 'block';
+  errbar.textContent = '⚠ ' + msg;
+}
+window.addEventListener('error', (e) => showError(e.message || String(e.error || e)));
+
+let THREE, OrbitControls, GLTFLoader, RoomEnvironment;
+try {
+  THREE = await import('three');
+  ({ OrbitControls } = await import('three/addons/controls/OrbitControls.js'));
+  ({ GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'));
+  ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
+} catch (e) {
+  showError('Three.js konnte nicht geladen werden: ' + e.message + ' — unten sind die statischen Vergleichsbilder eingebettet.');
+  throw e;
+}
+
+// WebGL-Support testen
+try {
+  const testCanvas = document.createElement('canvas');
+  const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
+  if (!gl) throw new Error('kein WebGL-Kontext möglich');
+} catch (e) {
+  showError('WebGL ist in diesem Browser deaktiviert/nicht verfügbar (' + e.message + '). Bitte Hardware-Beschleunigung in den Browser-Einstellungen aktivieren oder Chrome verwenden. Unten stehen die statischen Vergleichsbilder.');
+}
 
 const BUILDINGS = ['barrack', 'harbor', 'lookout_tower'];
 const loader = new GLTFLoader();
@@ -53,16 +82,24 @@ const viewers = [];
 let camSyncing = false;
 let autoRotate = false;
 
-function makeViewer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+function makeViewer(canvas, errEl) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  } catch (e) {
+    errEl.textContent = 'WebGLRenderer fehlgeschlagen: ' + e.message;
+    return null;
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x232830);
-  const pmrem2 = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem2.fromScene(new RoomEnvironment(), 0.04).texture;
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x444455, 0.5); scene.add(hemi);
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  } catch (e) { console.warn('RoomEnvironment failed, continuing without env map', e); }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 0.5));
   const sun = new THREE.DirectionalLight(0xffffff, 1.2);
   sun.position.set(4, 7, 3); scene.add(sun);
   const grid = new THREE.GridHelper(4, 8, 0x55607a, 0x39414f);
@@ -79,11 +116,7 @@ function makeViewer(canvas) {
     if (camSyncing || autoRotate) return;
     camSyncing = true;
     for (const o of viewers) {
-      if (o !== v) {
-        o.camera.position.copy(camera.position);
-        o.controls.target.copy(controls.target);
-        o.controls.update();
-      }
+      if (o !== v) { o.camera.position.copy(camera.position); o.controls.target.copy(controls.target); o.controls.update(); }
     }
     camSyncing = false;
   });
@@ -104,7 +137,7 @@ function loadModel(v, url, errEl) {
     const box = new THREE.Box3().setFromObject(obj);
     const c = box.getCenter(new THREE.Vector3());
     obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= box.min.y;
-    obj.traverse((m) => { if (m.isMesh) { m.material.side = THREE.DoubleSide; } });
+    obj.traverse((m) => { if (m.isMesh) m.material.side = THREE.DoubleSide; });
     v.scene.add(obj);
   }, undefined, (e) => { errEl.textContent = 'Fehler beim Laden: ' + url; console.error(e); });
 }
@@ -119,10 +152,10 @@ for (const name of BUILDINGS) {
   rowsEl.appendChild(row);
   const canvases = row.querySelectorAll('canvas.gl');
   const errs = row.querySelectorAll('.err');
-  const vOld = makeViewer(canvases[0]);
-  const vNew = makeViewer(canvases[1]);
-  loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
-  loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
+  const vOld = makeViewer(canvases[0], errs[0]);
+  const vNew = makeViewer(canvases[1], errs[1]);
+  if (vOld) loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
+  if (vNew) loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
 }
 
 function setView(kind) {
@@ -145,18 +178,16 @@ const spinBtn = document.getElementById('spinBtn');
 spinBtn.addEventListener('click', () => {
   autoRotate = !autoRotate;
   spinBtn.classList.toggle('active', autoRotate);
-  for (const v of viewers) v.controls.autoRotate = autoRotate, v.controls.autoRotateSpeed = 1.6;
+  for (const v of viewers) { v.controls.autoRotate = autoRotate; v.controls.autoRotateSpeed = 1.6; }
 });
 
-function loop() {
-  requestAnimationFrame(loop);
-  for (const v of viewers) { resize(v); v.controls.update(); v.renderer.render(v.scene, v.camera); }
-}
-setView('iso');
-resizeAll();
 function resizeAll() { for (const v of viewers) resize(v); }
 window.addEventListener('resize', resizeAll);
-loop();
+setView('iso'); resizeAll();
+(function loop() {
+  requestAnimationFrame(loop);
+  for (const v of viewers) { resize(v); v.controls.update(); v.renderer.render(v.scene, v.camera); }
+})();
 </script>
 </body>
 </html>
