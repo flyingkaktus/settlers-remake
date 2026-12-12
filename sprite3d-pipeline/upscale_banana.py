@@ -134,6 +134,7 @@ def main():
     ap.add_argument("--anchor-dir", help="approved Banana anchor per figure (<type>_south_west.png), strongest reference")
     ap.add_argument("--sheet-dir", help="per-figure 6-view reference sheets (<type>_sheet.png)")
     ap.add_argument("--ref-dir", help="same-basename reference PNGs (e.g. GUI icons for items)")
+    ap.add_argument("--item-anchor-dir", help="count-1 banana item sprites as master reference for pile images (<item>_c<N>.png)")
     args = ap.parse_args()
     os.makedirs(args.outdir, exist_ok=True)
     token = get_token()
@@ -164,6 +165,12 @@ def main():
                 refs.append(sh)
         if args.ref_dir:
             rp = os.path.join(args.ref_dir, os.path.basename(src))
+            if os.path.exists(rp):
+                refs.append(rp)
+        if args.item_anchor_dir:
+            base_name = os.path.basename(src)
+            stem = base_name.rsplit("_c", 1)[0] + ".png" if "_c" in base_name else base_name
+            rp = os.path.join(args.item_anchor_dir, stem)
             if os.path.exists(rp):
                 refs.append(rp)
         try:

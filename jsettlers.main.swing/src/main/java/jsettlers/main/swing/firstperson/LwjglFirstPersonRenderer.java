@@ -62,6 +62,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	private Map<String, int[]> origFigureSizes;
 	private Map<String, int[]> origBuildingSizes;
 	private Map<String, int[]> origItemSizes;
+	private Map<String, int[]> origPileSizes;
 
 	/** Original pixel sizes from graphics-upscaled/*_sizes.tsv so upscaled sprites keep original proportions. */
 	private Map<String, int[]> origSizes(String file) {
@@ -921,6 +922,26 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 							float gz = terrainHeight(map, tx, ty);
 							boolean glbItem = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && (st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL);
 							int stackCount = Math.min(st.getSize(), 12);
+							if (!glbItem && stackCount >= 2) {
+								String pileBase0 = "roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT);
+								String pileFound = null;
+								for (int c = stackCount; c >= 2; c--) {
+									if (java.nio.file.Files.exists(spritePath(pileBase0 + "_c" + c))) { pileFound = pileBase0 + "_c" + c; break; }
+								}
+								if (pileFound != null) {
+									if (origPileSizes == null) origPileSizes = origSizes("pile_sizes.tsv");
+									int[] psz = origPileSizes.get(pileFound);
+									float ph = (psz != null ? psz[1] / 45f : 0.6f) * Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteScale", "1.0"));
+									float pw = ph * spriteAspect(pileFound, 1.4f);
+									float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
+									float billboardYaw = (float) Math.atan2(-fx2, -fz2);
+									Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+											.rotateY(billboardYaw)
+											.scale(pw, ph, 1);
+									drawSprite(pileFound, new Matrix4f(proj).mul(view).mul(mm), mm);
+									stackCount = 0;
+								}
+							}
 							for (int ci = 0; ci < stackCount; ci++) {
 								float gx = ((ci % 4) - 1.5f) * 0.18f;
 								float gy = ((ci / 4) - 0.5f) * 0.18f;

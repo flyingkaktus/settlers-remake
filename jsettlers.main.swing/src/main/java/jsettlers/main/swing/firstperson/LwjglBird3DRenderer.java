@@ -72,6 +72,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 	private Map<String, int[]> origFigureSizes;
 	private Map<String, int[]> origBuildingSizes;
 	private Map<String, int[]> origItemSizes;
+	private Map<String, int[]> origPileSizes;
 
 	/** Original pixel sizes (name -> [w,h]) from graphics-upscaled/*_sizes.tsv, so upscaled sprites keep original proportions. */
 	private Map<String, int[]> origSizes(String file, Map<String, int[]> cache) {
@@ -668,6 +669,26 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
 			int stackCount = Math.min((Integer) st[3], 12);
+			// Pile sprite (original game uses one baked pile image per count): prefer it over copies.
+			String pileBase0 = "roman_item_" + mat.name().toLowerCase(Locale.ROOT);
+			String pileFound = null;
+			if (!(isGlbItem(mat) && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB)) {
+				for (int c = stackCount; c >= 2; c--) {
+					if (spriteExists(pileBase0 + "_c" + c)) { pileFound = pileBase0 + "_c" + c; break; }
+				}
+			}
+			if (pileFound != null) {
+				if (origPileSizes == null) origPileSizes = origSizes("pile_sizes.tsv", null);
+				int[] psz = origPileSizes.get(pileFound);
+				float pw = (psz != null ? psz[0] : 24f) * zoom * itemSpriteScale;
+				float ph = (psz != null ? psz[1] : 24f) * zoom * itemSpriteScale;
+				// pile anchor: bottom-center at tile center like original stack sprite
+				Matrix4f pileMat = new Matrix4f().translate(px - pw / 2, py, 0).scale(pw, ph, 1);
+				pileMat = new Matrix4f().translate(px, py, 0).scale(pw, ph, 1);
+				// quad origin is bottom-center in our sprite geometry (x -0.5..0.5): translate by center is correct
+				drawSprite(pileFound, proj, pileMat);
+				continue;
+			}
 			for (int ci = 0; ci < stackCount; ci++) {
 				float gx = ((ci % 4) - 1.5f) * 0.18f;
 				float gy = ((ci / 4) - 0.5f) * 0.18f;
