@@ -1,0 +1,121 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/manual_roman_building_lookout_tower.glb",
+ "bytes": 29724,
+ "verts_welded": 61,
+ "faces": 78,
+ "edges": 125,
+ "boundary_edges": 16,
+ "nonmanifold_edges": 0,
+ "islands": [
+  {
+   "verts": 12,
+   "faces Approx": 30,
+   "centroid": [
+    0.0,
+    0.0,
+    2.56
+   ]
+  },
+  {
+   "verts": 8,
+   "faces Approx": 18,
+   "centroid": [
+    0.0,
+    0.0,
+    0.1
+   ]
+  },
+  {
+   "verts": 8,
+   "faces Approx": 18,
+   "centroid": [
+    0.0,
+    0.0,
+    0.75
+   ]
+  },
+  {
+   "verts": 8,
+   "faces Approx": 18,
+   "centroid": [
+    0.0,
+    0.0,
+    1.41
+   ]
+  },
+  {
+   "verts": 8,
+   "faces Approx": 18,
+   "centroid": [
+    0.0,
+    0.0,
+    1.65
+   ]
+  },
+  {
+   "verts": 5,
+   "faces Approx": 6,
+   "centroid": [
+    0.0,
+    0.0,
+    1.928
+   ]
+  },
+  {
+   "verts": 4,
+   "faces Approx": 3,
+   "centroid": [
+    0.28,
+    0.845,
+    0.62
+   ]
+  },
+  {
+   "verts": 4,
+   "faces Approx": 3,
+   "centroid": [
+    -0.42,
+    0.8,
+    1.05
+   ]
+  }
+ ],
+ "island_count": 9,
+ "textures": [
+  {
+   "name": "base",
+   "size": [
+    264,
+    56
+   ]
+  },
+  {
+   "name": "stone",
+   "size": [
+    144,
+    200
+   ]
+  },
+  {
+   "name": "cornice",
+   "size": [
+    292,
+    56
+   ]
+  },
+  {
+   "name": "roof",
+   "size": [
+    192,
+    136
+   ]
+  },
+  {
+   "name": "door",
+   "size": [
+    76,
+    148
+   ]
+  }
+ ]
+}
