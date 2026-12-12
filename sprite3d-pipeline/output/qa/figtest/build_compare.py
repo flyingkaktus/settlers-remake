@@ -49,7 +49,10 @@ def font(sz):
             return ImageFont.truetype(p, sz)
     return ImageFont.load_default()
 
-variants = [('orig', 'nearest'), ('banana', 'lanczos'), ('esrgan', 'lanczos'), ('esrgan_general', 'lanczos'), ('lanczos', 'lanczos'), ('propagated', 'lanczos')]
+variants = [('orig', 'nearest'), ('lanczos', 'lanczos'), ('esrgan', 'lanczos'), ('esrgan_general', 'lanczos'),
+            ('flashvsr', 'lanczos'), ('seedvr2', 'lanczos'),
+            ('banana', 'lanczos'), ('banana_locked', 'lanczos'),
+            ('propagated', 'lanczos'), ('propagated2', 'lanczos'), ('propagated3', 'lanczos'), ('reezsynth', 'lanczos')]
 frames = {}
 for v, mode in variants:
     frames[v] = {t: load(v, t) for t in ['still', 'walk0', 'walk1']}
@@ -97,9 +100,23 @@ cells = [cell(f) for f in rife_frames]
 cells[0].save(os.path.join(ROOT, 'rife_loop.gif'), save_all=True, append_images=cells[1:], duration=150, loop=0, disposal=2)
 rsheet = Image.new('RGB', (4 * CELL, CELL + label_h), (245, 245, 245))
 d = ImageDraw.Draw(rsheet)
-d.text((8, 6), 'esrgan+rife loop', fill=(20, 20, 20), font=font(20))
 for c, (f, lab) in enumerate(zip(rife_frames, ['walk0', 'mid 0->1', 'walk1', 'mid 1->0'])):
     rsheet.paste(cell(f), (c * CELL, label_h))
     d.text((c * CELL + 8, 6), lab, fill=(90, 90, 90), font=font(16))
 rsheet.save(os.path.join(ROOT, 'rife_sheet.png'))
 print('rife sheet saved')
+
+
+# rifeP loop sheet: propagated2 walk0 -> mid01 -> walk1 -> mid10
+def load_mid(tag):
+    return Image.open(os.path.join(ROOT, 'rifeP_mids', tag + '.png')).convert('RGBA')
+rp_frames = [load_mid('walk0'), load_mid('mid01'), load_mid('walk1'), load_mid('mid10')]
+rp_cells = [cell(f) for f in rp_frames]
+rp_cells[0].save(os.path.join(ROOT, 'rifeP_loop.gif'), save_all=True, append_images=rp_cells[1:], duration=150, loop=0, disposal=2)
+rpsheet = Image.new('RGB', (4 * CELL, CELL + label_h), (245, 245, 245))
+d = ImageDraw.Draw(rpsheet)
+for c, lab in enumerate(['walk0', 'mid 0->1', 'walk1', 'mid 1->0']):
+    rpsheet.paste(rp_cells[c], (c * CELL, label_h))
+    d.text((c * CELL + 8, 6), lab, fill=(90, 90, 90), font=font(16))
+rpsheet.save(os.path.join(ROOT, 'rifeP_sheet.png'))
+print('rifeP sheet saved')
