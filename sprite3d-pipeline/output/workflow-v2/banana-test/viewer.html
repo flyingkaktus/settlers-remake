@@ -156,9 +156,18 @@ for (const name of BUILDINGS) {
   const vNew = makeViewer(canvases[1], errs[1]);
   if (vOld) loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
   if (vNew) loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
-  if (name === 'lookout_tower') {
+  { // Hunyuan3D card (geometry + placeholder box-projection texture)
     const pair = row.querySelector('.pair');
     pair.style.gridTemplateColumns = '1fr 1fr 1fr';
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<div class="label new">Hunyuan3D <span class="sub">(Default-Sprite, Textur-Platzhalter)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
+    pair.appendChild(card);
+    const vHun = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
+    if (vHun) loadModel(vHun, `hunyuan_${name}.glb`, card.querySelector('.err'));
+  }
+  if (name === 'lookout_tower') {
+    const pair = row.querySelector('.pair');
+    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr';
     const card = document.createElement('div'); card.className = 'card';
     card.innerHTML = `<div class="label new">Neu FIX <span class="sub">(Banana-V2 gestreckt → destretched 1.8)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
     pair.appendChild(card);
