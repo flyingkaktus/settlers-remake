@@ -10,7 +10,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     ROOT, "sprite3d-pipeline/output/roman/sprites_banana_anchor_all")
-DST = os.path.join(ROOT, "sprite3d-pipeline/output/roman/models/sprites")
+DST = os.path.join(ROOT, "sprite3d-pipeline/output/roman/graphics-upscaled")
 MAXSIDE = 512
 
 

@@ -86,9 +86,12 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasModel(ECivilisation civilisation, EBuildingType type) {
-		// Buildings are GLB only in GLB mode; in upscaled mode they stay original 2D sprites.
-		return FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB
-				&& civilisation == ECivilisation.ROMAN && Files.exists(modelPath(type));
+		// GLB mode: building GLB replaces the sprite. Upscaled mode: banana building sprite replaces it.
+		if (civilisation != ECivilisation.ROMAN) return false;
+		GraphicsMode mode = FirstPersonRendererProvider.getGraphicsMode();
+		if (mode == GraphicsMode.GLB) return Files.exists(modelPath(type));
+		if (mode == GraphicsMode.UPSCALED) return spriteExists("roman_building_" + type.name().toLowerCase(Locale.ROOT));
+		return false;
 	}
 
 	private Path figurePath(jsettlers.common.movable.IGraphicsMovable movable) {
@@ -460,7 +463,6 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		Matrix4f proj = new Matrix4f().ortho(0, width, 0, height, -1000f, 1000f);
 		for (Placed p : placed) {
 			EBuildingType type = p.building.getBuildingVariant().getType();
-			LoadedModel lm = load(type);
 			float[] fp = footprints().get(type.name().toLowerCase(Locale.ROOT));
 			float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
 			float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
@@ -470,6 +472,17 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(p.x + ox + dxTiles, p.y + oy + dyTiles, tileH);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
+			if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED) {
+				// Upscaled mode: building as upright screen-space sprite at the footprint center.
+				String base = "roman_building_" + type.name().toLowerCase(Locale.ROOT);
+				float bw = 2 * DrawConstants.DISTANCE_X * zoom * scaleMul * typeScale
+						* Float.parseFloat(System.getProperty("jsettlers.bird3d.buildingSpriteScale", "1.0"));
+				float bh = bw / spriteAspect(base, 1.1f);
+				Matrix4f spriteMat = new Matrix4f().translate(px, py, 0).scale(bw, bh, 1);
+				drawSprite(base, proj, spriteMat);
+				continue;
+			}
+			LoadedModel lm = load(type);
 			float s = DrawConstants.DISTANCE_X * zoom * scaleMul * typeScale;
 			Matrix4f modelMat = new Matrix4f()
 					.translate(px, py, 0)
@@ -532,6 +545,11 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
 			String base = "roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + mv.getDirection().name().toLowerCase(Locale.ROOT);
+			if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+				int phase = ((int) (mv.getMoveProgress() * 2) + (mv.isRightstep() ? 1 : 0)) & 1;
+				String walkBase = base + "_walk" + phase;
+				if (spriteExists(walkBase)) base = walkBase;
+			}
 			float h = figHeight * zoom;
 			float w = h * spriteAspect(base, 0.62f);
 			Matrix4f modelMat = new Matrix4f()

@@ -805,6 +805,11 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 					}
 					// Upright billboard sprite; frame depends on facing relative to the camera.
 					String base = "roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + fpFrameName(mv.getDirection(), ex + 0.5f, ey + 0.5f);
+					if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+						int phase = ((int) (mv.getMoveProgress() * 2) + (mv.isRightstep() ? 1 : 0)) & 1;
+						String walkBase = base + "_walk" + phase;
+						if (java.nio.file.Files.exists(spritePath(walkBase))) base = walkBase;
+					}
 					float fh = Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteHeight", "1.0"));
 					float fw = fh * spriteAspect(base, 0.62f);
 					float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
