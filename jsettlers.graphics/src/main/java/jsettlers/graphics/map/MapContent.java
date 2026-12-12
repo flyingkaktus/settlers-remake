@@ -215,6 +215,10 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 	private boolean fpAutoCheckDone = false;
 	private boolean birdScreenshotDone = false;
 	private long fpFrameCount = 0;
+	// QA hook: -Djsettlers.graphics.mode.autoswitch=original@100,upscaled@200 (mode switches at frame, screenshot 20 frames later)
+	private java.util.Map<Integer, String> autoSwitchPlan;
+	private int autoSwitchShotAt = -1;
+	private String autoSwitchShotMode;
 
 	private ShortPoint2D scrollMarker;
 	private long scrollMarkerTime;
@@ -400,6 +404,33 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			if (birdShot != null && gl.getFrameIndex() >= 30 && !birdScreenshotDone) {
 				birdScreenshotDone = true;
 				gl.writeScreenshot(birdShot, newWidth, newHeight);
+			}
+			// QA: automatic live mode switches (same property path as F8)
+			String autoSwitch = System.getProperty("jsettlers.graphics.mode.autoswitch");
+			if (autoSwitch != null) {
+				if (autoSwitchPlan == null) {
+					autoSwitchPlan = new java.util.HashMap<>();
+					for (String part : autoSwitch.split(",")) {
+						String[] kv = part.trim().split("@");
+						if (kv.length == 2) autoSwitchPlan.put(Integer.parseInt(kv[1]), kv[0]);
+					}
+					System.out.println("Graphics mode autoswitch plan: " + autoSwitchPlan);
+				}
+				int frame = (int) gl.getFrameIndex();
+				String target = autoSwitchPlan.get(frame);
+				if (target != null) {
+					System.setProperty("jsettlers.graphics.mode", target);
+					if ("original".equals(target)) firstPersonEnabled = false;
+					autoSwitchShotAt = frame + 20;
+					autoSwitchShotMode = target;
+					System.out.println("Graphics mode autoswitched to: " + target + " at frame " + frame);
+				}
+				if (frame == autoSwitchShotAt && birdShot != null) {
+					String shotPath = birdShot.replaceAll("\\.png$", "") + "_" + autoSwitchShotMode + ".png";
+					gl.writeScreenshot(shotPath, newWidth, newHeight);
+					System.out.println("Graphics mode screenshot: " + shotPath);
+					autoSwitchShotAt = -1;
+				}
 			}
 
 			if (CommonConstants.ENABLE_GRAPHICS_TIMES_DEBUG_OUTPUT) {
