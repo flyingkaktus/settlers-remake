@@ -545,9 +545,9 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				float bh = bw / spriteAspect(base, 1.1f);
 				float[] anch = origBuildingAnchor(base);
 				float th0 = map.getVisibleHeightAt(p.x, p.y);
-				// Anchor at tile center like the game (draw() passes tile ints to the converter, which centers them)
-				float adx = context.getConverter().getViewX(p.x + 0.5f + dxTiles, p.y + 0.5f + dyTiles, th0);
-				float ady = context.getConverter().getViewY(p.x + 0.5f + dxTiles, p.y + 0.5f + dyTiles, th0);
+				// Anchor at the building origin tile like the game draw() (converter centers int tiles)
+				float adx = context.getConverter().getViewX(p.x + dxTiles, p.y + dyTiles, th0);
+				float ady = context.getConverter().getViewY(p.x + dxTiles, p.y + dyTiles, th0);
 				float apx = (adx - left) * zoom;
 				float apy = flipY * (ady - bottom) * zoom;
 				Matrix4f spriteMat = new Matrix4f().translate(apx - anch[0] * bw, apy - (1f - anch[1]) * bh, 0).scale(bw, bh, 1);
