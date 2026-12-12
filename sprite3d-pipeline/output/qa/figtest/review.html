@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Figuren-Upscale Test — Bewegungs-Vergleich (Farmer Südost)</title>
+<style>
+  body { background:#181818; color:#ddd; font-family:sans-serif; margin:20px; }
+  h1 { font-size:20px; } h2 { font-size:16px; margin-top:34px; }
+  .grid { display:flex; flex-wrap:wrap; gap:16px; }
+  .card { background:#f5f5f5; color:#222; border-radius:8px; padding:10px; width:300px; }
+  .card img { width:280px; height:280px; object-fit:contain; background:#fff; }
+  .card .name { font-weight:bold; font-size:15px; margin:6px 0 2px; }
+  .card .note { font-size:12.5px; color:#444; }
+  .sheet { max-width:100%; background:#245; border-radius:8px; }
+  .hint { color:#9ab; font-size:13px; }
+</style>
+</head>
+<body>
+<h1>Figuren-Upscale Test — Bewegung vs. Original (Farmer, Südost)</h1>
+<p class="hint">Jede Animation loopt: <b>Still → Walk0 → Still → Walk1</b> (gleiche Reihenfolge/Takt wie im Spiel-Renderer).
+RIFE-Loops zeigen nur den Gehzyklus: Walk0 → Mitte → Walk1 → Mitte.
+Metrik „Std“ = Farb-Streuung des Torsos über Still/Walk0/Walk1 (niedriger = konsistenter, Original = 9,5).</p>
+
+<h2>Loop-Vergleich</h2>
+<div class="grid">
+  <div class="card"><img src="orig_loop.gif"><div class="name">Original</div><div class="note">Referenz — Pixelstil, Std 9,5</div></div>
+  <div class="card"><img src="lanczos_loop.gif"><div class="name">Lanczos 4×</div><div class="note">weich, null Zusatzdetail, Std 8,7</div></div>
+  <div class="card"><img src="esrgan_loop.gif"><div class="name">ESRGAN Anime</div><div class="note">verschmiert bei 17 px, Std 9,0</div></div>
+  <div class="card"><img src="esrgan_general_loop.gif"><div class="name">ESRGAN General x4v3</div><div class="note">etwas strukturierter, Std 10,2</div></div>
+  <div class="card"><img src="flashvsr_loop.gif"><div class="name">FlashVSR</div><div class="note">schwarze Frames — Ansatz verworfen</div></div>
+  <div class="card"><img src="seedvr2_loop.gif"><div class="name">SeedVR2 (temporal)</div><div class="note">Identität exakt erhalten, sauber, Std 13,7</div></div>
+  <div class="card"><img src="banana_loop.gif"><div class="name">Banana (aktuell)</div><div class="note">Person wechselt zwischen Frames, Std 33,4</div></div>
+  <div class="card"><img src="banana_locked_loop.gif"><div class="name">Banana „locked“</div><div class="note">Anker hilft nicht, Std 35,1</div></div>
+  <div class="card"><img src="propagated_loop.gif"><div class="name">Eigene Propagation v1</div><div class="note">Banana-Detail, konsistent, Specks, Std 10,0</div></div>
+  <div class="card"><img src="propagated2_loop.gif"><div class="name">Eigene Propagation v2</div><div class="note">Still fällt auf falsche Person zurück, Std 19,2</div></div>
+  <div class="card"><img src="propagated3_loop.gif"><div class="name">Eigene Propagation v3</div><div class="note">wie v1 + Cleanup, Std 9,4</div></div>
+  <div class="card"><img src="reezsynth_loop.gif"><div class="name">ReEzSynth (EbSynth)</div><div class="note">Detail + konsistent, sauberste Ränder, Std 15,0</div></div>
+  <div class="card"><img src="rife_loop.gif"><div class="name">ESRGAN + RIFE</div><div class="note">Zwischenframes, erbt ESRGAN-Unschärfe</div></div>
+  <div class="card"><img src="rifeP_loop.gif"><div class="name">Propagation2 + RIFE</div><div class="note">Zwischenframes auf Banana-Detail</div></div>
+</div>
+
+<h2>Standbild-Sheet (Still / Walk0 / Walk1 je Methode)</h2>
+<img class="sheet" src="compare.png">
+
+<h2>RIFE-Zwischenframes (Propagation2)</h2>
+<img class="sheet" src="rifeP_sheet.png">
+</body>
+</html>
