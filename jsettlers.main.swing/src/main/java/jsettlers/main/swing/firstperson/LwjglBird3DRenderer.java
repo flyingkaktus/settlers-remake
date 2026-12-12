@@ -98,6 +98,32 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		String key = base.replaceAll("_walk[01]$", "");
 		return origFigureSizes.get(key);
 	}
+	private Map<String, float[]> origBuildingAnchors;
+
+	/** Anchor fractions (fx, fy from top-left of trimmed sprite) from GFX offsets (building_anchors.tsv). */
+	private float[] origBuildingAnchor(String base) {
+		if (origBuildingAnchors == null) {
+			origBuildingAnchors = new HashMap<>();
+			try {
+				Path parent = modelsDir.getParent();
+				Path f = parent != null ? parent.resolve("graphics-upscaled").resolve("building_anchors.tsv") : null;
+				if (f != null && Files.exists(f)) {
+					for (String line : Files.readAllLines(f)) {
+						String[] parts = line.split("\t");
+						if (parts.length == 3 && !"name".equals(parts[0])) {
+							float fx = Math.max(0f, Math.min(1f, Float.parseFloat(parts[1])));
+							float fy = Math.max(0f, Math.min(1f, Float.parseFloat(parts[2])));
+							origBuildingAnchors.put(parts[0], new float[]{fx, fy});
+						}
+					}
+				}
+			} catch (Exception ignored) {
+			}
+		}
+		float[] a = origBuildingAnchors.get(base);
+		return a != null ? a : new float[]{0.5f, 0.85f};
+	}
+
 	private boolean initFailed = false;
 	private boolean loggedOnce = false;
 
@@ -490,6 +516,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		glEnable(GL_DEPTH_TEST);
 		glUseProgram(program);
 		Matrix4f proj = new Matrix4f().ortho(0, width, 0, height, -1000f, 1000f);
+		boolean upscaledMode = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED;
+		// In upscaled mode buildings+figures are drawn painter-sorted by (x+y) so figures behind
+		// buildings are occluded by them and figures in front walk in front (no walking through walls).
+		java.util.List<Object[]> deferredSprites = new ArrayList<>(); // [sortKey, base, matrix]
 		for (Placed p : placed) {
 			EBuildingType type = p.building.getBuildingVariant().getType();
 			float[] fp = footprints().get(type.name().toLowerCase(Locale.ROOT));
@@ -501,16 +531,23 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(p.x + ox + dxTiles, p.y + oy + dyTiles, tileH);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
-			if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED) {
-				// Upscaled mode: building as upright screen-space sprite at the footprint center.
+			if (upscaledMode) {
+				// Upscaled mode: building as upright screen-space sprite anchored like the original
+				// (GFX offset fractions at the building origin tile), deferred for painter sorting.
 				String base = "roman_building_" + type.name().toLowerCase(Locale.ROOT);
 				if (origBuildingSizes == null) origBuildingSizes = origSizes("building_sizes.tsv", null);
 				int[] bsz = origBuildingSizes.get(base);
 				float bw = (bsz != null ? bsz[0] : 90f) * zoom
 						* Float.parseFloat(System.getProperty("jsettlers.bird3d.buildingSpriteScale", "1.0"));
 				float bh = bw / spriteAspect(base, 1.1f);
-				Matrix4f spriteMat = new Matrix4f().translate(px, py, 0).scale(bw, bh, 1);
-				drawSprite(base, proj, spriteMat);
+				float[] anch = origBuildingAnchor(base);
+				float th0 = map.getVisibleHeightAt(p.x, p.y);
+				float adx = context.getConverter().getViewX(p.x + dxTiles, p.y + dyTiles, th0);
+				float ady = context.getConverter().getViewY(p.x + dxTiles, p.y + dyTiles, th0);
+				float apx = (adx - left) * zoom;
+				float apy = flipY * (ady - bottom) * zoom;
+				Matrix4f spriteMat = new Matrix4f().translate(apx - anch[0] * bw, apy - (1f - anch[1]) * bh, 0).scale(bw, bh, 1);
+				deferredSprites.add(new Object[]{(p.x + ox) + (p.y + oy), base, spriteMat});
 				continue;
 			}
 			LoadedModel lm = load(type);
@@ -588,7 +625,11 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			Matrix4f modelMat = new Matrix4f()
 					.translate(px, py, 0)
 					.scale(w, h, 1);
-			drawSprite(base, proj, modelMat);
+			if (upscaledMode) {
+				deferredSprites.add(new Object[]{ex + ey, base, modelMat});
+			} else {
+				drawSprite(base, proj, modelMat);
+			}
 		}
 
 		// Item stacks: weapons/tools lie flat as 3D sprites; iron and coal sacks stay GLB objects.
@@ -625,6 +666,15 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 						.scale(w, h, 1);
 				drawSprite(base, proj, modelMat);
 			}
+		}
+		if (upscaledMode && !deferredSprites.isEmpty()) {
+			// Painter-sort buildings+figures by (x+y): depth test off, later entries draw on top.
+			deferredSprites.sort(Comparator.comparingDouble(e -> (Float) e[0]));
+			glDisable(GL_DEPTH_TEST);
+			for (Object[] e : deferredSprites) {
+				drawSprite((String) e[1], proj, (Matrix4f) e[2]);
+			}
+			glEnable(GL_DEPTH_TEST);
 		}
 		glBindVertexArray(0);
 		glUseProgram(0);
