@@ -164,12 +164,18 @@ for (const name of BUILDINGS) {
     pair.appendChild(card);
     const vHun = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
     if (vHun) loadModel(vHun, `hunyuan_${name}.glb`, card.querySelector('.err'));
+    const cardB = document.createElement('div'); cardB.className = 'card';
+    cardB.innerHTML = `<div class="label new">Hunyuan Banana <span class="sub">(Banana-Sprite)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
+    pair.appendChild(cardB);
+    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr';
+    const vHunB = makeViewer(cardB.querySelector('canvas.gl'), cardB.querySelector('.err'));
+    if (vHunB) loadModel(vHunB, `hunyuan_banana_${name}.glb`, cardB.querySelector('.err'));
   }
   if (name === 'lookout_tower') {
     const pair = row.querySelector('.pair');
-    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr';
+    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr 1fr';
     const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = `<div class="label new">Neu FIX <span class="sub">(Banana-V2 gestreckt → destretched 1.8)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
+    card.innerHTML = `<div class="label new">Hunyuan d14 <span class="sub">(destretched auf 1.4)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
     pair.appendChild(card);
     const vFix = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
     if (vFix) loadModel(vFix, 'lookout_fix/v6d180_final.glb', card.querySelector('.err'));

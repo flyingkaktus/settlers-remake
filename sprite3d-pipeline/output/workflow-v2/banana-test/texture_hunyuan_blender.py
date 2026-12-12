@@ -72,6 +72,8 @@ for o in bpy.context.scene.objects:
             vv = (v[others[1]] - mins[others[1]]) / size[others[1]] if size[others[1]] > 0 else 0
             uv.data[li].uv = (u, vv)
 
+import os as _os
+if _os.path.exists(OUT): _os.remove(OUT)
 bpy.ops.object.select_all(action='SELECT')
 bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_yup=True)
 print('TEXTURED', OUT, 'scale', s)
