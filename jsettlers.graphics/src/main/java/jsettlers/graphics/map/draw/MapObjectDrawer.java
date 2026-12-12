@@ -1339,7 +1339,7 @@ public class MapObjectDrawer {
 		float state = building.getStateProgress();
 
 		// Bird-view 3D prototype: finished buildings with a GLB model are drawn by IBird3DRenderer instead of sprites.
-		IBird3DRenderer bird3d = FirstPersonRendererProvider.isBird3DEnabled() ? FirstPersonRendererProvider.getBirdRenderer() : null;
+		IBird3DRenderer bird3d = FirstPersonRendererProvider.isBirdRendererActive() ? FirstPersonRendererProvider.getBirdRenderer() : null;
 		if (state >= 0.99 && bird3d != null && bird3d.hasModel(variant.getCivilisation(), variant.getType())) {
 			byte fow = visibleGrid != null ? visibleGrid[x][y] : CommonConstants.FOG_OF_WAR_VISIBLE;
 			if (building instanceof IOccupied && fow > CommonConstants.FOG_OF_WAR_EXPLORED) {

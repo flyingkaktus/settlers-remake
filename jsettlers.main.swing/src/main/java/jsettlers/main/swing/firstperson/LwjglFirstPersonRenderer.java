@@ -59,6 +59,33 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	private int quadVao = -1;
 	private final Map<String, Integer> spriteTexCache = new HashMap<>();
 	private final Map<String, int[]> spriteDimCache = new HashMap<>();
+	private Map<String, int[]> origFigureSizes;
+	private Map<String, int[]> origBuildingSizes;
+	private Map<String, int[]> origItemSizes;
+
+	/** Original pixel sizes from graphics-upscaled/*_sizes.tsv so upscaled sprites keep original proportions. */
+	private Map<String, int[]> origSizes(String file) {
+		Map<String, int[]> map = new HashMap<>();
+		try {
+			Path parent = modelsDir().getParent();
+			Path p = parent != null ? parent.resolve("graphics-upscaled").resolve(file) : null;
+			if (p != null && java.nio.file.Files.exists(p)) {
+				for (String line : java.nio.file.Files.readAllLines(p)) {
+					String[] parts = line.split("\t");
+					if (parts.length == 3 && !"name".equals(parts[0])) {
+						map.put(parts[0], new int[]{Integer.parseInt(parts[1]), Integer.parseInt(parts[2])});
+					}
+				}
+			}
+		} catch (Exception ignored) {
+		}
+		return map;
+	}
+
+	private int[] origFigureSize(String base) {
+		if (origFigureSizes == null) origFigureSizes = origSizes("figure_sizes.tsv");
+		return origFigureSizes.get(base.replaceAll("_walk[01]$", ""));
+	}
 	private int terrainVao = -1, terrainVbo = -1, terrainIndexCount = 0;
 	private int modelVao = -1, modelVboPos = -1, modelVboNorm = -1, modelVboUv = -1, modelIbo = -1;
 	private int modelIndexCount = 0, modelTexture = -1;
@@ -517,6 +544,8 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		if (parent != null) {
 			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
 			if (java.nio.file.Files.exists(up)) return up;
+			Path nat = parent.resolve("sprites_nature").resolve(baseName + ".png");
+			if (java.nio.file.Files.exists(nat)) return nat;
 		}
 		Path p = modelsDir().resolve("sprites").resolve(baseName + ".png");
 		if (java.nio.file.Files.exists(p)) return p;
@@ -723,8 +752,11 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
 								float gz = terrainHeight(map, Math.round(tx + ox), Math.round(ty + oy));
 								String base = "roman_building_" + b.getBuildingVariant().getType().name().toLowerCase(Locale.ROOT);
-								float bw = fp != null ? (fp[1] - fp[0] + 1) * Float.parseFloat(System.getProperty("jsettlers.fp.buildingSpriteScale", "1.6")) : 3.2f;
-								float bh = bw / spriteAspect(base, 1.1f);
+								if (origBuildingSizes == null) origBuildingSizes = origSizes("building_sizes.tsv");
+								int[] bsz = origBuildingSizes.get(base);
+								float bh = (bsz != null ? bsz[1] / 45f : 2.2f)
+										* Float.parseFloat(System.getProperty("jsettlers.fp.buildingSpriteScale", "1.0"));
+								float bw = bh * spriteAspect(base, 1.1f);
 								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
 								float billboardYaw = (float) Math.atan2(-fx2, -fz2);
 								Matrix4f mm = new Matrix4f().translate(tx + 0.5f + ox, gz, ty + 0.5f + oy)
@@ -810,7 +842,10 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						String walkBase = base + "_walk" + phase;
 						if (java.nio.file.Files.exists(spritePath(walkBase))) base = walkBase;
 					}
-					float fh = Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteHeight", "1.0"));
+					float fhProp = Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteHeight", "0"));
+					int[] origFsz = origFigureSize(base);
+					float fh = fhProp > 0 ? fhProp : (origFsz != null ? origFsz[1] / 34f : 1f)
+							* Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteScale", "1.0"));
 					float fw = fh * spriteAspect(base, 0.62f);
 					float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
 					float billboardYaw = (float) Math.atan2(-fx2, -fz2);
@@ -826,7 +861,18 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						if (prog >= 0.33f) {
 							int tt = (tx + tx / 5 + ty / 3 + ty + ty / 7) % 7;
 							String base = prog >= 0.99f ? "nature_tree_" + tt : (prog >= 0.66f ? "nature_tree_medium" : "nature_tree_small");
-							LoadedTypeModel lm = loadModelFile(base);
+							{
+								float gz = terrainHeight(map, tx, ty);
+								float th = 3.0f * (prog >= 0.99f ? 1f : prog >= 0.66f ? 0.7f : 0.45f);
+								float twd = th * spriteAspect(base, 0.8f);
+								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
+								float billboardYaw = (float) Math.atan2(-fx2, -fz2);
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+										.rotateY(billboardYaw)
+										.scale(twd, th, 1);
+								drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
+							}
+							LoadedTypeModel lm = null; // trees are billboards in FP (GLB tree textures have alpha artifacts)
 							if (lm != null) {
 								float gz = terrainHeight(map, tx, ty);
 								float treeScale = Float.parseFloat(System.getProperty("jsettlers.fp.treeScale", "2.2"));
@@ -871,7 +917,11 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 							} else {
 								// Weapons/tools lie flat on the ground as 3D sprites.
 								String base = "roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT);
-								float iw = Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteWidth", "0.55"));
+								float iwProp = Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteWidth", "0"));
+								if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv");
+								int[] isz = origItemSizes.get(base);
+								float iw = iwProp > 0 ? iwProp : (isz != null ? isz[0] / 45f : 0.5f)
+										* Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteScale", "1.0"));
 								float ih = iw / spriteAspect(base, 1.4f);
 								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz + 0.02f, ty + 0.5f)
 										.rotateY((float) Math.toRadians(modelYaw))

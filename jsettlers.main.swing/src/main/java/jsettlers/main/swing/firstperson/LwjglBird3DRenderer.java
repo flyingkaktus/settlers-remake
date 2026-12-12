@@ -69,6 +69,35 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 	private int quadVao = -1;
 	private final Map<String, Integer> spriteTexCache = new HashMap<>();
 	private final Map<String, int[]> spriteDimCache = new HashMap<>();
+	private Map<String, int[]> origFigureSizes;
+	private Map<String, int[]> origBuildingSizes;
+	private Map<String, int[]> origItemSizes;
+
+	/** Original pixel sizes (name -> [w,h]) from graphics-upscaled/*_sizes.tsv, so upscaled sprites keep original proportions. */
+	private Map<String, int[]> origSizes(String file, Map<String, int[]> cache) {
+		if (cache != null) return cache;
+		Map<String, int[]> map = new HashMap<>();
+		try {
+			Path parent = modelsDir.getParent();
+			Path p = parent != null ? parent.resolve("graphics-upscaled").resolve(file) : null;
+			if (p != null && Files.exists(p)) {
+				for (String line : Files.readAllLines(p)) {
+					String[] parts = line.split("\t");
+					if (parts.length == 3 && !"name".equals(parts[0])) {
+						map.put(parts[0], new int[]{Integer.parseInt(parts[1]), Integer.parseInt(parts[2])});
+					}
+				}
+			}
+		} catch (Exception ignored) {
+		}
+		return map;
+	}
+
+	private int[] origFigureSize(String base) {
+		if (origFigureSizes == null) origFigureSizes = origSizes("figure_sizes.tsv", null);
+		String key = base.replaceAll("_walk[01]$", "");
+		return origFigureSizes.get(key);
+	}
 	private boolean initFailed = false;
 	private boolean loggedOnce = false;
 
@@ -153,7 +182,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasTreeModel(int x, int y, float progress) {
-		// Per current plan only buildings are GLB-rendered; trees stay original 2D sprites.
+		// Trees stay original 2D sprites in bird view (GLB tree textures have alpha artifacts).
 		return false;
 	}
 
@@ -475,7 +504,9 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED) {
 				// Upscaled mode: building as upright screen-space sprite at the footprint center.
 				String base = "roman_building_" + type.name().toLowerCase(Locale.ROOT);
-				float bw = 2 * DrawConstants.DISTANCE_X * zoom * scaleMul * typeScale
+				if (origBuildingSizes == null) origBuildingSizes = origSizes("building_sizes.tsv", null);
+				int[] bsz = origBuildingSizes.get(base);
+				float bw = (bsz != null ? bsz[0] : 90f) * zoom
 						* Float.parseFloat(System.getProperty("jsettlers.bird3d.buildingSpriteScale", "1.0"));
 				float bh = bw / spriteAspect(base, 1.1f);
 				Matrix4f spriteMat = new Matrix4f().translate(px, py, 0).scale(bw, bh, 1);
@@ -525,7 +556,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 		// Figures (settlers/animals) as upright 3D sprites at interpolated walking positions.
 		// Sprite frame = the movable's own direction (all 6 directions exist in the game data).
-		float figHeight = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureSpriteHeight", "52"));
+		float figHeightProp = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureSpriteHeight", "0"));
+		float figScale = Float.parseFloat(System.getProperty("jsettlers.bird3d.figureSpriteScale", "1.0"));
 		figures.sort(Comparator.comparingDouble(mv2 -> mv2.getPosition().x + mv2.getPosition().y));
 		for (jsettlers.common.movable.IGraphicsMovable mv : figures) {
 			jsettlers.common.position.ShortPoint2D pos = mv.getPosition();
@@ -550,7 +582,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				String walkBase = base + "_walk" + phase;
 				if (spriteExists(walkBase)) base = walkBase;
 			}
-			float h = figHeight * zoom;
+			int[] fsz = origFigureSize(base);
+			float h = (figHeightProp > 0 ? figHeightProp : (fsz != null ? fsz[1] : 34f) * figScale) * zoom;
 			float w = h * spriteAspect(base, 0.62f);
 			Matrix4f modelMat = new Matrix4f()
 					.translate(px, py, 0)
@@ -560,7 +593,9 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 		// Item stacks: weapons/tools lie flat as 3D sprites; iron and coal sacks stay GLB objects.
 		float itemScaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemScaleMul", "2.2"));
-		float itemSpriteW = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemSpriteWidth", "30"));
+		float itemSpriteWProp = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemSpriteWidth", "0"));
+		float itemSpriteScale = Float.parseFloat(System.getProperty("jsettlers.bird3d.itemSpriteScale", "1.0"));
+		if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv", null);
 		for (Object[] st : stacks) {
 			jsettlers.common.material.EMaterialType mat = (jsettlers.common.material.EMaterialType) st[0];
 			int sx = (Integer) st[1], sy = (Integer) st[2];
@@ -579,7 +614,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				drawLoaded(loadFile("roman_item_" + mat.name().toLowerCase(Locale.ROOT)), proj, modelMat);
 			} else {
 				String base = "roman_item_" + mat.name().toLowerCase(Locale.ROOT);
-				float w = itemSpriteW * zoom;
+				int[] isz = origItemSizes.get(base);
+				float w = (itemSpriteWProp > 0 ? itemSpriteWProp : (isz != null ? isz[0] : 20f) * itemSpriteScale) * zoom;
 				float h = w / spriteAspect(base, 1.4f);
 				Matrix4f modelMat = new Matrix4f()
 						.translate(px, py, 0)
