@@ -634,6 +634,24 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			} else {
 				drawSprite(base, proj, modelMat);
 			}
+			// Carried material overlay: only when the settler actually carries something.
+			jsettlers.common.material.EMaterialType carried = mv.getMaterial();
+			if (carried != null && carried != jsettlers.common.material.EMaterialType.NO_MATERIAL
+					&& mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+				String ibase = "roman_item_" + carried.name().toLowerCase(Locale.ROOT);
+				if (spriteExists(ibase)) {
+					if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv", null);
+					int[] isz2 = origItemSizes.get(ibase);
+					float iw = (isz2 != null ? isz2[0] : 16f) * zoom * 0.85f;
+					float ih = (isz2 != null ? isz2[1] : 16f) * zoom * 0.85f;
+					Matrix4f im = new Matrix4f().translate(px, py + h * 0.30f, 0).scale(iw, ih, 1);
+					if (upscaledMode) {
+						deferredSprites.add(new Object[]{(ex + ey) + 0.001f, ibase, im});
+					} else {
+						drawSprite(ibase, proj, im);
+					}
+				}
+			}
 		}
 
 		// Item stacks: weapons/tools lie flat as 3D sprites; iron and coal sacks stay GLB objects.
@@ -649,10 +667,18 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(sx + 0.5f, sy + 0.5f, tileH);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
+			int stackCount = Math.min((Integer) st[3], 12);
+			for (int ci = 0; ci < stackCount; ci++) {
+				float gx = ((ci % 4) - 1.5f) * 0.18f;
+				float gy = ((ci / 4) - 0.5f) * 0.18f;
+				float cdx = context.getConverter().getViewX(sx + 0.5f + gx, sy + 0.5f + gy, tileH);
+				float cdy = context.getConverter().getViewY(sx + 0.5f + gx, sy + 0.5f + gy, tileH);
+				float cpx = (cdx - left) * zoom;
+				float cpy = flipY * (cdy - bottom) * zoom;
 			if (isGlbItem(mat) && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB) {
 				float s = DrawConstants.DISTANCE_X * zoom * itemScaleMul;
 				Matrix4f modelMat = new Matrix4f()
-						.translate(px, py, 0)
+						.translate(cpx, cpy, 0)
 						.rotateX(pitch)
 						.rotateY(yaw)
 						.scale(s);
@@ -665,9 +691,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				float h = (isz != null ? isz[1] : 20f) * zoom * itemSpriteScale;
 				if (itemSpriteWProp > 0) h = w / spriteAspect(base, 1.4f);
 				Matrix4f modelMat = new Matrix4f()
-						.translate(px, py, 0)
-						.scale(w, h, 1);
+						.translate(cpx, cpy, 0)
+						.scale(w * 0.85f, h * 0.85f, 1);
 				drawSprite(base, proj, modelMat);
+			}
 			}
 		}
 		if (upscaledMode && !deferredSprites.isEmpty()) {

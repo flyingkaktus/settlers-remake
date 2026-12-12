@@ -856,6 +856,26 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 							.rotateY(billboardYaw)
 							.scale(fw, fh, 1);
 					drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
+					// Carried material overlay in front of the figure (only when actually carrying).
+					jsettlers.common.material.EMaterialType carried = mv.getMaterial();
+					if (carried != null && carried != jsettlers.common.material.EMaterialType.NO_MATERIAL
+							&& mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
+						String ibase = "roman_item_" + carried.name().toLowerCase(Locale.ROOT);
+						if (java.nio.file.Files.exists(spritePath(ibase))) {
+							if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv");
+							int[] isz2 = origItemSizes.get(ibase);
+							float ih = (isz2 != null ? isz2[1] / 45f : 0.45f) * 0.85f;
+							float iw = ih * spriteAspect(ibase, 1.2f);
+							float dxc = camX - (ex + 0.5f), dyc = camY - (ey + 0.5f);
+							float len = (float) Math.sqrt(dxc * dxc + dyc * dyc);
+							float ox2 = len > 0.01f ? dxc / len * 0.28f : 0f;
+							float oy2 = len > 0.01f ? dyc / len * 0.28f : 0f;
+							Matrix4f im = new Matrix4f().translate(ex + 0.5f + ox2, eh + fh * 0.32f, ey + 0.5f + oy2)
+									.rotateY(billboardYaw)
+									.scale(iw, ih, 1);
+							drawSprite(ibase, new Matrix4f(proj).mul(view).mul(im), im);
+						}
+					}
 				}
 				IMapObject so = map.getVisibleMapObjectsAt(tx, ty);
 				while (so != null) {
@@ -900,10 +920,14 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
 							float gz = terrainHeight(map, tx, ty);
 							boolean glbItem = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && (st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL);
+							int stackCount = Math.min(st.getSize(), 12);
+							for (int ci = 0; ci < stackCount; ci++) {
+								float gx = ((ci % 4) - 1.5f) * 0.18f;
+								float gy = ((ci / 4) - 0.5f) * 0.18f;
 							if (glbItem) {
 								LoadedTypeModel lm = loadModelFile("roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT));
 								if (lm != null) {
-									Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+									Matrix4f mm = new Matrix4f().translate(tx + 0.5f + gx, gz, ty + 0.5f + gy)
 											.rotateY((float) Math.toRadians(modelYaw));
 									glUniformMatrix4fv(uModel, false, mm.get(direct16()));
 									glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(view).mul(mm).get(direct16()));
@@ -928,10 +952,11 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								float iw = ih * spriteAspect(base, 1.4f);
 								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
 								float billboardYaw = (float) Math.atan2(-fx2, -fz2);
-								Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f)
+								Matrix4f mm = new Matrix4f().translate(tx + 0.5f + gx, gz, ty + 0.5f + gy)
 										.rotateY(billboardYaw)
-										.scale(iw, ih, 1);
+										.scale(iw * 0.85f, ih * 0.85f, 1);
 								drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
+							}
 							}
 						}
 					}
