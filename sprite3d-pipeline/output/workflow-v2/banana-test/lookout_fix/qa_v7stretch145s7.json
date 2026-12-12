@@ -1,0 +1,30 @@
+{
+ "file": "/home/pluto/Dokumente/repos/settlers-remake/sprite3d-pipeline/output/workflow-v2/banana-test/lookout_fix/v7stretch145s7_final.glb",
+ "bytes": 2209288,
+ "verts_welded": 20002,
+ "faces": 40000,
+ "edges": 60000,
+ "boundary_edges": 0,
+ "nonmanifold_edges": 0,
+ "islands": [
+  {
+   "verts": 20002,
+   "faces Approx": 60000,
+   "centroid": [
+    -0.008,
+    -0.073,
+    5.485
+   ]
+  }
+ ],
+ "island_count": 1,
+ "textures": [
+  {
+   "name": "texture_final1024",
+   "size": [
+    1024,
+    1024
+   ]
+  }
+ ]
+}
