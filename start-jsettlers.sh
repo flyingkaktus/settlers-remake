@@ -51,11 +51,18 @@ if [[ ! -f "$JAR_FILE" ]]; then
 	exit 1
 fi
 
+MODE_ARGS=()
+if [[ -n "${JSETTLERS_GRAPHICS_MODE:-}" ]]; then
+	# Grafik-Modus beim Start: original (Default ohne Variable) | upscaled | glb
+	MODE_ARGS+=("-Djsettlers.graphics.mode=$JSETTLERS_GRAPHICS_MODE")
+fi
+
 exec env \
 	JAVA_HOME="$JDK_DIR" \
 	PATH="$JDK_DIR/bin:$PATH" \
 	SETTLERS_SETTLERS-FOLDER="$DATA_DIR" \
 	"$JDK_DIR/bin/java" \
+	"${MODE_ARGS[@]}" \
 	-Dsettlers.maps="$MAPS_DIR" \
 	-Dsettlers.settlers-folder-version-id="$GFX_VERSION_ID" \
 	-jar "$JAR_FILE" \
