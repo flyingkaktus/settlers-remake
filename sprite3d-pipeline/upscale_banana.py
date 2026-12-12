@@ -147,6 +147,8 @@ def main():
         prompt = args.prompt
         if args.anchor_dir:
             ap = os.path.join(args.anchor_dir, figure_type_of(src) + "_south_west.png")
+            if not os.path.exists(ap):
+                ap = os.path.join(args.anchor_dir, figure_type_of(src) + "_south_east.png")
             if os.path.exists(ap):
                 refs.append(ap)
             desc = None
