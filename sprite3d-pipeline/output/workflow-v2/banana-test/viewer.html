@@ -156,6 +156,15 @@ for (const name of BUILDINGS) {
   const vNew = makeViewer(canvases[1], errs[1]);
   if (vOld) loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
   if (vNew) loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
+  if (name === 'lookout_tower') {
+    const pair = row.querySelector('.pair');
+    pair.style.gridTemplateColumns = '1fr 1fr 1fr';
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<div class="label new">Neu FIX <span class="sub">(Banana-V2 gestreckt → destretched 1.8)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
+    pair.appendChild(card);
+    const vFix = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
+    if (vFix) loadModel(vFix, 'lookout_fix/v6d180_final.glb', card.querySelector('.err'));
+  }
   }
 
 function setView(kind) {
