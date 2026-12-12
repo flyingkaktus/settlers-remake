@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>GLB Vergleich — Bestand (Default) vs. Banana-V2 (live 3D)</title>
+<style>
+  body { background:#14161a; color:#ddd; font-family:sans-serif; margin:18px; }
+  h1 { font-size:19px; margin:0 0 4px; }
+  .hint { color:#93a3b8; font-size:13px; margin-bottom:12px; }
+  .toolbar { margin:10px 0 16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { background:#2a2f38; color:#ddd; border:1px solid #4a5261; border-radius:6px; padding:6px 12px; cursor:pointer; font-size:13px; }
+  button:hover { background:#39414f; }
+  button.active { background:#3d6db5; border-color:#6ea8ff; }
+  .row { margin-bottom:26px; }
+  .row h2 { font-size:16px; margin:0 0 8px; color:#ffb35c; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .card { background:#1d2129; border:1px solid #333a47; border-radius:10px; overflow:hidden; }
+  .card .label { padding:7px 12px; font-size:13.5px; font-weight:bold; }
+  .card .label.old { color:#9fb4d8; } .card .label.new { color:#ffc46b; }
+  .card .label .sub { font-weight:normal; color:#8a94a6; font-size:12px; }
+  .gl { width:100%; height:400px; display:block; touch-action:none; }
+  .err { color:#ff8f8f; font-size:12px; padding:0 12px 8px; }
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<h1>GLB Direktvergleich — Bestand (Default-Sprite) vs. Neu (Banana-Sprite, V2)</h1>
+<div class="hint">Live-3D: Ziehen = drehen, Scrollen = zoomen, Rechte Maustaste = schwenken. Die Kameras aller 6 Ansichten sind synchron.</div>
+<div class="toolbar">
+  <span>Ansicht:</span>
+  <button data-view="iso" class="active">Iso (Spiel)</button>
+  <button data-view="front">Front</button>
+  <button data-view="side">Seite</button>
+  <button data-view="top">Oben</button>
+  <button id="spinBtn">⟳ Auto-Rotate</button>
+</div>
+<div id="rows"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const BUILDINGS = ['barrack', 'harbor', 'lookout_tower'];
+const loader = new GLTFLoader();
+const viewers = [];
+let camSyncing = false;
+let autoRotate = false;
+
+function makeViewer(canvas) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x232830);
+  const pmrem2 = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem2.fromScene(new RoomEnvironment(), 0.04).texture;
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x444455, 0.5); scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+  sun.position.set(4, 7, 3); scene.add(sun);
+  const grid = new THREE.GridHelper(4, 8, 0x55607a, 0x39414f);
+  grid.position.y = 0.001; scene.add(grid);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 100);
+  camera.position.set(3.4, 2.7, 3.4);
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 0.45, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.08;
+  controls.maxPolarAngle = Math.PI * 0.52;
+  controls.minDistance = 0.8; controls.maxDistance = 14;
+  const v = { renderer, scene, camera, controls, canvas };
+  controls.addEventListener('change', () => {
+    if (camSyncing || autoRotate) return;
+    camSyncing = true;
+    for (const o of viewers) {
+      if (o !== v) {
+        o.camera.position.copy(camera.position);
+        o.controls.target.copy(controls.target);
+        o.controls.update();
+      }
+    }
+    camSyncing = false;
+  });
+  viewers.push(v);
+  return v;
+}
+
+function resize(v) {
+  const w = v.canvas.clientWidth || 600, h = v.canvas.clientHeight || 400;
+  v.renderer.setSize(w, h, false);
+  v.camera.aspect = w / h;
+  v.camera.updateProjectionMatrix();
+}
+
+function loadModel(v, url, errEl) {
+  loader.load(url, (gltf) => {
+    const obj = gltf.scene;
+    const box = new THREE.Box3().setFromObject(obj);
+    const c = box.getCenter(new THREE.Vector3());
+    obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= box.min.y;
+    obj.traverse((m) => { if (m.isMesh) { m.material.side = THREE.DoubleSide; } });
+    v.scene.add(obj);
+  }, undefined, (e) => { errEl.textContent = 'Fehler beim Laden: ' + url; console.error(e); });
+}
+
+const rowsEl = document.getElementById('rows');
+for (const name of BUILDINGS) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<h2>${name}</h2><div class="pair">
+    <div class="card"><div class="label old">Bestand <span class="sub">(GLB aus Default-Sprite${name === 'lookout_tower' ? ', Baseline-Workflow' : ', V2'})</span></div><canvas class="gl"></canvas><div class="err"></div></div>
+    <div class="card"><div class="label new">Neu <span class="sub">(GLB aus Banana-Sprite, V2)</span></div><canvas class="gl"></canvas><div class="err"></div></div>
+  </div>`;
+  rowsEl.appendChild(row);
+  const canvases = row.querySelectorAll('canvas.gl');
+  const errs = row.querySelectorAll('.err');
+  const vOld = makeViewer(canvases[0]);
+  const vNew = makeViewer(canvases[1]);
+  loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
+  loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
+}
+
+function setView(kind) {
+  const dist = 5.2;
+  const pos = {
+    iso:   [dist * 0.62, dist * 0.5, dist * 0.62],
+    front: [0, 1.1, dist],
+    side:  [dist, 1.1, 0],
+    top:   [0.01, dist * 1.25, 0.01],
+  }[kind];
+  for (const v of viewers) {
+    v.camera.position.set(...pos);
+    v.controls.target.set(0, 0.45, 0);
+    v.controls.update();
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === kind));
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+const spinBtn = document.getElementById('spinBtn');
+spinBtn.addEventListener('click', () => {
+  autoRotate = !autoRotate;
+  spinBtn.classList.toggle('active', autoRotate);
+  for (const v of viewers) v.controls.autoRotate = autoRotate, v.controls.autoRotateSpeed = 1.6;
+});
+
+function loop() {
+  requestAnimationFrame(loop);
+  for (const v of viewers) { resize(v); v.controls.update(); v.renderer.render(v.scene, v.camera); }
+}
+setView('iso');
+resizeAll();
+function resizeAll() { for (const v of viewers) resize(v); }
+window.addEventListener('resize', resizeAll);
+loop();
+</script>
+</body>
+</html>
