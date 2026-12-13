@@ -1044,16 +1044,39 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 		float x = (float) position.getX();
 		float y = (float) position.getY();
 		ShortPoint2D onMap = this.context.getPositionOnScreen(x, y);
-		// Mayor targeting: clicking the mayor in bird view marks him ("anvisiert"); the next
-		// switch to phase 4 (glb3d) then puts the camera into his POV (WASD moves him).
-		// Clicking elsewhere clears the target. The click is consumed either way only on a hit.
+		// Mayor selection: clicking the mayor in bird view selects him and immediately switches
+		// to phase 4 (glb3d) — the bird view becomes his POV (WASD moves him, mouse looks around).
+		// Hit test in screen space against his drawn sprite rect (clicking his head/body maps to
+		// tiles north of his feet, so a tile check alone misses), with a ±1 tile fallback at his feet.
+		// Clicking elsewhere clears the target. The click is consumed only on a hit.
 		if (!firstPersonEnabled && FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.hasMayor()
 				&& this.context.checkMapCoordinates(onMap.x, onMap.y)) {
 			int mayorTileX = (int) Math.floor(FirstPersonRendererProvider.getMayorX());
 			int mayorTileY = (int) Math.floor(FirstPersonRendererProvider.getMayorY());
-			if (Math.abs(onMap.x - mayorTileX) <= 1 && Math.abs(onMap.y - mayorTileY) <= 1) {
+			boolean tileHit = Math.abs(onMap.x - mayorTileX) <= 1 && Math.abs(onMap.y - mayorTileY) <= 1;
+			boolean spriteHit = false;
+			if (!tileHit) {
+				float zoom = this.context.getScreen().getZoom();
+				float mayorScale = Float.parseFloat(System.getProperty("jsettlers.mayor.scale", "1.4"));
+				float mhgt = 30f * zoom * mayorScale; // pioneer south_east sprite height (30px) at mayor scale
+				float mTileX = FirstPersonRendererProvider.getMayorX() - 0.5f;
+				float mTileY = FirstPersonRendererProvider.getMayorY() - 0.5f;
+				int mHeight = this.context.getHeight(mayorTileX, mayorTileY);
+				float vx = this.context.getConverter().getViewX(mTileX, mTileY, mHeight);
+				float vy = this.context.getConverter().getViewY(mTileX, mTileY, mHeight);
+				float sx = (vx - this.context.getScreen().getLeft()) * zoom;
+				float feetTopY = windowHeight - (vy - this.context.getScreen().getBottom()) * zoom;
+				float halfW = mhgt * 0.3f;
+				spriteHit = x >= sx - halfW - 8 && x <= sx + halfW + 8 && y >= feetTopY - mhgt - 8 && y <= feetTopY + 8;
+			}
+			if (tileHit || spriteHit) {
 				FirstPersonRendererProvider.setMayorTargeted(true);
-				System.out.println("Mayor targeted at tile " + mayorTileX + "," + mayorTileY + " - phase 4 (F8) will enter his POV");
+				if (FirstPersonRendererProvider.getRenderer() != null) {
+					System.setProperty("jsettlers.graphics.mode", jsettlers.graphics.map.firstperson.GraphicsMode.GLB3D.name().toLowerCase(java.util.Locale.ROOT));
+					firstPersonEnabled = true;
+					glb3dEngaged = true;
+				}
+				System.out.println("Mayor selected at tile " + mayorTileX + "," + mayorTileY + " - entering his POV (phase 4); WASD moves him");
 				return Optional.empty();
 			}
 			FirstPersonRendererProvider.setMayorTargeted(false);
