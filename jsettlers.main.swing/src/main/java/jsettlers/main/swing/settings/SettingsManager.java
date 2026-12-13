@@ -238,7 +238,7 @@ public class SettingsManager implements ISoundSettingsProvider {
 				.map(s -> ECivilisation.valueOf(s.toUpperCase()));
 	}
 
-	/** Gespeicherter Grafik-Modus (original/upscaled/glb) oder null, wenn nie gesetzt. */
+	/** Gespeicherte Grafik-Phase (original/upscaled/glb/glb3d) oder null, wenn nie gesetzt. */
 	public String getGraphicsModeSetting() {
 		return get(SETTING_GRAPHICS_MODE);
 	}

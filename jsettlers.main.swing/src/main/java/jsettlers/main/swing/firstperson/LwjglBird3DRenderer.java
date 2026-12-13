@@ -142,10 +142,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasModel(ECivilisation civilisation, EBuildingType type) {
-		// GLB mode: building GLB replaces the sprite. Upscaled mode: banana building sprite replaces it.
+		// Phases 3+4 (GLB/GLB3D): building GLB replaces the sprite. Phase 2 (UPSCALED): banana building sprite replaces it.
 		if (civilisation != ECivilisation.ROMAN) return false;
 		GraphicsMode mode = FirstPersonRendererProvider.getGraphicsMode();
-		if (mode == GraphicsMode.GLB) return Files.exists(modelPath(type));
+		if (mode.usesGlbBuildings()) return Files.exists(modelPath(type));
 		if (mode == GraphicsMode.UPSCALED) return spriteExists("roman_building_" + type.name().toLowerCase(Locale.ROOT));
 		return false;
 	}
@@ -181,20 +181,15 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	@Override
 	public boolean hasFigureModel(jsettlers.common.movable.IGraphicsMovable movable) {
-		try {
-			if (movable == null || movable.getMovableType() == null || movable.getMovableType().isShip()) return false;
-			if (movable.getPlayer() == null || movable.getPlayer().getCivilisation() != ECivilisation.ROMAN) return false;
-			return spriteExists("roman_figure_" + movable.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + movable.getDirection().name().toLowerCase(Locale.ROOT));
-		} catch (Throwable t) {
-			return false;
-		}
+		// Phases 2–4: figures always use the original 2D sprites (2D pass in bird view,
+		// original-sprite billboards in the phase-4 FP view) — never suppressed here.
+		return false;
 	}
 
 	@Override
 	public boolean hasItemModel(jsettlers.common.material.EMaterialType material) {
-		if (material == null || material.getStackIndex() <= 0) return false;
-		if (isGlbItem(material) && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB) return Files.exists(itemPath(material));
-		return spriteExists("roman_item_" + material.name().toLowerCase(Locale.ROOT));
+		// Phases 2–4: item stacks always use the original 2D sprites — never suppressed here.
+		return false;
 	}
 
 	static int treeTypeAt(int x, int y) {

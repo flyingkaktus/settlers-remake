@@ -56,7 +56,7 @@ public class SettingsMenuPanel extends JPanel {
 	private final javax.swing.JComboBox<String> graphicsModeBox = new javax.swing.JComboBox<>();
 
 	private static String[] graphicsModeValues() {
-		return new String[]{"original", "upscaled", "glb"};
+		return new String[]{"original", "upscaled", "glb", "glb3d"};
 	}
 
 	private int graphicsModeIndex(String mode) {
@@ -89,6 +89,7 @@ public class SettingsMenuPanel extends JPanel {
 		graphicsModeBox.addItem(Labels.getString("settings-graphics-original"));
 		graphicsModeBox.addItem(Labels.getString("settings-graphics-upscaled"));
 		graphicsModeBox.addItem(Labels.getString("settings-graphics-glb"));
+		graphicsModeBox.addItem(Labels.getString("settings-graphics-glb3d"));
 		graphicsModeBox.putClientProperty(ELFStyle.KEY, ELFStyle.COMBOBOX);
 		
 		SwingUtilities.updateComponentTreeUI(playerNameField);

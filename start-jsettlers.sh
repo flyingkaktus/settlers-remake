@@ -53,7 +53,7 @@ fi
 
 MODE_ARGS=()
 if [[ -n "${JSETTLERS_GRAPHICS_MODE:-}" ]]; then
-	# Grafik-Modus beim Start: original (Default ohne Variable) | upscaled | glb
+	# Grafik-Phase beim Start: original (1, Default ohne Variable) | upscaled (2) | glb (3) | glb3d (4)
 	MODE_ARGS+=("-Djsettlers.graphics.mode=$JSETTLERS_GRAPHICS_MODE")
 fi
 

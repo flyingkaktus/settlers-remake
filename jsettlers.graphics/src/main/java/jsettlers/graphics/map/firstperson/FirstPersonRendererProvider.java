@@ -25,22 +25,27 @@ public final class FirstPersonRendererProvider {
 		return birdRenderer;
 	}
 
-	/** Aktueller Grafik-Modus: original (Default) / upscaled / glb, siehe {@link GraphicsMode}. */
+	/** Aktueller Grafik-Modus (Phase 1–4): original / upscaled / glb / glb3d, siehe {@link GraphicsMode}. */
 	public static GraphicsMode getGraphicsMode() {
 		return GraphicsMode.current();
 	}
 
-	/** GLB-Modus: Gebäude (und Eisen/Kohle) werden als echte 3D-Modelle gezeichnet. */
+	/** Phasen 3+4: Gebäude werden als echte GLB-3D-Modelle gezeichnet. */
 	public static boolean isBird3DEnabled() {
-		return birdRenderer != null && getGraphicsMode() == GraphicsMode.GLB;
+		return birdRenderer != null && getGraphicsMode().usesGlbBuildings();
 	}
 
-	/** Upscaled-Modus: hochskalierte Sprites statt GLB-Gebäuden. */
+	/** Phase 2: nur Gebäude als hochskalierte Banana-Sprites, alles andere original. */
 	public static boolean isUpscaledEnabled() {
 		return birdRenderer != null && getGraphicsMode() == GraphicsMode.UPSCALED;
 	}
 
-	/** Der Bird/FP-Renderer ist in den Modi upscaled und glb aktiv; im Original-Modus läuft das Originalspiel unverändert. */
+	/** Phase 4: 3D-Modus (First-Person) – GLB-Gebäude, Rest Original-Sprites als Billboards im 3D-Raum. */
+	public static boolean isFirstPerson3DEnabled() {
+		return birdRenderer != null && getGraphicsMode().isFirstPerson3D();
+	}
+
+	/** Der Bird/FP-Renderer ist in den Phasen 2–4 aktiv; in Phase 1 (Original) läuft das Originalspiel unverändert. */
 	public static boolean isBirdRendererActive() {
 		return birdRenderer != null && getGraphicsMode() != GraphicsMode.ORIGINAL;
 	}

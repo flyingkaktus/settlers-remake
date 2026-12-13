@@ -212,6 +212,8 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 
 	/** Experimental first-person test mode (F9), only active if a renderer was provided by the platform module. */
 	private boolean firstPersonEnabled = false;
+	/** Phase 4 (glb3d) auto-engages the FP camera once per mode entry; F9 can still toggle it off within the phase. */
+	private boolean glb3dEngaged = false;
 	private boolean fpAutoCheckDone = false;
 	private boolean birdScreenshotDone = false;
 	private long fpFrameCount = 0;
@@ -343,6 +345,17 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 					System.out.println("First-person test mode: ON (jsettlers.fp.autostart)");
 				}
 			}
+			// Phase 4 (glb3d) ist der 3D-Modus: beim Betreten der Phase die FP-Kamera scharf schalten
+			// (auch bei Start mit -Djsettlers.graphics.mode=glb3d oder Wechsel über die Einstellungen).
+			if (FirstPersonRendererProvider.isFirstPerson3DEnabled()) {
+				if (!glb3dEngaged) {
+					glb3dEngaged = true;
+					firstPersonEnabled = true;
+					System.out.println("Graphics phase 4 (glb3d): first-person 3D mode ON");
+				}
+			} else {
+				glb3dEngaged = false;
+			}
 			IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
 			if (firstPersonEnabled && fpRenderer != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 				// Same running game state (same map object); only rendering/input differ.
@@ -420,7 +433,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 				String target = autoSwitchPlan.get(frame);
 				if (target != null) {
 					System.setProperty("jsettlers.graphics.mode", target);
-					if ("original".equals(target)) firstPersonEnabled = false;
+					firstPersonEnabled = "glb3d".equals(target);
 					autoSwitchShotAt = frame + 20;
 					autoSwitchShotMode = target;
 					System.out.println("Graphics mode autoswitched to: " + target + " at frame " + frame);
@@ -791,14 +804,13 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 		} else if (event instanceof GOKeyEvent) {
 			String keyCode = ((GOKeyEvent) event).getKeyCode();
 			if ("F8".equalsIgnoreCase(keyCode)) {
-				// Cycle graphics mode live: original -> upscaled -> glb (no restart; mode is read per frame)
+				// Cycle graphics phases live: 1 original -> 2 upscaled (buildings only) -> 3 glb (bird) -> 4 glb3d (FP)
+				// (no restart; mode is read per frame). Phase 4 engages the first-person camera.
 				jsettlers.graphics.map.firstperson.GraphicsMode[] modes = jsettlers.graphics.map.firstperson.GraphicsMode.values();
 				jsettlers.graphics.map.firstperson.GraphicsMode next = modes[(FirstPersonRendererProvider.getGraphicsMode().ordinal() + 1) % modes.length];
 				System.setProperty("jsettlers.graphics.mode", next.name().toLowerCase(java.util.Locale.ROOT));
-				if (next == jsettlers.graphics.map.firstperson.GraphicsMode.ORIGINAL) {
-					firstPersonEnabled = false;
-				}
-				System.out.println("Graphics mode: " + next);
+				firstPersonEnabled = next.isFirstPerson3D();
+				System.out.println("Graphics phase " + (next.ordinal() + 1) + ": " + next);
 				return;
 			}
 			if ("F9".equalsIgnoreCase(keyCode)) {

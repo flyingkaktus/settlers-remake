@@ -239,7 +239,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 					.resolve("roman_building_" + buildingType.name().toLowerCase(java.util.Locale.ROOT) + ".glb");
 			if (java.nio.file.Files.exists(roman)) chosenGlb = roman;
 		}
-		if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && chosenGlb != null && java.nio.file.Files.exists(chosenGlb)) {
+		if (FirstPersonRendererProvider.getGraphicsMode().usesGlbBuildings() && chosenGlb != null && java.nio.file.Files.exists(chosenGlb)) {
 			model = GlbLoader.load(chosenGlb);
 			glbPath = chosenGlb;
 			uploadModel();
@@ -541,8 +541,27 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		return Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"));
 	}
 
+	/** Cache key keeps original (phase 4) and upscaled (other FP uses) textures of the same base apart. */
+	private String texKey(String baseName) {
+		return (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() ? "orig:" : "up:") + baseName;
+	}
+
 	private Path spritePath(String baseName) {
 		Path parent = modelsDir().getParent();
+		// Phase 4 (GLB3D): original 2D sprite exports first — figures/items/piles/trees are the
+		// game's original sprites placed as billboards in the 3D view, buildings come from GLB.
+		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && parent != null) {
+			String dir = null;
+			if (baseName.startsWith("roman_figure_")) dir = "sprites_figures_nomat";
+			else if (baseName.matches("roman_item_.*_c\\d+")) dir = "sprites_items_piles";
+			else if (baseName.startsWith("roman_item_")) dir = "sprites_items";
+			else if (baseName.startsWith("nature_")) dir = "sprites_nature";
+			else if (baseName.startsWith("roman_building_")) dir = "sprites_buildings";
+			if (dir != null) {
+				Path orig = parent.resolve(dir).resolve(baseName + ".png");
+				if (java.nio.file.Files.exists(orig)) return orig;
+			}
+		}
 		if (parent != null) {
 			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
 			if (java.nio.file.Files.exists(up)) return up;
@@ -556,7 +575,8 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	}
 
 	private Integer spriteTexture(String baseName) {
-		Integer cached = spriteTexCache.get(baseName);
+		String key = texKey(baseName);
+		Integer cached = spriteTexCache.get(key);
 		if (cached != null) return cached;
 		try {
 			BufferedImage img = ImageIO.read(spritePath(baseName).toFile());
@@ -577,8 +597,8 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				}
 			px.flip();
 			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
-			spriteTexCache.put(baseName, tex);
-			spriteDimCache.put(baseName, new int[]{w, h});
+			spriteTexCache.put(key, tex);
+			spriteDimCache.put(key, new int[]{w, h});
 			return tex;
 		} catch (Exception e) {
 			return null;
@@ -602,8 +622,9 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	}
 
 	private float spriteAspect(String baseName, float fallback) {
-		int[] d = spriteDimCache.get(baseName);
-		if (d == null) { spriteTexture(baseName); d = spriteDimCache.get(baseName); }
+		String key = texKey(baseName);
+		int[] d = spriteDimCache.get(key);
+		if (d == null) { spriteTexture(baseName); d = spriteDimCache.get(key); }
 		return d != null && d[1] > 0 ? (float) d[0] / d[1] : fallback;
 	}
 
@@ -769,7 +790,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
 								if (tx == buildingX && ty == buildingY) drewPrimaryViaCache = true;
 							}
-							LoadedTypeModel lm = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB ? loadTypeModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType()) : null;
+							LoadedTypeModel lm = FirstPersonRendererProvider.getGraphicsMode().usesGlbBuildings() ? loadTypeModel(b.getBuildingVariant().getCivilisation(), b.getBuildingVariant().getType()) : null;
 							if (lm != null) {
 								// Scale/anchor from the building's blocked-tile footprint (original map proportions)
 								float[] fp = footprints().get(b.getBuildingVariant().getType().name().toLowerCase(Locale.ROOT));
@@ -801,7 +822,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 			}
 		}
 		// Fallback: configured single GLB for the primary building if no per-type model exists.
-		if (FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && !drewPrimaryViaCache && model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
+		if (FirstPersonRendererProvider.getGraphicsMode().usesGlbBuildings() && !drewPrimaryViaCache && model != null && Math.abs(buildingX - terrainCx) <= TERRAIN_RADIUS && Math.abs(buildingY - terrainCy) <= TERRAIN_RADIUS) {
 			float[] fp = buildingType != null ? footprints().get(buildingType.name().toLowerCase(Locale.ROOT)) : null;
 			float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
 			float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
@@ -920,6 +941,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
 							float gz = terrainHeight(map, tx, ty);
+							// Phase 4 (GLB3D) intentionally uses original sprites for stacks too; GLB iron/coal only for F9-in-phase-3.
 							boolean glbItem = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && (st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL);
 							int stackCount = Math.min(st.getSize(), 12);
 							if (!glbItem && stackCount >= 2) {
