@@ -174,14 +174,13 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				if (Files.exists(orig)) return orig;
 			}
 		}
-		if (parent != null) {
+		// Banana (graphics-upscaled) fallback ONLY for phase-2 buildings.
+		// Non-building sprites never fall back to upscaled assets — missing original = not drawn.
+		if (parent != null && baseName.startsWith("roman_building_")) {
 			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
 			if (Files.exists(up)) return up;
 		}
-		Path p = modelsDir.resolve("sprites").resolve(baseName + ".png");
-		if (Files.exists(p)) return p;
-		Path q = parent != null ? parent.resolve("sprites_banana_all").resolve(baseName + ".png") : null;
-		return q != null && Files.exists(q) ? q : p;
+		return modelsDir.resolve("sprites").resolve(baseName + ".png");
 	}
 
 	private boolean spriteExists(String baseName) {

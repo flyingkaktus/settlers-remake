@@ -572,16 +572,13 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				if (java.nio.file.Files.exists(orig)) return orig;
 			}
 		}
-		if (parent != null) {
+		// Banana (graphics-upscaled) fallback ONLY for phase-2 building billboards.
+		// Non-building sprites never fall back to upscaled assets — missing original = not drawn.
+		if (parent != null && baseName.startsWith("roman_building_") && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED) {
 			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
 			if (java.nio.file.Files.exists(up)) return up;
-			Path nat = parent.resolve("sprites_nature").resolve(baseName + ".png");
-			if (java.nio.file.Files.exists(nat)) return nat;
 		}
-		Path p = modelsDir().resolve("sprites").resolve(baseName + ".png");
-		if (java.nio.file.Files.exists(p)) return p;
-		Path q = parent != null ? parent.resolve("sprites_banana_all").resolve(baseName + ".png") : null;
-		return q != null && java.nio.file.Files.exists(q) ? q : p;
+		return modelsDir().resolve("sprites").resolve(baseName + ".png");
 	}
 
 	private Integer spriteTexture(String baseName) {
