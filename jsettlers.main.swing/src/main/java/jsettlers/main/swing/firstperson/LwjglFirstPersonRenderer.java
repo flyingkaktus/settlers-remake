@@ -48,7 +48,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	/** Original sprite pixels per tile (isometric diamond width 2*DISTANCE_X at zoom 1): unified px→world conversion for all billboards. */
 	private static final float PX_PER_TILE = 32f;
 	private static final float EYE_HEIGHT = 3.2f;
-	private static final int TERRAIN_RADIUS = 26;
+	private static final int TERRAIN_RADIUS = 36;
 	private static final float STEP = 0.45f;
 
 	private Path glbPath;
@@ -89,7 +89,9 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		if (origFigureSizes == null) origFigureSizes = origSizes("figure_sizes.tsv");
 		return origFigureSizes.get(base.replaceAll("_walk[01]$", ""));
 	}
-	private int terrainVao = -1, terrainVbo = -1, terrainIndexCount = 0;
+	private int terrainVao = -1, terrainVbo = -1, terrainIbo = -1, terrainIndexCount = 0;
+	private Map<Integer, Integer> atlasIndexCache = null;
+	private int mapWidth = 0, mapHeight = 0;
 	private int modelVao = -1, modelVboPos = -1, modelVboNorm = -1, modelVboUv = -1, modelIbo = -1;
 	private int modelIndexCount = 0, modelTexture = -1;
 	private GlbLoader.Model model;
@@ -387,10 +389,21 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 
 	private void buildTerrain(IGraphicsGrid map) {
 		Path modelsDir = Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"));
-		Map<Integer, Integer> atlasIndex = loadAtlasIndex(modelsDir);
-		terrainTexture = atlasIndex.isEmpty() ? -1 : uploadAtlasTexture(modelsDir);
+		mapWidth = map.getWidth();
+		mapHeight = map.getHeight();
+		// Atlas texture is loaded once; rebuilds (patch recentring while walking) only rebuild geometry.
+		if (atlasIndexCache == null) {
+			atlasIndexCache = loadAtlasIndex(modelsDir);
+			terrainTexture = atlasIndexCache.isEmpty() ? -1 : uploadAtlasTexture(modelsDir);
+		}
+		if (terrainVao != -1) {
+			glDeleteVertexArrays(terrainVao);
+			glDeleteBuffers(terrainVbo);
+			if (terrainIbo != -1) glDeleteBuffers(terrainIbo);
+			terrainVao = -1;
+		}
 		if (terrainTexture != -1) {
-			buildTerrainTextured(map, atlasIndex);
+			buildTerrainTextured(map, atlasIndexCache);
 			return;
 		}
 		buildTerrainColored(map);
@@ -449,7 +462,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		glEnableVertexAttribArray(1); glVertexAttribPointer(1, 3, GL_FLOAT, false, 12 * 4, 3 * 4);
 		glEnableVertexAttribArray(2); glVertexAttribPointer(2, 2, GL_FLOAT, false, 12 * 4, 6 * 4);
 		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 12 * 4, 8 * 4);
-		int ibo = glGenBuffers();
+		int ibo = terrainIbo = glGenBuffers();
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
 		IntBuffer ib = BufferUtils.createIntBuffer(idx.length); ib.put(idx); ib.flip();
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
@@ -508,7 +521,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		glBufferData(GL_ARRAY_BUFFER, fb, GL_STATIC_DRAW);
 		glEnableVertexAttribArray(0); glVertexAttribPointer(0, 3, GL_FLOAT, false, 7 * 4, 0);
 		glEnableVertexAttribArray(3); glVertexAttribPointer(3, 4, GL_FLOAT, false, 7 * 4, 3 * 4);
-		int ibo = glGenBuffers();
+		int ibo = terrainIbo = glGenBuffers();
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
 		IntBuffer ib = BufferUtils.createIntBuffer(idx.length); ib.put(idx); ib.flip();
 		glBufferData(GL_ELEMENT_ARRAY_BUFFER, ib, GL_STATIC_DRAW);
@@ -654,6 +667,20 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		glUniform1i(uUnlit, 0);
 	}
 
+	/** Camera-facing billboard for an original nature sprite (stones, ore deposits) at a tile, exact px→world height. */
+	private void drawNatureBillboard(String base, int tx, int ty, IGraphicsGrid map, Matrix4f proj, Matrix4f view, float heightScale) {
+		spriteTexture(base);
+		int[] d = spriteDimCache.get(texKey(base));
+		if (d == null) return;
+		float bh = d[1] / PX_PER_TILE * heightScale;
+		float bw = bh * spriteAspect(base, 1f);
+		float gz = terrainHeight(map, tx, ty);
+		float fx = (float) Math.cos(yaw), fz = (float) Math.sin(yaw);
+		float billboardYaw = (float) Math.atan2(-fx, -fz);
+		Matrix4f mm = new Matrix4f().translate(tx + 0.5f, gz, ty + 0.5f).rotateY(billboardYaw).scale(bw, bh, 1);
+		drawSprite(base, new Matrix4f(proj).mul(view).mul(mm), mm);
+	}
+
 	private static final String[] FP_FRAME_ORDER = {"south_east", "east", "north_east", "north_west", "west", "south_west"};
 
 	/** Frame seen from the FP camera: rel=0 means the figure faces the camera (front frame). */
@@ -741,6 +768,13 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 			camY = FirstPersonRendererProvider.getMayorY();
 		}
 		updateHeldMovement();
+		// Dynamic terrain patch: recenter around the camera when it leaves the inner area
+		// (forests/sea/stones beyond the initial patch become visible while walking).
+		if (Math.abs(camX - terrainCx) > 12 || Math.abs(camY - terrainCy) > 12) {
+			terrainCx = Math.round(camX);
+			terrainCy = Math.round(camY);
+			buildTerrain(map);
+		}
 		// Keep eye on terrain; in the mayor POV the eye is at settler head height (~0.92 tiles), not the free-camera height.
 		float eyeY = terrainHeight(map, Math.round(camX), Math.round(camY)) + (mayorPov ? 0.92f : EYE_HEIGHT);
 		Vector3f eye = new Vector3f(camX, eyeY, camY);
@@ -957,6 +991,23 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
 							}
 						}
+					} else if (so.getObjectType() == EMapObjectType.STONE || so.getObjectType() == EMapObjectType.CUT_OFF_STONE) {
+						// Field stones: original OBJECTS sequence 31 (12 frames; index = 11 - remaining, as in drawStones).
+						int available = so.getObjectType() == EMapObjectType.CUT_OFF_STONE ? 0 : (int) so.getStateProgress();
+						int idx = Math.max(0, Math.min(11, 11 - available));
+						drawNatureBillboard("nature_stone_" + idx, tx, ty, map, proj, view, 1f);
+					} else if (so.getObjectType() == EMapObjectType.FOUND_COAL || so.getObjectType() == EMapObjectType.FOUND_GEMSTONE
+							|| so.getObjectType() == EMapObjectType.FOUND_GOLD || so.getObjectType() == EMapObjectType.FOUND_IRON
+							|| so.getObjectType() == EMapObjectType.FOUND_BRIMSTONE || so.getObjectType() == EMapObjectType.FOUND_NOTHING) {
+						// Ore deposits on mountains: original sequences 94-99 (2 frames; index by progress halves, as drawByProgress).
+						String kind = "nothing";
+						if (so.getObjectType() == EMapObjectType.FOUND_COAL) kind = "coal";
+						else if (so.getObjectType() == EMapObjectType.FOUND_GEMSTONE) kind = "gemstone";
+						else if (so.getObjectType() == EMapObjectType.FOUND_GOLD) kind = "gold";
+						else if (so.getObjectType() == EMapObjectType.FOUND_IRON) kind = "iron";
+						else if (so.getObjectType() == EMapObjectType.FOUND_BRIMSTONE) kind = "brimstone";
+						int idx = so.getStateProgress() < 0.5f ? 0 : 1;
+						drawNatureBillboard("nature_found_" + kind + "_" + idx, tx, ty, map, proj, view, 1f);
 					} else if (so.getObjectType() == EMapObjectType.STACK_OBJECT && so instanceof jsettlers.common.mapobject.IStackMapObject) {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
@@ -1122,8 +1173,13 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		else if (k.equals("d") || k.equals("arrowright") || k.equals("right")) { dx += rx * step; dz += rz * step; if (k.startsWith("arrow")) yaw -= 1.8f * dt; }
 		camX += dx;
 		camY += dz;
-		camX = Math.max(buildingX - TERRAIN_RADIUS + 2, Math.min(buildingX + TERRAIN_RADIUS + 2, camX));
-		camY = Math.max(buildingY - TERRAIN_RADIUS + 2, Math.min(buildingY + TERRAIN_RADIUS + 2, camY));
+		if (mapWidth > 0 && mapHeight > 0) {
+			camX = Math.max(0.5f, Math.min(mapWidth - 0.5f, camX));
+			camY = Math.max(0.5f, Math.min(mapHeight - 0.5f, camY));
+		} else {
+			camX = Math.max(buildingX - TERRAIN_RADIUS + 2, Math.min(buildingX + TERRAIN_RADIUS + 2, camX));
+			camY = Math.max(buildingY - TERRAIN_RADIUS + 2, Math.min(buildingY + TERRAIN_RADIUS + 2, camY));
+		}
 		// Phase 4 + targeted mayor: WASD walks the mayor through the village (camera follows as his POV).
 		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted()) {
 			FirstPersonRendererProvider.setMayorPosition(camX, camY);
