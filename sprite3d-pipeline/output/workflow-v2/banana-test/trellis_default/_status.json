@@ -1,0 +1,107 @@
+{
+ "roman_building_lumberjack": {
+  "name": "roman_building_lumberjack",
+  "status": "ok",
+  "prompt_id": "4a71756e-ee73-493c-91a7-02903422a4ad",
+  "trellis_duration_s": 40.1,
+  "total_s": 46.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 2,
+  "bytes": 3002292,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_baker": {
+  "name": "roman_building_baker",
+  "status": "ok",
+  "prompt_id": "c47e2c65-b2c0-4a18-aad7-8b72eb53ad9b",
+  "trellis_duration_s": 45.0,
+  "total_s": 50.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2925824,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_big_tower": {
+  "name": "roman_building_big_tower",
+  "status": "ok",
+  "prompt_id": "2674c63e-6044-4af1-b6e7-af8dfebbd781",
+  "trellis_duration_s": 35.0,
+  "total_s": 40.5,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3235128,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_goldmine": {
+  "name": "roman_building_goldmine",
+  "status": "ok",
+  "prompt_id": "a8706837-427d-4b50-b9d6-902f83eba7c0",
+  "trellis_duration_s": 30.0,
+  "total_s": 35.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3060888,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_castle": {
+  "name": "roman_building_castle",
+  "status": "ok",
+  "prompt_id": "8387d635-c5ae-46d5-b414-4737c5a43320",
+  "trellis_duration_s": 65.1,
+  "total_s": 70.9,
+  "faces": 39998,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 1,
+  "island_count": 1,
+  "bytes": 3732260,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ }
+}
