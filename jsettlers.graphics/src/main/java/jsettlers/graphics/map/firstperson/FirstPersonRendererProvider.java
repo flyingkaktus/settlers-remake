@@ -6,6 +6,13 @@ public final class FirstPersonRendererProvider {
 	private static IFirstPersonRenderer renderer;
 	private static IBird3DRenderer birdRenderer;
 
+	// "Mayor" avatar: a pioneer figure the player can target by clicking him in bird view;
+	// with phase 4 (glb3d) the camera then becomes his POV and WASD moves him through the village.
+	// Position in FP tile coordinates (tile center = int tile + 0.5), NaN while not yet spawned.
+	private static float mayorX = Float.NaN;
+	private static float mayorY = Float.NaN;
+	private static boolean mayorTargeted = false;
+
 	private FirstPersonRendererProvider() {
 	}
 
@@ -48,5 +55,32 @@ public final class FirstPersonRendererProvider {
 	/** Der Bird/FP-Renderer ist in den Phasen 2–4 aktiv; in Phase 1 (Original) läuft das Originalspiel unverändert. */
 	public static boolean isBirdRendererActive() {
 		return birdRenderer != null && getGraphicsMode() != GraphicsMode.ORIGINAL;
+	}
+
+	/** True once the mayor avatar has been spawned (position != NaN). */
+	public static boolean hasMayor() {
+		return !Float.isNaN(mayorX) && !Float.isNaN(mayorY);
+	}
+
+	public static float getMayorX() {
+		return mayorX;
+	}
+
+	public static float getMayorY() {
+		return mayorY;
+	}
+
+	public static void setMayorPosition(float x, float y) {
+		mayorX = x;
+		mayorY = y;
+	}
+
+	/** True after the player clicked on the mayor in bird view ("anvisiert"). */
+	public static boolean isMayorTargeted() {
+		return mayorTargeted;
+	}
+
+	public static void setMayorTargeted(boolean targeted) {
+		mayorTargeted = targeted;
 	}
 }

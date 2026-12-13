@@ -1037,6 +1037,20 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 		float x = (float) position.getX();
 		float y = (float) position.getY();
 		ShortPoint2D onMap = this.context.getPositionOnScreen(x, y);
+		// Mayor targeting: clicking the mayor in bird view marks him ("anvisiert"); the next
+		// switch to phase 4 (glb3d) then puts the camera into his POV (WASD moves him).
+		// Clicking elsewhere clears the target. The click is consumed either way only on a hit.
+		if (!firstPersonEnabled && FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.hasMayor()
+				&& this.context.checkMapCoordinates(onMap.x, onMap.y)) {
+			int mayorTileX = (int) Math.floor(FirstPersonRendererProvider.getMayorX());
+			int mayorTileY = (int) Math.floor(FirstPersonRendererProvider.getMayorY());
+			if (Math.abs(onMap.x - mayorTileX) <= 1 && Math.abs(onMap.y - mayorTileY) <= 1) {
+				FirstPersonRendererProvider.setMayorTargeted(true);
+				System.out.println("Mayor targeted at tile " + mayorTileX + "," + mayorTileY + " - phase 4 (F8) will enter his POV");
+				return Optional.empty();
+			}
+			FirstPersonRendererProvider.setMayorTargeted(false);
+		}
 		if (this.context.checkMapCoordinates(onMap.x, onMap.y)) {
 			Action action;
 			if (commandEvent.isSelecting()) {

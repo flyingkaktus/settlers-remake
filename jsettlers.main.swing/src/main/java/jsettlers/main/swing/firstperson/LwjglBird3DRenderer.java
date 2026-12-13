@@ -161,6 +161,11 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 	/** Sprite PNG for a base name: graphics-upscaled/ (current), legacy models/sprites/ or sprites_banana_all/. */
 	private Path spritePath(String baseName) {
 		Path parent = modelsDir.getParent();
+		// Figures (only the mayor avatar is drawn here) always use the original sprite exports.
+		if (baseName.startsWith("roman_figure_") && parent != null) {
+			Path orig = parent.resolve("sprites_figures_nomat").resolve(baseName + ".png");
+			if (Files.exists(orig)) return orig;
+		}
 		if (parent != null) {
 			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");
 			if (Files.exists(up)) return up;
@@ -466,6 +471,12 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		int maxX = Math.min(map.getWidth() - 1, rect.getMinX() + rect.getWidth());
 		int maxY = Math.min(map.getHeight() - 1, rect.getMinY() + rect.getHeight());
 
+		// Mayor avatar spawns at the screen centre the first time the bird view runs.
+		if (!FirstPersonRendererProvider.hasMayor()) {
+			FirstPersonRendererProvider.setMayorPosition((minX + maxX) / 2f + 0.5f, (minY + maxY) / 2f + 0.5f);
+			System.out.println("[Mayor] spawned at tile " + (int) Math.floor(FirstPersonRendererProvider.getMayorX()) + "," + (int) Math.floor(FirstPersonRendererProvider.getMayorY()));
+		}
+
 		List<Placed> placed = new ArrayList<>();
 		List<jsettlers.common.movable.IGraphicsMovable> figures = new ArrayList<>();
 		List<Object[]> stacks = new ArrayList<>(); // [material, x, y, size]
@@ -496,7 +507,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				if (mv != null && hasFigureModel(mv)) figures.add(mv);
 			}
 		}
-		if (placed.isEmpty() && figures.isEmpty() && stacks.isEmpty() && trees.isEmpty()) return;
+		if (placed.isEmpty() && figures.isEmpty() && stacks.isEmpty() && trees.isEmpty() && !FirstPersonRendererProvider.hasMayor()) return;
 		placed.sort(Comparator.comparingInt(p -> p.x + p.y));
 
 		float yaw = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.yawDeg", "35")));
@@ -646,6 +657,41 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 					} else {
 						drawSprite(ibase, proj, im);
 					}
+				}
+			}
+		}
+
+		// Mayor avatar (pioneer) at his position; the targeted state gets a gold marker overhead.
+		if (FirstPersonRendererProvider.hasMayor()) {
+			float mx = FirstPersonRendererProvider.getMayorX() - 0.5f;
+			float my = FirstPersonRendererProvider.getMayorY() - 0.5f;
+			float mh = map.getVisibleHeightAt(Math.max(0, Math.min(map.getWidth() - 1, Math.round(mx))), Math.max(0, Math.min(map.getHeight() - 1, Math.round(my))));
+			float mdx = context.getConverter().getViewX(mx, my, mh);
+			float mdy = context.getConverter().getViewY(mx, my, mh);
+			float mpx = (mdx - left) * zoom;
+			float mpy = flipY * (mdy - bottom) * zoom;
+			String mbase = "roman_figure_pioneer_south_east";
+			int[] msz = origFigureSize(mbase);
+			float mheight = (msz != null ? msz[1] : 32f) * zoom;
+			float mwidth = mheight * spriteAspect(mbase, 0.62f);
+			Matrix4f mm = new Matrix4f().translate(mpx, mpy, 0).scale(mwidth, mheight, 1);
+			if (upscaledMode) {
+				deferredSprites.add(new Object[]{mx + my, mbase, mm});
+			} else {
+				// No depth test: the mayor must stay visible/clickable even when standing behind a GLB building.
+				glDisable(GL_DEPTH_TEST);
+				drawSprite(mbase, proj, mm);
+				glEnable(GL_DEPTH_TEST);
+			}
+			if (FirstPersonRendererProvider.isMayorTargeted() && spriteExists("roman_item_gold")) {
+				float gs = 18f * zoom;
+				Matrix4f gm = new Matrix4f().translate(mpx, mpy + mheight * 1.08f, 0).scale(gs, gs, 1);
+				if (upscaledMode) {
+					deferredSprites.add(new Object[]{(mx + my) + 0.002f, "roman_item_gold", gm});
+				} else {
+					glDisable(GL_DEPTH_TEST);
+					drawSprite("roman_item_gold", proj, gm);
+					glEnable(GL_DEPTH_TEST);
 				}
 			}
 		}

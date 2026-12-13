@@ -254,6 +254,13 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		float distToBuilding = (float) Math.hypot(buildingX - centerX, buildingY - centerY);
 		camX = centerX + 0.5f;
 		camY = centerY + 0.5f;
+		// Mayor avatar: spawn at the camera start; a targeted mayor becomes the camera position (his POV).
+		if (!FirstPersonRendererProvider.hasMayor()) {
+			FirstPersonRendererProvider.setMayorPosition(camX, camY);
+		} else if (FirstPersonRendererProvider.isMayorTargeted()) {
+			camX = FirstPersonRendererProvider.getMayorX();
+			camY = FirstPersonRendererProvider.getMayorY();
+		}
 		if (buildingType != null && distToBuilding <= 30f && distToBuilding > 1f) {
 			yaw = (float) Math.atan2(buildingY - camY, buildingX - camX);
 		} else {
@@ -725,6 +732,11 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	}
 
 	private void renderFrame(IGraphicsGrid map, int width, int height) {
+		// Phase 4 + mayor targeted: the camera is the mayor (POV) — WASD moves him, not a free camera.
+		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted() && FirstPersonRendererProvider.hasMayor()) {
+			camX = FirstPersonRendererProvider.getMayorX();
+			camY = FirstPersonRendererProvider.getMayorY();
+		}
 		// keep eye on terrain
 		float eyeY = terrainHeight(map, Math.round(camX), Math.round(camY)) + EYE_HEIGHT;
 		Vector3f eye = new Vector3f(camX, eyeY, camY);
@@ -1007,6 +1019,23 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 				}
 			}
 		}
+		// Mayor body: visible as a billboard in the free FP camera, hidden in his own POV (camera == mayor).
+		if (FirstPersonRendererProvider.hasMayor()
+				&& !(FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted())) {
+			float mx2 = FirstPersonRendererProvider.getMayorX();
+			float my2 = FirstPersonRendererProvider.getMayorY();
+			if (Math.abs(mx2 - terrainCx) <= TERRAIN_RADIUS + 2 && Math.abs(my2 - terrainCy) <= TERRAIN_RADIUS + 2) {
+				String base = "roman_figure_pioneer_" + fpFrameName(jsettlers.common.movable.EDirection.SOUTH_EAST, mx2, my2);
+				int[] mfsz = origFigureSize(base);
+				float mfh = mfsz != null ? mfsz[1] / 34f : 1f;
+				float mfw = mfh * spriteAspect(base, 0.62f);
+				float mgz = terrainHeight(map, Math.round(mx2), Math.round(my2));
+				float ffx = (float) Math.cos(yaw), ffz = (float) Math.sin(yaw);
+				float mYaw = (float) Math.atan2(-ffx, -ffz);
+				Matrix4f mm2 = new Matrix4f().translate(mx2, mgz, my2).rotateY(mYaw).scale(mfw, mfh, 1);
+				drawSprite(base, new Matrix4f(proj).mul(view).mul(mm2), mm2);
+			}
+		}
 		glBindVertexArray(0);
 		glUseProgram(0);
 		GL11.glFinish();
@@ -1048,13 +1077,20 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		String k = keyCode.toLowerCase(Locale.ROOT);
 		float fx = (float) Math.cos(yaw), fz = (float) Math.sin(yaw);
 		float rx = -fz, rz = fx;
-		if (k.equals("w") || k.equals("arrowup") || k.equals("up")) { camX += fx * STEP; camY += fz * STEP; }
-		else if (k.equals("s") || k.equals("arrowdown") || k.equals("down")) { camX -= fx * STEP; camY -= fz * STEP; }
-		else if (k.equals("a") || k.equals("arrowleft") || k.equals("left")) { camX -= rx * STEP; camY -= rz * STEP; if (k.startsWith("arrow")) yaw += 0.18f; }
-		else if (k.equals("d") || k.equals("arrowright") || k.equals("right")) { camX += rx * STEP; camY += rz * STEP; if (k.startsWith("arrow")) yaw -= 0.18f; }
+		float dx = 0, dz = 0;
+		if (k.equals("w") || k.equals("arrowup") || k.equals("up")) { dx += fx * STEP; dz += fz * STEP; }
+		else if (k.equals("s") || k.equals("arrowdown") || k.equals("down")) { dx -= fx * STEP; dz -= fz * STEP; }
+		else if (k.equals("a") || k.equals("arrowleft") || k.equals("left")) { dx -= rx * STEP; dz -= rz * STEP; if (k.startsWith("arrow")) yaw += 0.18f; }
+		else if (k.equals("d") || k.equals("arrowright") || k.equals("right")) { dx += rx * STEP; dz += rz * STEP; if (k.startsWith("arrow")) yaw -= 0.18f; }
 		else return false;
-		camX = Math.max(buildingX - TERRAIN_RADIUS + 2, Math.min(buildingX + TERRAIN_RADIUS - 2, camX));
-		camY = Math.max(buildingY - TERRAIN_RADIUS + 2, Math.min(buildingY + TERRAIN_RADIUS - 2, camY));
+		camX += dx;
+		camY += dz;
+		camX = Math.max(buildingX - TERRAIN_RADIUS + 2, Math.min(buildingX + TERRAIN_RADIUS + 2, camX));
+		camY = Math.max(buildingY - TERRAIN_RADIUS + 2, Math.min(buildingY + TERRAIN_RADIUS + 2, camY));
+		// Phase 4 + targeted mayor: WASD walks the mayor through the village (camera follows as his POV).
+		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted()) {
+			FirstPersonRendererProvider.setMayorPosition(camX, camY);
+		}
 		return true;
 	}
 
