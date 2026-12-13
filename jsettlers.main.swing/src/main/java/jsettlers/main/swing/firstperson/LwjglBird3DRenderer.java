@@ -161,10 +161,18 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 	/** Sprite PNG for a base name: graphics-upscaled/ (current), legacy models/sprites/ or sprites_banana_all/. */
 	private Path spritePath(String baseName) {
 		Path parent = modelsDir.getParent();
-		// Figures (only the mayor avatar is drawn here) always use the original sprite exports.
-		if (baseName.startsWith("roman_figure_") && parent != null) {
-			Path orig = parent.resolve("sprites_figures_nomat").resolve(baseName + ".png");
-			if (Files.exists(orig)) return orig;
+		// Figures/items/nature (only the mayor avatar + marker are drawn here) always use the original
+		// sprite exports in all phases; upscaled Banana sprites are only for phase-2 buildings below.
+		if (parent != null) {
+			String dir = null;
+			if (baseName.startsWith("roman_figure_")) dir = "sprites_figures_nomat";
+			else if (baseName.matches("roman_item_.*_c\\d+")) dir = "sprites_items_piles";
+			else if (baseName.startsWith("roman_item_")) dir = "sprites_items";
+			else if (baseName.startsWith("nature_")) dir = "sprites_nature";
+			if (dir != null) {
+				Path orig = parent.resolve(dir).resolve(baseName + ".png");
+				if (Files.exists(orig)) return orig;
+			}
 		}
 		if (parent != null) {
 			Path up = parent.resolve("graphics-upscaled").resolve(baseName + ".png");

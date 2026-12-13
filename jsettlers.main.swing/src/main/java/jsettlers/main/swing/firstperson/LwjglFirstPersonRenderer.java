@@ -548,22 +548,23 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		return Path.of(System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb"));
 	}
 
-	/** Cache key keeps original (phase 4) and upscaled (other FP uses) textures of the same base apart. */
+	/** Cache key: only phase-2 building billboards use upscaled textures; everything else is original in all phases. */
 	private String texKey(String baseName) {
-		return (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() ? "orig:" : "up:") + baseName;
+		boolean bananaBuilding = baseName.startsWith("roman_building_") && FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED;
+		return (bananaBuilding ? "up:" : "orig:") + baseName;
 	}
 
 	private Path spritePath(String baseName) {
 		Path parent = modelsDir().getParent();
-		// Phase 4 (GLB3D): original 2D sprite exports first — figures/items/piles/trees are the
-		// game's original sprites placed as billboards in the 3D view, buildings come from GLB.
-		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && parent != null) {
+		// Upscaled (Banana) sprites are used ONLY for buildings in phase 2. Figures/items/piles/trees
+		// are the game's original sprites in ALL phases (here: as billboards in the 3D view).
+		if (parent != null) {
 			String dir = null;
 			if (baseName.startsWith("roman_figure_")) dir = "sprites_figures_nomat";
 			else if (baseName.matches("roman_item_.*_c\\d+")) dir = "sprites_items_piles";
 			else if (baseName.startsWith("roman_item_")) dir = "sprites_items";
 			else if (baseName.startsWith("nature_")) dir = "sprites_nature";
-			else if (baseName.startsWith("roman_building_")) dir = "sprites_buildings";
+			else if (baseName.startsWith("roman_building_") && FirstPersonRendererProvider.getGraphicsMode() != GraphicsMode.UPSCALED) dir = "sprites_buildings";
 			if (dir != null) {
 				Path orig = parent.resolve(dir).resolve(baseName + ".png");
 				if (java.nio.file.Files.exists(orig)) return orig;
@@ -953,8 +954,8 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						jsettlers.common.mapobject.IStackMapObject st = (jsettlers.common.mapobject.IStackMapObject) so;
 						if (st.getSize() > 0 && st.getMaterialType().getStackIndex() > 0) {
 							float gz = terrainHeight(map, tx, ty);
-							// Phase 4 (GLB3D) intentionally uses original sprites for stacks too; GLB iron/coal only for F9-in-phase-3.
-							boolean glbItem = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.GLB && (st.getMaterialType() == jsettlers.common.material.EMaterialType.IRON || st.getMaterialType() == jsettlers.common.material.EMaterialType.COAL);
+							// Stacks always use the original sprites (all phases); no GLB/upscaled item exceptions.
+							boolean glbItem = false;
 							int stackCount = Math.min(st.getSize(), 12);
 							if (!glbItem && stackCount >= 2) {
 								String pileBase0 = "roman_item_" + st.getMaterialType().name().toLowerCase(Locale.ROOT);
