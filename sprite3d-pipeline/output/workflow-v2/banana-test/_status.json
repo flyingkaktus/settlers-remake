@@ -1,35 +1,622 @@
 {
  "roman_building_barrack": {
   "name": "roman_building_barrack",
-  "status": "ok (finalized manually with absolute paths; batch _status was stale)",
-  "prompt_id": "49fe2942-4552-481c-be9a-89c05a4a54f9",
-  "trellis_duration_s": 45.1,
+  "status": "skipped-existing"
+ },
+ "roman_building_harbor": {
+  "name": "roman_building_harbor",
+  "status": "skipped-existing"
+ },
+ "roman_building_lookout_tower": {
+  "name": "roman_building_lookout_tower",
+  "status": "skipped-existing"
+ },
+ "roman_building_baker": {
+  "name": "roman_building_baker",
+  "status": "skipped-existing"
+ },
+ "roman_building_big_tower": {
+  "name": "roman_building_big_tower",
+  "status": "skipped-existing"
+ },
+ "roman_building_castle": {
+  "name": "roman_building_castle",
+  "status": "skipped-existing"
+ },
+ "roman_building_goldmine": {
+  "name": "roman_building_goldmine",
+  "status": "skipped-existing"
+ },
+ "roman_building_lumberjack": {
+  "name": "roman_building_lumberjack",
+  "status": "skipped-existing"
+ },
+ "roman_building_big_livinghouse": {
+  "name": "roman_building_big_livinghouse",
+  "status": "ok",
+  "prompt_id": "eea00975-9fc4-41ca-a5e8-3950d806b198",
+  "trellis_duration_s": 50.0,
+  "total_s": 57.2,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3557352,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_big_temple": {
+  "name": "roman_building_big_temple",
+  "status": "ok",
+  "prompt_id": "f86c9be6-4155-467f-ae1d-f27c15258620",
+  "trellis_duration_s": 50.0,
+  "total_s": 56.4,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3604636,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_charcoal_burner": {
+  "name": "roman_building_charcoal_burner",
+  "status": "ok",
+  "prompt_id": "67c589a0-5dad-44fe-8f85-cb70f86c9eb9",
+  "trellis_duration_s": 35.0,
+  "total_s": 41.1,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3217880,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_coalmine": {
+  "name": "roman_building_coalmine",
+  "status": "ok",
+  "prompt_id": "68753969-322e-4ec3-8e16-3ab50e76fdbe",
+  "trellis_duration_s": 40.0,
+  "total_s": 46.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2723524,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_dockyard": {
+  "name": "roman_building_dockyard",
+  "status": "ok",
+  "prompt_id": "18a1d71b-2792-4183-aaea-3a270a0b512b",
+  "trellis_duration_s": 60.1,
+  "total_s": 66.2,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3189672,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_donkey_farm": {
+  "name": "roman_building_donkey_farm",
+  "status": "ok",
+  "prompt_id": "4a76f483-37cb-4882-806a-94b65321a39f",
+  "trellis_duration_s": 30.0,
+  "total_s": 35.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 2,
+  "bytes": 3127316,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_farm": {
+  "name": "roman_building_farm",
+  "status": "ok",
+  "prompt_id": "00942f5a-4368-43f3-abfc-1533670b3b4d",
+  "trellis_duration_s": 50.0,
+  "total_s": 55.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3064680,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_fisher": {
+  "name": "roman_building_fisher",
+  "status": "ok",
+  "prompt_id": "d8c102a2-9f4b-415c-83d8-5bbafbf36c3b",
+  "trellis_duration_s": 45.0,
+  "total_s": 51.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 2,
+  "bytes": 3127820,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_forester": {
+  "name": "roman_building_forester",
+  "status": "ok",
+  "prompt_id": "8cee1405-28ea-45f0-be0c-b46c8cbf2810",
+  "trellis_duration_s": 50.0,
+  "total_s": 55.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2669316,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_goldmelt": {
+  "name": "roman_building_goldmelt",
+  "status": "ok",
+  "prompt_id": "5274726c-7e0c-46b1-83f8-87a4539fb49d",
+  "trellis_duration_s": 40.0,
+  "total_s": 46.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 1,
+  "island_count": 1,
+  "bytes": 3124784,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_hospital": {
+  "name": "roman_building_hospital",
+  "status": "ok",
+  "prompt_id": "ece3531b-4da2-4078-a9db-4026476949b9",
+  "trellis_duration_s": 40.0,
+  "total_s": 46.1,
   "faces": 40000,
   "boundary_edges": 0,
   "nonmanifold_edges": 2,
   "island_count": 1,
-  "bytes": 3101304
+  "bytes": 3460604,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
  },
- "roman_building_harbor": {
-  "name": "roman_building_harbor",
-  "status": "ok (finalized manually with absolute paths; batch _status was stale)",
-  "prompt_id": "f8604579-6525-4bad-97ce-84c5fd258868",
-  "trellis_duration_s": 35.0,
+ "roman_building_ironmelt": {
+  "name": "roman_building_ironmelt",
+  "status": "ok",
+  "prompt_id": "71cd1b14-04ca-4d24-8b6f-75e9a04f48c7",
+  "trellis_duration_s": 40.0,
+  "total_s": 46.2,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 1,
+  "island_count": 1,
+  "bytes": 3485644,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_ironmine": {
+  "name": "roman_building_ironmine",
+  "status": "ok",
+  "prompt_id": "3e71a3b4-1ded-4f74-983e-c2c598d52657",
+  "trellis_duration_s": 45.0,
+  "total_s": 50.7,
   "faces": 40000,
   "boundary_edges": 0,
   "nonmanifold_edges": 0,
   "island_count": 1,
-  "bytes": 3282676
+  "bytes": 2576372,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
  },
- "roman_building_lookout_tower": {
-  "name": "roman_building_lookout_tower",
-  "status": "ok (finalized manually with absolute paths; batch _status was stale)",
-  "prompt_id": "95a1e7a9-dcf3-49e1-9ad9-aa2f011b0952",
-  "trellis_duration_s": 35.0,
+ "roman_building_market_place": {
+  "name": "roman_building_market_place",
+  "status": "ok",
+  "prompt_id": "74fe04df-f9e5-469f-a829-e42412a2bf8d",
+  "trellis_duration_s": 30.0,
+  "total_s": 36.0,
   "faces": 40000,
   "boundary_edges": 0,
   "nonmanifold_edges": 0,
   "island_count": 1,
-  "bytes": 3045568
+  "bytes": 3094824,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_medium_livinghouse": {
+  "name": "roman_building_medium_livinghouse",
+  "status": "ok",
+  "prompt_id": "b72c9c54-c4a3-4c6e-ac9a-0cb820f72e80",
+  "trellis_duration_s": 50.0,
+  "total_s": 56.2,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3529684,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_mill": {
+  "name": "roman_building_mill",
+  "status": "ok",
+  "prompt_id": "6f59886e-efcd-4476-a3c2-dd99aef2fb16",
+  "trellis_duration_s": 25.0,
+  "total_s": 30.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2570008,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_pig_farm": {
+  "name": "roman_building_pig_farm",
+  "status": "ok",
+  "prompt_id": "a71f2a30-44c8-4326-9e94-a9aebcea4675",
+  "trellis_duration_s": 45.0,
+  "total_s": 51.2,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3389456,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_sawmill": {
+  "name": "roman_building_sawmill",
+  "status": "ok",
+  "prompt_id": "4cc4c31a-5eb0-476a-bc65-69c08a0c36ef",
+  "trellis_duration_s": 45.0,
+  "total_s": 50.9,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 2,
+  "bytes": 3065912,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_slaughterhouse": {
+  "name": "roman_building_slaughterhouse",
+  "status": "ok",
+  "prompt_id": "3997917a-ee4f-4ce8-9391-154efd07a76e",
+  "trellis_duration_s": 40.0,
+  "total_s": 45.8,
+  "faces": 39998,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3047780,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_small_livinghouse": {
+  "name": "roman_building_small_livinghouse",
+  "status": "ok",
+  "prompt_id": "7c9b1323-cba2-4d22-a13c-aedd2e3d1c6d",
+  "trellis_duration_s": 50.0,
+  "total_s": 56.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2957204,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_stock": {
+  "name": "roman_building_stock",
+  "status": "ok",
+  "prompt_id": "0931725c-79ef-4093-a6ed-dcf6be66d8a2",
+  "trellis_duration_s": 40.0,
+  "total_s": 45.8,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 1,
+  "island_count": 1,
+  "bytes": 2420584,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_stonecutter": {
+  "name": "roman_building_stonecutter",
+  "status": "ok",
+  "prompt_id": "71b7251d-4f00-4f6b-a687-7e58ca555bf3",
+  "trellis_duration_s": 45.1,
+  "total_s": 51.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2953508,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_temple": {
+  "name": "roman_building_temple",
+  "status": "ok",
+  "prompt_id": "16fcbd9d-8c69-4330-87de-e4789d282e6d",
+  "trellis_duration_s": 35.0,
+  "total_s": 41.3,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3031644,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_toolsmith": {
+  "name": "roman_building_toolsmith",
+  "status": "ok",
+  "prompt_id": "9eb86b46-fced-4911-945f-1afd2b1cebb7",
+  "trellis_duration_s": 45.0,
+  "total_s": 53.2,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3299012,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_tower": {
+  "name": "roman_building_tower",
+  "status": "ok",
+  "prompt_id": "db3840e9-c4eb-42b1-b04f-2fda7040192e",
+  "trellis_duration_s": 35.0,
+  "total_s": 41.1,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 2943880,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_waterworks": {
+  "name": "roman_building_waterworks",
+  "status": "ok",
+  "prompt_id": "9d1312ef-b85e-4be3-826f-f38e7940c367",
+  "trellis_duration_s": 60.0,
+  "total_s": 67.4,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3525564,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_weaponsmith": {
+  "name": "roman_building_weaponsmith",
+  "status": "ok",
+  "prompt_id": "2ce2da93-10b7-4e06-badb-54309752a675",
+  "trellis_duration_s": 45.1,
+  "total_s": 52.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3128428,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
+ },
+ "roman_building_winegrower": {
+  "name": "roman_building_winegrower",
+  "status": "ok",
+  "prompt_id": "34034289-fc97-4da2-9492-776db9bd47db",
+  "trellis_duration_s": 40.0,
+  "total_s": 46.0,
+  "faces": 40000,
+  "boundary_edges": 0,
+  "nonmanifold_edges": 0,
+  "island_count": 1,
+  "bytes": 3101004,
+  "textures": [
+   {
+    "name": "texture_final1024",
+    "size": [
+     1024,
+     1024
+    ]
+   }
+  ]
  }
 }

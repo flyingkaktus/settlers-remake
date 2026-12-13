@@ -85,7 +85,8 @@ try {
   showError('WebGL ist in diesem Browser deaktiviert/nicht verfügbar (' + e.message + '). Bitte Hardware-Beschleunigung aktivieren oder Chrome verwenden. Unten stehen die statischen Vergleichsbilder.');
 }
 
-const BUILDINGS = ['barrack', 'harbor', 'lookout_tower', 'castle', 'lumberjack', 'baker', 'big_tower', 'goldmine'];
+const BUILDINGS = ['baker','barrack','big_livinghouse','big_temple','big_tower','castle','charcoal_burner','coalmine','dockyard','donkey_farm','farm','fisher','forester','goldmelt','goldmine','harbor','hospital','ironmelt','ironmine','lookout_tower','lumberjack','market_place','medium_livinghouse','mill','pig_farm','sawmill','slaughterhouse','small_livinghouse','stock','stonecutter','temple','toolsmith','tower','waterworks','weaponsmith','winegrower'];
+const HUNYUAN8 = ['barrack','harbor','lookout_tower','castle','lumberjack','baker','big_tower','goldmine'];
 const NEW5 = ['castle', 'lumberjack', 'baker', 'big_tower', 'goldmine'];
 const loader = new GLTFLoader();
 let autoRotate = false;
@@ -110,8 +111,8 @@ for (const name of BUILDINGS) {
   addCard(row, name, `Bestand <span class="sub">(GLB aus Default-Sprite${name === 'lookout_tower' ? ', Baseline-Workflow' : ''})</span>`, 'old', `existing/roman_building_${name}.glb`, `inputs/default_${name}.png`);
   if (NEW5.includes(name)) addCard(row, name, `TRELLIS Default <span class="sub">(V2)</span>`, 'old', `trellis_default/roman_building_${name}.glb`, `inputs/default_${name}.png`);
   addCard(row, name, `Banana-TRELLIS <span class="sub">(V2, Banana-Sprite)</span>`, 'new', `roman_building_${name}.glb`, `inputs/banana_${name}.png`);
-  addCard(row, name, `Hunyuan3D <span class="sub">(Default, Paint v2)</span>`, 'new', `hunyuan_${name}.glb`, `inputs/hunyuan_default_${name}.png`);
-  addCard(row, name, `Hunyuan Banana <span class="sub">(Paint v2)</span>`, 'new', `hunyuan_banana_${name}.glb`, `inputs/hunyuan_banana_${name}.png`);
+  if (HUNYUAN8.includes(name)) addCard(row, name, `Hunyuan3D <span class="sub">(Default, Paint v2)</span>`, 'new', `hunyuan_${name}.glb`, `inputs/hunyuan_default_${name}.png`);
+  if (HUNYUAN8.includes(name)) addCard(row, name, `Hunyuan Banana <span class="sub">(Paint v2)</span>`, 'new', `hunyuan_banana_${name}.glb`, `inputs/hunyuan_banana_${name}.png`);
   if (name === 'lookout_tower') addCard(row, name, `Hunyuan d14 <span class="sub">(destretched 1.4)</span>`, 'new', `hunyuan_lookout_d14.glb`, `inputs/hunyuan_default_lookout_tower.png`);
   const pr = row.querySelector('.pair');
   pr.style.gridTemplateColumns = `repeat(${pr.children.length}, 1fr)`;
