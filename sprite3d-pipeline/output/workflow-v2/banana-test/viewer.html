@@ -21,6 +21,10 @@
   .card .label .sub { font-weight:normal; color:#8a94a6; font-size:12px; }
   .gl { width:100%; height:400px; display:block; touch-action:none; background:#232830; }
   .glcap { color:#7d8aa0; font-size:11.5px; padding:5px 12px; }
+  .inwrap { display:flex; gap:10px; align-items:center; padding:8px 12px; background:#14161a; border-top:1px solid #333a47; }
+  .inwrap .cap { color:#8a94a6; font-size:11.5px; }
+  .inwrap img { height:88px; width:auto; image-rendering:pixelated; border:1px solid #4a5261; border-radius:4px;
+    background: repeating-conic-gradient(#5a5a5a 0% 25%, #8a8a8a 0% 50%) 50% / 16px 16px; }
   .err { color:#ff8f8f; font-size:12px; padding:0 12px 8px; white-space:pre-wrap; }
   .sheet { max-width:100%; border-radius:8px; margin-bottom:18px; }
 </style>
@@ -85,9 +89,9 @@ let sharedCam = { pos: new THREE.Vector3(3.4, 2.7, 3.4), tgt: new THREE.Vector3(
 // ---- DOM aufbauen (ohne WebGL-Kontexte) ----
 const rowsEl = document.getElementById('rows');
 const cards = []; // {name, label, url, cls, el, canvas, errEl, viewer|null, timer}
-function addCard(row, name, label, cls, url) {
+function addCard(row, name, label, cls, url, img) {
   const card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = `<div class="label ${cls}">${label}</div><canvas class="gl"></canvas><div class="glcap">lädt beim Scrollen …</div><div class="err"></div>`;
+  card.innerHTML = `<div class="label ${cls}">${label}</div><canvas class="gl"></canvas><div class="glcap">lädt beim Scrollen …</div><div class="inwrap"><img src="${img}" alt="Input"><span class="cap">Input:<br>${img.split('/').pop()}</span></div><div class="err"></div>`;
   row.querySelector('.pair').appendChild(card);
   const c = { name, url, el: card, canvas: card.querySelector('canvas.gl'), errEl: card.querySelector('.err'), capEl: card.querySelector('.glcap'), viewer: null, timer: null };
   cards.push(c);
@@ -97,12 +101,12 @@ for (const name of BUILDINGS) {
   const row = document.createElement('div'); row.className = 'row';
   row.innerHTML = `<h2>${name}</h2><div class="pair"></div>`;
   rowsEl.appendChild(row);
-  addCard(row, name, `Bestand <span class="sub">(GLB aus Default-Sprite${name === 'lookout_tower' ? ', Baseline-Workflow' : ''})</span>`, 'old', `existing/roman_building_${name}.glb`);
-  if (NEW5.includes(name)) addCard(row, name, `TRELLIS Default <span class="sub">(V2)</span>`, 'old', `trellis_default/roman_building_${name}.glb`);
-  addCard(row, name, `Banana-TRELLIS <span class="sub">(V2, Banana-Sprite)</span>`, 'new', `roman_building_${name}.glb`);
-  addCard(row, name, `Hunyuan3D <span class="sub">(Default, Paint v2)</span>`, 'new', `hunyuan_${name}.glb`);
-  addCard(row, name, `Hunyuan Banana <span class="sub">(Paint v2)</span>`, 'new', `hunyuan_banana_${name}.glb`);
-  if (name === 'lookout_tower') addCard(row, name, `Hunyuan d14 <span class="sub">(destretched 1.4)</span>`, 'new', `hunyuan_lookout_d14.glb`);
+  addCard(row, name, `Bestand <span class="sub">(GLB aus Default-Sprite${name === 'lookout_tower' ? ', Baseline-Workflow' : ''})</span>`, 'old', `existing/roman_building_${name}.glb`, `inputs/default_${name}.png`);
+  if (NEW5.includes(name)) addCard(row, name, `TRELLIS Default <span class="sub">(V2)</span>`, 'old', `trellis_default/roman_building_${name}.glb`, `inputs/default_${name}.png`);
+  addCard(row, name, `Banana-TRELLIS <span class="sub">(V2, Banana-Sprite)</span>`, 'new', `roman_building_${name}.glb`, `inputs/banana_${name}.png`);
+  addCard(row, name, `Hunyuan3D <span class="sub">(Default, Paint v2)</span>`, 'new', `hunyuan_${name}.glb`, `inputs/hunyuan_default_${name}.png`);
+  addCard(row, name, `Hunyuan Banana <span class="sub">(Paint v2)</span>`, 'new', `hunyuan_banana_${name}.glb`, `inputs/hunyuan_banana_${name}.png`);
+  if (name === 'lookout_tower') addCard(row, name, `Hunyuan d14 <span class="sub">(destretched 1.4)</span>`, 'new', `hunyuan_lookout_d14.glb`, `inputs/hunyuan_default_lookout_tower.png`);
   const pr = row.querySelector('.pair');
   pr.style.gridTemplateColumns = `repeat(${pr.children.length}, 1fr)`;
 }
