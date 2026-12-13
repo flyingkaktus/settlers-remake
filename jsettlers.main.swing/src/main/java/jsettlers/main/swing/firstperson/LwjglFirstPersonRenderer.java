@@ -45,6 +45,8 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 
 	// 1 world unit = 1 tile horizontally; game draw-Y per height unit is 2 per 16 draw-X units (DrawConstants) -> 0.125
 	private static final float HEIGHT_SCALE = 0.125f;
+	/** Original sprite pixels per tile (isometric diamond width 2*DISTANCE_X at zoom 1): unified px→world conversion for all billboards. */
+	private static final float PX_PER_TILE = 32f;
 	private static final float EYE_HEIGHT = 3.2f;
 	private static final int TERRAIN_RADIUS = 26;
 	private static final float STEP = 0.45f;
@@ -883,7 +885,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 					}
 					float fhProp = Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteHeight", "0"));
 					int[] origFsz = origFigureSize(base);
-					float fh = fhProp > 0 ? fhProp : (origFsz != null ? origFsz[1] / 34f : 1f)
+					float fh = fhProp > 0 ? fhProp : (origFsz != null ? origFsz[1] / PX_PER_TILE : 1f)
 							* Float.parseFloat(System.getProperty("jsettlers.fp.figureSpriteScale", "1.0"));
 					float fw = fh * spriteAspect(base, 0.62f);
 					float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
@@ -900,7 +902,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 						if (java.nio.file.Files.exists(spritePath(ibase))) {
 							if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv");
 							int[] isz2 = origItemSizes.get(ibase);
-							float ih = (isz2 != null ? isz2[1] / 45f : 0.45f) * 0.85f;
+							float ih = (isz2 != null ? isz2[1] / PX_PER_TILE : 0.5f) * 0.85f;
 							float iw = ih * spriteAspect(ibase, 1.2f);
 							float dxc = camX - (ex + 0.5f), dyc = camY - (ey + 0.5f);
 							float len = (float) Math.sqrt(dxc * dxc + dyc * dyc);
@@ -922,7 +924,11 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 							String base = prog >= 0.99f ? "nature_tree_" + tt : (prog >= 0.66f ? "nature_tree_medium" : "nature_tree_small");
 							{
 								float gz = terrainHeight(map, tx, ty);
-								float th = 3.0f * (prog >= 0.99f ? 1f : prog >= 0.66f ? 0.7f : 0.45f);
+								// Height from the sprite's own pixel height (exact px→world), growth-stage factor for small/medium.
+								spriteTexture(base);
+								int[] tdims = spriteDimCache.get(texKey(base));
+								float stage = prog >= 0.99f ? 1f : prog >= 0.66f ? 0.7f : 0.45f;
+								float th = (tdims != null ? tdims[1] / PX_PER_TILE : 3.0f) * stage;
 								float twd = th * spriteAspect(base, 0.8f);
 								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
 								float billboardYaw = (float) Math.atan2(-fx2, -fz2);
@@ -967,7 +973,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								if (pileFound != null) {
 									if (origPileSizes == null) origPileSizes = origSizes("pile_sizes.tsv");
 									int[] psz = origPileSizes.get(pileFound);
-									float ph = (psz != null ? psz[1] / 45f : 0.6f) * Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteScale", "1.0"));
+									float ph = (psz != null ? psz[1] / PX_PER_TILE : 0.6f) * Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteScale", "1.0"));
 									float pw = ph * spriteAspect(pileFound, 1.4f);
 									float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
 									float billboardYaw = (float) Math.atan2(-fx2, -fz2);
@@ -1004,7 +1010,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 								float iwProp = Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteWidth", "0"));
 								if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv");
 								int[] isz = origItemSizes.get(base);
-								float ih = iwProp > 0 ? iwProp / spriteAspect(base, 1.4f) : (isz != null ? isz[1] / 45f : 0.5f)
+								float ih = iwProp > 0 ? iwProp / spriteAspect(base, 1.4f) : (isz != null ? isz[1] / PX_PER_TILE : 0.5f)
 										* Float.parseFloat(System.getProperty("jsettlers.fp.itemSpriteScale", "1.0"));
 								float iw = ih * spriteAspect(base, 1.4f);
 								float fx2 = (float) Math.cos(yaw), fz2 = (float) Math.sin(yaw);
@@ -1029,7 +1035,7 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 			if (Math.abs(mx2 - terrainCx) <= TERRAIN_RADIUS + 2 && Math.abs(my2 - terrainCy) <= TERRAIN_RADIUS + 2) {
 				String base = "roman_figure_pioneer_" + fpFrameName(jsettlers.common.movable.EDirection.SOUTH_EAST, mx2, my2);
 				int[] mfsz = origFigureSize(base);
-				float mfh = mfsz != null ? mfsz[1] / 34f : 1f;
+				float mfh = mfsz != null ? mfsz[1] / PX_PER_TILE : 1f;
 				float mfw = mfh * spriteAspect(base, 0.62f);
 				float mgz = terrainHeight(map, Math.round(mx2), Math.round(my2));
 				float ffx = (float) Math.cos(yaw), ffz = (float) Math.sin(yaw);
