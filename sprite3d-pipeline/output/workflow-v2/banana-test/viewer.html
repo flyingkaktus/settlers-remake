@@ -76,7 +76,7 @@ try {
   showError('WebGL ist in diesem Browser deaktiviert/nicht verfügbar (' + e.message + '). Bitte Hardware-Beschleunigung in den Browser-Einstellungen aktivieren oder Chrome verwenden. Unten stehen die statischen Vergleichsbilder.');
 }
 
-const BUILDINGS = ['barrack', 'harbor', 'lookout_tower'];
+const BUILDINGS = ['barrack', 'harbor', 'lookout_tower', 'castle', 'lumberjack', 'baker', 'big_tower', 'goldmine'];
 const loader = new GLTFLoader();
 const viewers = [];
 let camSyncing = false;
@@ -154,6 +154,15 @@ for (const name of BUILDINGS) {
   const errs = row.querySelectorAll('.err');
   const vOld = makeViewer(canvases[0], errs[0]);
   const vNew = makeViewer(canvases[1], errs[1]);
+  if (['castle','lumberjack','baker','big_tower','goldmine'].includes(name)) {
+    const pair0 = row.querySelector('.pair');
+    const card0 = document.createElement('div'); card0.className = 'card';
+    card0.innerHTML = `<div class="label old">TRELLIS Default <span class="sub">(V2, Default-Sprite)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
+    pair0.insertBefore(card0, pair0.children[1]);
+    const vTD = makeViewer(card0.querySelector('canvas.gl'), card0.querySelector('.err'));
+    if (vTD) loadModel(vTD, `trellis_default/roman_building_${name}.glb`, card0.querySelector('.err'));
+    pair0.style.gridTemplateColumns = 'repeat(5, 1fr)';
+  }
   if (vOld) loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
   if (vNew) loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
   { // Hunyuan3D card (geometry + placeholder box-projection texture)
