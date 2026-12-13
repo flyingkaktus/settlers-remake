@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>GLB Vergleich — Bestand (Default) vs. Banana-V2 (live 3D)</title>
+<title>GLB Vergleich — Bestand (Default) vs. Banana-V2 vs. Hunyuan3D (live 3D)</title>
 <style>
   body { background:#14161a; color:#ddd; font-family:sans-serif; margin:18px; }
   h1 { font-size:19px; margin:0 0 4px; }
@@ -14,12 +14,13 @@
   #errbar { display:none; background:#5a2323; color:#ffd7d7; border:1px solid #a55; border-radius:8px; padding:10px 14px; margin-bottom:14px; font-size:13px; white-space:pre-wrap; }
   .row { margin-bottom:26px; }
   .row h2 { font-size:16px; margin:0 0 8px; color:#ffb35c; }
-  .pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .pair { display:grid; gap:14px; }
   .card { background:#1d2129; border:1px solid #333a47; border-radius:10px; overflow:hidden; }
   .card .label { padding:7px 12px; font-size:13.5px; font-weight:bold; }
   .card .label.old { color:#9fb4d8; } .card .label.new { color:#ffc46b; }
   .card .label .sub { font-weight:normal; color:#8a94a6; font-size:12px; }
   .gl { width:100%; height:400px; display:block; touch-action:none; background:#232830; }
+  .glcap { color:#7d8aa0; font-size:11.5px; padding:5px 12px; }
   .err { color:#ff8f8f; font-size:12px; padding:0 12px 8px; white-space:pre-wrap; }
   .sheet { max-width:100%; border-radius:8px; margin-bottom:18px; }
 </style>
@@ -31,8 +32,8 @@
 </script>
 </head>
 <body>
-<h1>GLB Direktvergleich — Bestand (Default-Sprite) vs. Neu (Banana-Sprite, V2)</h1>
-<div class="hint">Live-3D: Ziehen = drehen, Scrollen = zoomen, Rechte Maustaste = schwenken. Die Kameras aller 6 Ansichten sind synchron.</div>
+<h1>GLB Direktvergleich — Bestand vs. TRELLIS vs. Hunyuan3D (live 3D)</h1>
+<div class="hint">Live-3D: Ziehen = drehen, Scrollen = zoomen, Rechte Maustaste = schwenken. Die Kameras aller sichtbaren Ansichten sind synchron. (Renderer werden nur für sichtbare Karten erzeugt – Scrollen lädt sie bei Bedarf nach.)</div>
 <div id="errbar"></div>
 <div class="toolbar">
   <span>Ansicht:</span>
@@ -46,7 +47,8 @@
 
 <h2 style="color:#ffb35c">Zum Vergleich als Bild (Fallback &amp; Detail)</h2>
 <img class="sheet" src="compare_montage.png" alt="Montage Default | Banana | GLB Bestand | GLB neu">
-<img class="sheet" src="front_compare.png" alt="Frontvergleich Bestand vs neu">
+<img class="sheet" src="compare5_iso.png" alt="5 neue Gebäude im Engine-Vergleich">
+<img class="sheet" src="paintv2_top_compare.png" alt="Top-Vergleich Hunyuan Paint">
 
 <script type="module">
 const errbar = document.getElementById('errbar');
@@ -66,29 +68,75 @@ try {
   showError('Three.js konnte nicht geladen werden: ' + e.message + ' — unten sind die statischen Vergleichsbilder eingebettet.');
   throw e;
 }
-
-// WebGL-Support testen
 try {
-  const testCanvas = document.createElement('canvas');
-  const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
-  if (!gl) throw new Error('kein WebGL-Kontext möglich');
+  const tc = document.createElement('canvas');
+  if (!tc.getContext('webgl2') && !tc.getContext('webgl')) throw new Error('kein WebGL-Kontext möglich');
 } catch (e) {
-  showError('WebGL ist in diesem Browser deaktiviert/nicht verfügbar (' + e.message + '). Bitte Hardware-Beschleunigung in den Browser-Einstellungen aktivieren oder Chrome verwenden. Unten stehen die statischen Vergleichsbilder.');
+  showError('WebGL ist in diesem Browser deaktiviert/nicht verfügbar (' + e.message + '). Bitte Hardware-Beschleunigung aktivieren oder Chrome verwenden. Unten stehen die statischen Vergleichsbilder.');
 }
 
 const BUILDINGS = ['barrack', 'harbor', 'lookout_tower', 'castle', 'lumberjack', 'baker', 'big_tower', 'goldmine'];
+const NEW5 = ['castle', 'lumberjack', 'baker', 'big_tower', 'goldmine'];
 const loader = new GLTFLoader();
-const viewers = [];
-let camSyncing = false;
 let autoRotate = false;
+let camSyncing = false;
+let sharedCam = { pos: new THREE.Vector3(3.4, 2.7, 3.4), tgt: new THREE.Vector3(0, 0.45, 0) };
 
-function makeViewer(canvas, errEl) {
+// ---- DOM aufbauen (ohne WebGL-Kontexte) ----
+const rowsEl = document.getElementById('rows');
+const cards = []; // {name, label, url, cls, el, canvas, errEl, viewer|null, timer}
+function addCard(row, name, label, cls, url) {
+  const card = document.createElement('div'); card.className = 'card';
+  card.innerHTML = `<div class="label ${cls}">${label}</div><canvas class="gl"></canvas><div class="glcap">lädt beim Scrollen …</div><div class="err"></div>`;
+  row.querySelector('.pair').appendChild(card);
+  const c = { name, url, el: card, canvas: card.querySelector('canvas.gl'), errEl: card.querySelector('.err'), capEl: card.querySelector('.glcap'), viewer: null, timer: null };
+  cards.push(c);
+  return c;
+}
+for (const name of BUILDINGS) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<h2>${name}</h2><div class="pair"></div>`;
+  rowsEl.appendChild(row);
+  addCard(row, name, `Bestand <span class="sub">(GLB aus Default-Sprite${name === 'lookout_tower' ? ', Baseline-Workflow' : ''})</span>`, 'old', `existing/roman_building_${name}.glb`);
+  if (NEW5.includes(name)) addCard(row, name, `TRELLIS Default <span class="sub">(V2)</span>`, 'old', `trellis_default/roman_building_${name}.glb`);
+  addCard(row, name, `Banana-TRELLIS <span class="sub">(V2, Banana-Sprite)</span>`, 'new', `roman_building_${name}.glb`);
+  addCard(row, name, `Hunyuan3D <span class="sub">(Default, Paint v2)</span>`, 'new', `hunyuan_${name}.glb`);
+  addCard(row, name, `Hunyuan Banana <span class="sub">(Paint v2)</span>`, 'new', `hunyuan_banana_${name}.glb`);
+  if (name === 'lookout_tower') addCard(row, name, `Hunyuan d14 <span class="sub">(destretched 1.4)</span>`, 'new', `hunyuan_lookout_d14.glb`);
+  const pr = row.querySelector('.pair');
+  pr.style.gridTemplateColumns = `repeat(${pr.children.length}, 1fr)`;
+}
+
+// ---- Viewer erzeugen/zerstören (Lazy Contexts) ----
+let activeContexts = 0;
+const initQueue = [];
+function maybeInit(c) {
+  if (c.viewer || c.queued) return;
+  if (activeContexts >= 10) { c.queued = true; initQueue.push(c); return; }
+  activeContexts++;
+  initCard(c);
+}
+function pumpQueue() {
+  while (activeContexts < 10 && initQueue.length) {
+    const c = initQueue.shift(); c.queued = false;
+    if (!c.viewer) { activeContexts++; initCard(c); }
+  }
+}
+function initCard(c) {
+  if (c.viewer) return;
+  if (c.dead) { // canvas had a lost context -> fresh element
+    const nc = document.createElement('canvas');
+    nc.className = 'gl';
+    c.canvas.replaceWith(nc);
+    c.canvas = nc;
+    c.dead = false;
+  }
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer = new THREE.WebGLRenderer({ canvas: c.canvas, antialias: true });
   } catch (e) {
-    errEl.textContent = 'WebGLRenderer fehlgeschlagen: ' + e.message;
-    return null;
+    c.errEl.textContent = 'WebGLRenderer fehlgeschlagen: ' + e.message;
+    return;
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,31 +146,80 @@ function makeViewer(canvas, errEl) {
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  } catch (e) { console.warn('RoomEnvironment failed, continuing without env map', e); }
+    pmrem.dispose();
+  } catch (e) { console.warn('RoomEnvironment failed', e); }
   scene.add(new THREE.HemisphereLight(0xffffff, 0x444455, 0.5));
   const sun = new THREE.DirectionalLight(0xffffff, 1.2);
   sun.position.set(4, 7, 3); scene.add(sun);
   const grid = new THREE.GridHelper(4, 8, 0x55607a, 0x39414f);
   grid.position.y = 0.001; scene.add(grid);
   const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 100);
-  camera.position.set(3.4, 2.7, 3.4);
-  const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 0.45, 0);
+  camera.position.copy(sharedCam.pos);
+  const controls = new OrbitControls(camera, c.canvas);
+  controls.target.copy(sharedCam.tgt);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.52;
   controls.minDistance = 0.8; controls.maxDistance = 14;
-  const v = { renderer, scene, camera, controls, canvas };
+  controls.autoRotate = autoRotate; controls.autoRotateSpeed = 1.6;
+  const v = { renderer, scene, camera, controls, canvas: c.canvas, card: c };
   controls.addEventListener('change', () => {
+    sharedCam.pos.copy(camera.position);
+    sharedCam.tgt.copy(controls.target);
     if (camSyncing || autoRotate) return;
     camSyncing = true;
-    for (const o of viewers) {
-      if (o !== v) { o.camera.position.copy(camera.position); o.controls.target.copy(controls.target); o.controls.update(); }
+    for (const o of cards) {
+      if (o.viewer && o.viewer !== v) {
+        o.viewer.camera.position.copy(camera.position);
+        o.viewer.controls.target.copy(controls.target);
+        o.viewer.controls.update();
+      }
     }
     camSyncing = false;
   });
-  viewers.push(v);
-  return v;
+  c.viewer = v;
+  c.capEl.textContent = 'lädt Modell …';
+  loader.load(c.url, (gltf) => {
+    if (!c.viewer) return; // inzwischen zerstört
+    const obj = gltf.scene;
+    const box = new THREE.Box3().setFromObject(obj);
+    const ctr = box.getCenter(new THREE.Vector3());
+    obj.position.x -= ctr.x; obj.position.z -= ctr.z; obj.position.y -= box.min.y;
+    obj.traverse((m) => { if (m.isMesh) m.material.side = THREE.DoubleSide; });
+    scene.add(obj);
+    c.capEl.textContent = '';
+  }, undefined, (e) => { c.errEl.textContent = 'Fehler beim Laden: ' + c.url; console.error(e); });
+  resize(v);
 }
+
+function destroyCard(c) {
+  if (!c.viewer) return;
+  const v = c.viewer;
+  c.viewer = null;
+  sharedCam.pos.copy(v.camera.position);
+  sharedCam.tgt.copy(v.controls.target);
+  v.controls.dispose();
+  v.renderer.dispose();
+  const ext = v.renderer.getContext().getExtension('WEBGL_lose_context');
+  if (ext) ext.loseContext();
+  c.dead = true;
+  activeContexts = Math.max(0, activeContexts - 1);
+  pumpQueue();
+  c.capEl.textContent = 'lädt beim Scrollen …';
+}
+
+const io = new IntersectionObserver((entries) => {
+  for (const en of entries) {
+    const c = cards.find(x => x.el === en.target);
+    if (!c) continue;
+    if (en.isIntersecting) {
+      if (c.timer) { clearTimeout(c.timer); c.timer = null; }
+      maybeInit(c);
+    } else if (c.viewer && !c.timer) {
+      c.timer = setTimeout(() => { c.timer = null; destroyCard(c); }, 1200);
+    }
+  }
+}, { rootMargin: '100px 0px' });
+for (const c of cards) io.observe(c.el);
 
 function resize(v) {
   const w = v.canvas.clientWidth || 600, h = v.canvas.clientHeight || 400;
@@ -130,66 +227,6 @@ function resize(v) {
   v.camera.aspect = w / h;
   v.camera.updateProjectionMatrix();
 }
-
-function loadModel(v, url, errEl) {
-  loader.load(url, (gltf) => {
-    const obj = gltf.scene;
-    const box = new THREE.Box3().setFromObject(obj);
-    const c = box.getCenter(new THREE.Vector3());
-    obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= box.min.y;
-    obj.traverse((m) => { if (m.isMesh) m.material.side = THREE.DoubleSide; });
-    v.scene.add(obj);
-  }, undefined, (e) => { errEl.textContent = 'Fehler beim Laden: ' + url; console.error(e); });
-}
-
-const rowsEl = document.getElementById('rows');
-for (const name of BUILDINGS) {
-  const row = document.createElement('div'); row.className = 'row';
-  row.innerHTML = `<h2>${name}</h2><div class="pair">
-    <div class="card"><div class="label old">Bestand <span class="sub">(GLB aus Default-Sprite${name === 'lookout_tower' ? ', Baseline-Workflow' : ', V2'})</span></div><canvas class="gl"></canvas><div class="err"></div></div>
-    <div class="card"><div class="label new">Neu <span class="sub">(GLB aus Banana-Sprite, V2)</span></div><canvas class="gl"></canvas><div class="err"></div></div>
-  </div>`;
-  rowsEl.appendChild(row);
-  const canvases = row.querySelectorAll('canvas.gl');
-  const errs = row.querySelectorAll('.err');
-  const vOld = makeViewer(canvases[0], errs[0]);
-  const vNew = makeViewer(canvases[1], errs[1]);
-  if (['castle','lumberjack','baker','big_tower','goldmine'].includes(name)) {
-    const pair0 = row.querySelector('.pair');
-    const card0 = document.createElement('div'); card0.className = 'card';
-    card0.innerHTML = `<div class="label old">TRELLIS Default <span class="sub">(V2, Default-Sprite)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
-    pair0.insertBefore(card0, pair0.children[1]);
-    const vTD = makeViewer(card0.querySelector('canvas.gl'), card0.querySelector('.err'));
-    if (vTD) loadModel(vTD, `trellis_default/roman_building_${name}.glb`, card0.querySelector('.err'));
-    pair0.style.gridTemplateColumns = 'repeat(5, 1fr)';
-  }
-  if (vOld) loadModel(vOld, `existing/roman_building_${name}.glb`, errs[0]);
-  if (vNew) loadModel(vNew, `roman_building_${name}.glb`, errs[1]);
-  { // Hunyuan3D card (geometry + placeholder box-projection texture)
-    const pair = row.querySelector('.pair');
-    pair.style.gridTemplateColumns = '1fr 1fr 1fr';
-    const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = `<div class="label new">Hunyuan3D <span class="sub">(Default-Sprite, Textur-Platzhalter)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
-    pair.appendChild(card);
-    const vHun = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
-    if (vHun) loadModel(vHun, `hunyuan_${name}.glb`, card.querySelector('.err'));
-    const cardB = document.createElement('div'); cardB.className = 'card';
-    cardB.innerHTML = `<div class="label new">Hunyuan Banana <span class="sub">(Banana-Sprite)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
-    pair.appendChild(cardB);
-    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr';
-    const vHunB = makeViewer(cardB.querySelector('canvas.gl'), cardB.querySelector('.err'));
-    if (vHunB) loadModel(vHunB, `hunyuan_banana_${name}.glb`, cardB.querySelector('.err'));
-  }
-  if (name === 'lookout_tower') {
-    const pair = row.querySelector('.pair');
-    pair.style.gridTemplateColumns = '1fr 1fr 1fr 1fr 1fr';
-    const card = document.createElement('div'); card.className = 'card';
-    card.innerHTML = `<div class="label new">Hunyuan d14 <span class="sub">(destretched auf 1.4)</span></div><canvas class="gl"></canvas><div class="err"></div>`;
-    pair.appendChild(card);
-    const vFix = makeViewer(card.querySelector('canvas.gl'), card.querySelector('.err'));
-    if (vFix) loadModel(vFix, 'lookout_fix/v6d180_final.glb', card.querySelector('.err'));
-  }
-  }
 
 function setView(kind) {
   const dist = 5.2;
@@ -199,10 +236,14 @@ function setView(kind) {
     side:  [dist, 1.1, 0],
     top:   [0.01, dist * 1.25, 0.01],
   }[kind];
-  for (const v of viewers) {
-    v.camera.position.set(...pos);
-    v.controls.target.set(0, 0.45, 0);
-    v.controls.update();
+  sharedCam.pos.set(...pos);
+  sharedCam.tgt.set(0, 0.45, 0);
+  for (const c of cards) {
+    if (c.viewer) {
+      c.viewer.camera.position.copy(sharedCam.pos);
+      c.viewer.controls.target.copy(sharedCam.tgt);
+      c.viewer.controls.update();
+    }
   }
   document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === kind));
 }
@@ -211,15 +252,18 @@ const spinBtn = document.getElementById('spinBtn');
 spinBtn.addEventListener('click', () => {
   autoRotate = !autoRotate;
   spinBtn.classList.toggle('active', autoRotate);
-  for (const v of viewers) { v.controls.autoRotate = autoRotate; v.controls.autoRotateSpeed = 1.6; }
+  for (const c of cards) if (c.viewer) { c.viewer.controls.autoRotate = autoRotate; c.viewer.controls.autoRotateSpeed = 1.6; }
 });
 
-function resizeAll() { for (const v of viewers) resize(v); }
-window.addEventListener('resize', resizeAll);
-setView('iso'); resizeAll();
+window.addEventListener('resize', () => { for (const c of cards) if (c.viewer) resize(c.viewer); });
 (function loop() {
   requestAnimationFrame(loop);
-  for (const v of viewers) { resize(v); v.controls.update(); v.renderer.render(v.scene, v.camera); }
+  for (const c of cards) {
+    if (!c.viewer) continue;
+    resize(c.viewer);
+    c.viewer.controls.update();
+    c.viewer.renderer.render(c.viewer.scene, c.viewer.camera);
+  }
 })();
 </script>
 </body>
