@@ -803,6 +803,14 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			fireActionEvent(event, action);
 		} else if (event instanceof GOKeyEvent) {
 			String keyCode = ((GOKeyEvent) event).getKeyCode();
+			if (((GOKeyEvent) event).isRelease()) {
+				// Key-up: forward to the FP renderer so held-key movement stops.
+				if (firstPersonEnabled) {
+					IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+					if (fpRenderer != null) fpRenderer.onKeyReleased(keyCode);
+				}
+				return;
+			}
 			if ("F8".equalsIgnoreCase(keyCode)) {
 				// Cycle graphics phases live: 1 original -> 2 upscaled (buildings only) -> 3 glb (bird) -> 4 glb3d (FP)
 				// (no restart; mode is read per frame). Phase 4 engages the first-person camera.
@@ -1065,9 +1073,11 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 				float vx = this.context.getConverter().getViewX(mTileX, mTileY, mHeight);
 				float vy = this.context.getConverter().getViewY(mTileX, mTileY, mHeight);
 				float sx = (vx - this.context.getScreen().getLeft()) * zoom;
-				float feetTopY = windowHeight - (vy - this.context.getScreen().getBottom()) * zoom;
+				// Event coordinates are bottom-origin view pixels (see getPositionOnScreen: y/zoom+bottom),
+				// so the sprite occupies [feetY, feetY+mhgt] in event space — no height flip.
+				float feetY = (vy - this.context.getScreen().getBottom()) * zoom;
 				float halfW = mhgt * 0.3f;
-				spriteHit = x >= sx - halfW - 8 && x <= sx + halfW + 8 && y >= feetTopY - mhgt - 8 && y <= feetTopY + 8;
+				spriteHit = x >= sx - halfW - 8 && x <= sx + halfW + 8 && y >= feetY - 8 && y <= feetY + mhgt + 8;
 			}
 			if (tileHit || spriteHit) {
 				FirstPersonRendererProvider.setMayorTargeted(true);

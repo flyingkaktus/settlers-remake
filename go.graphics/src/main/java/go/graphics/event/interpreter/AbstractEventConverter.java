@@ -220,6 +220,9 @@ public class AbstractEventConverter {
 
 	protected synchronized void endKeyEvent(String string) {
 		if (ongoingKeyEvent != null) {
+			// Notify handlers about the release (key-up) so they can stop held-key actions
+			// (e.g. continuous first-person movement while a key is held down).
+			handleEvent(new GOKeyEvent(string, true));
 			ongoingKeyEvent.released();
 			ongoingKeyEvent = null;
 		}

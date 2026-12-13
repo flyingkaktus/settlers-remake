@@ -22,6 +22,7 @@ package go.graphics.event;
  */
 public class GOKeyEvent extends SingleHandlerGoEvent {
 	private final String keyCode;
+	private final boolean release;
 
 	/**
 	 * Creates a new key event for a given key code.
@@ -30,7 +31,26 @@ public class GOKeyEvent extends SingleHandlerGoEvent {
 	 *            The key code.
 	 */
 	public GOKeyEvent(String keyCode) {
+		this(keyCode, false);
+	}
+
+	/**
+	 * Creates a new key event for a given key code.
+	 * 
+	 * @param keyCode
+	 *            The key code.
+	 * @param release
+	 *            true if this event represents the key being released (key-up),
+	 *            false for the initial key press (key-down).
+	 */
+	public GOKeyEvent(String keyCode, boolean release) {
 		this.keyCode = keyCode;
+		this.release = release;
+	}
+
+	/** @return true if this event represents the key being released (key-up). */
+	public boolean isRelease() {
+		return release;
 	}
 
 	/**

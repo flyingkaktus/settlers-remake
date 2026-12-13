@@ -27,6 +27,15 @@ public interface IFirstPersonRenderer {
 	 */
 	boolean handleKey(String keyCode);
 
+	/**
+	 * Handles a key release (key-up), e.g. to stop held-key movement started in {@link #handleKey}.
+	 *
+	 * @return true if consumed, false to let MapContent process it as a normal game key.
+	 */
+	default boolean onKeyReleased(String keyCode) {
+		return false;
+	}
+
 	/** Mouse movement notification (absolute window coordinates) for look-around. */
 	void onMouseMoved(float x, float y);
 }

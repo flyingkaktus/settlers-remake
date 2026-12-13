@@ -185,6 +185,8 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	private EBuildingType buildingType;
 	private jsettlers.common.player.ECivilisation buildingCiv;
 	private float camX, camY; // tile coords
+	private String heldKey = null; // currently held movement key (lowercase), null = none
+	private long lastFrameNanos = 0;
 	private float yaw = -2.35f, pitch = -0.08f; // radians; yaw 0 = +x
 	private float lastMouseX = -1, lastMouseY = -1;
 	private int frames = 0;
@@ -734,12 +736,14 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 
 	private void renderFrame(IGraphicsGrid map, int width, int height) {
 		// Phase 4 + mayor targeted: the camera is the mayor (POV) — WASD moves him, not a free camera.
-		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted() && FirstPersonRendererProvider.hasMayor()) {
+		boolean mayorPov = FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted() && FirstPersonRendererProvider.hasMayor();
+		if (mayorPov) {
 			camX = FirstPersonRendererProvider.getMayorX();
 			camY = FirstPersonRendererProvider.getMayorY();
 		}
-		// keep eye on terrain
-		float eyeY = terrainHeight(map, Math.round(camX), Math.round(camY)) + EYE_HEIGHT;
+		updateHeldMovement();
+		// Keep eye on terrain; in the mayor POV the eye is at settler head height (~0.92 tiles), not the free-camera height.
+		float eyeY = terrainHeight(map, Math.round(camX), Math.round(camY)) + (mayorPov ? 0.92f : EYE_HEIGHT);
 		Vector3f eye = new Vector3f(camX, eyeY, camY);
 		Vector3f dir = new Vector3f((float) Math.cos(yaw) * (float) Math.cos(pitch), (float) Math.sin(pitch),
 				(float) Math.sin(yaw) * (float) Math.cos(pitch));
@@ -1076,14 +1080,43 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 	public boolean handleKey(String keyCode) {
 		if (keyCode == null) return false;
 		String k = keyCode.toLowerCase(Locale.ROOT);
+		// Movement keys latch as "held" — actual motion happens per frame in updateHeldMovement()
+		// until onKeyReleased clears the latch (the event system sends no key-repeat).
+		if (k.equals("w") || k.equals("arrowup") || k.equals("up")
+				|| k.equals("s") || k.equals("arrowdown") || k.equals("down")
+				|| k.equals("a") || k.equals("arrowleft") || k.equals("left")
+				|| k.equals("d") || k.equals("arrowright") || k.equals("right")) {
+			heldKey = k;
+			return true;
+		}
+		return false;
+	}
+
+	@Override
+	public boolean onKeyReleased(String keyCode) {
+		if (keyCode != null && heldKey != null && heldKey.equalsIgnoreCase(keyCode)) {
+			heldKey = null;
+			return true;
+		}
+		return false;
+	}
+
+	/** Applies held-key movement for one frame (delta-time based, so holding W walks continuously). */
+	private void updateHeldMovement() {
+		long now = System.nanoTime();
+		float dt = lastFrameNanos == 0 ? 0f : Math.min(0.1f, (now - lastFrameNanos) / 1e9f);
+		lastFrameNanos = now;
+		if (heldKey == null || dt <= 0) return;
+		float speed = Float.parseFloat(System.getProperty("jsettlers.fp.moveSpeed", "3.2")); // tiles/second
+		float step = speed * dt;
 		float fx = (float) Math.cos(yaw), fz = (float) Math.sin(yaw);
 		float rx = -fz, rz = fx;
 		float dx = 0, dz = 0;
-		if (k.equals("w") || k.equals("arrowup") || k.equals("up")) { dx += fx * STEP; dz += fz * STEP; }
-		else if (k.equals("s") || k.equals("arrowdown") || k.equals("down")) { dx -= fx * STEP; dz -= fz * STEP; }
-		else if (k.equals("a") || k.equals("arrowleft") || k.equals("left")) { dx -= rx * STEP; dz -= rz * STEP; if (k.startsWith("arrow")) yaw += 0.18f; }
-		else if (k.equals("d") || k.equals("arrowright") || k.equals("right")) { dx += rx * STEP; dz += rz * STEP; if (k.startsWith("arrow")) yaw -= 0.18f; }
-		else return false;
+		String k = heldKey;
+		if (k.equals("w") || k.equals("arrowup") || k.equals("up")) { dx += fx * step; dz += fz * step; }
+		else if (k.equals("s") || k.equals("arrowdown") || k.equals("down")) { dx -= fx * step; dz -= fz * step; }
+		else if (k.equals("a") || k.equals("arrowleft") || k.equals("left")) { dx -= rx * step; dz -= rz * step; if (k.startsWith("arrow")) yaw += 1.8f * dt; }
+		else if (k.equals("d") || k.equals("arrowright") || k.equals("right")) { dx += rx * step; dz += rz * step; if (k.startsWith("arrow")) yaw -= 1.8f * dt; }
 		camX += dx;
 		camY += dz;
 		camX = Math.max(buildingX - TERRAIN_RADIUS + 2, Math.min(buildingX + TERRAIN_RADIUS + 2, camX));
@@ -1092,7 +1125,6 @@ public final class LwjglFirstPersonRenderer implements IFirstPersonRenderer {
 		if (FirstPersonRendererProvider.getGraphicsMode().isFirstPerson3D() && FirstPersonRendererProvider.isMayorTargeted()) {
 			FirstPersonRendererProvider.setMayorPosition(camX, camY);
 		}
-		return true;
 	}
 
 	@Override
