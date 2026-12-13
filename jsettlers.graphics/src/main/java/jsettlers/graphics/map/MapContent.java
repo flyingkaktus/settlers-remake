@@ -820,6 +820,13 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 				}
 				return;
 			}
+			if ("M".equalsIgnoreCase(keyCode) && !firstPersonEnabled && FirstPersonRendererProvider.hasMayor()) {
+				// Find the mayor: target him and centre the bird-view camera on his tile.
+				FirstPersonRendererProvider.setMayorTargeted(true);
+				scrollTo(new ShortPoint2D((int) Math.floor(FirstPersonRendererProvider.getMayorX()), (int) Math.floor(FirstPersonRendererProvider.getMayorY())), false);
+				System.out.println("Mayor centered + targeted");
+				return;
+			}
 			if (firstPersonEnabled) {
 				IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
 				if (fpRenderer != null && fpRenderer.handleKey(keyCode)) {

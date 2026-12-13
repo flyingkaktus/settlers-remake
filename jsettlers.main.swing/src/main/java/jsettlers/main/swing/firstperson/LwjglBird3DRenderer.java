@@ -472,9 +472,12 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		int maxY = Math.min(map.getHeight() - 1, rect.getMinY() + rect.getHeight());
 
 		// Mayor avatar spawns at the screen centre the first time the bird view runs.
+		// (Tile at the centre pixel via the converter inverse — the MapRectangle centre is NOT
+		// the screen centre because isometric lines shift by line/2.)
 		if (!FirstPersonRendererProvider.hasMayor()) {
-			FirstPersonRendererProvider.setMayorPosition((minX + maxX) / 2f + 0.5f, (minY + maxY) / 2f + 0.5f);
-			System.out.println("[Mayor] spawned at tile " + (int) Math.floor(FirstPersonRendererProvider.getMayorX()) + "," + (int) Math.floor(FirstPersonRendererProvider.getMayorY()));
+			jsettlers.common.position.ShortPoint2D c = context.getPositionOnScreen(width / 2f, height / 2f);
+			FirstPersonRendererProvider.setMayorPosition(c.x + 0.5f, c.y + 0.5f);
+			System.out.println("[Mayor] spawned at tile " + c.x + "," + c.y);
 		}
 
 		List<Placed> placed = new ArrayList<>();
@@ -670,9 +673,12 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float mdy = context.getConverter().getViewY(mx, my, mh);
 			float mpx = (mdx - left) * zoom;
 			float mpy = flipY * (mdy - bottom) * zoom;
+
 			String mbase = "roman_figure_pioneer_south_east";
+
 			int[] msz = origFigureSize(mbase);
-			float mheight = (msz != null ? msz[1] : 32f) * zoom;
+			// 1.4x scale + permanent gold marker: the mayor must be findable at a glance among the settlers.
+			float mheight = (msz != null ? msz[1] : 32f) * zoom * Float.parseFloat(System.getProperty("jsettlers.mayor.scale", "1.4"));
 			float mwidth = mheight * spriteAspect(mbase, 0.62f);
 			Matrix4f mm = new Matrix4f().translate(mpx, mpy, 0).scale(mwidth, mheight, 1);
 			if (upscaledMode) {
@@ -683,7 +689,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				drawSprite(mbase, proj, mm);
 				glEnable(GL_DEPTH_TEST);
 			}
-			if (FirstPersonRendererProvider.isMayorTargeted() && spriteExists("roman_item_gold")) {
+			if (spriteExists("roman_item_gold")) {
 				float gs = 18f * zoom;
 				Matrix4f gm = new Matrix4f().translate(mpx, mpy + mheight * 1.08f, 0).scale(gs, gs, 1);
 				if (upscaledMode) {
