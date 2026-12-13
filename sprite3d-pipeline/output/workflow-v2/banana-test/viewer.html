@@ -97,7 +97,7 @@ const rowsEl = document.getElementById('rows');
 const cards = []; // {name, label, url, cls, el, canvas, errEl, viewer|null, timer}
 function addCard(row, name, label, cls, url, img) {
   const card = document.createElement('div'); card.className = 'card';
-  card.innerHTML = `<div class="label ${cls}">${label}</div><canvas class="gl"></canvas><div class="glcap">lädt beim Scrollen …</div><div class="inwrap"><img src="${img}?v=1024" alt="Input"><span class="cap">Input:<br>${img.split('/').pop()}</span></div><div class="err"></div>`;
+  card.innerHTML = `<div class="label ${cls}">${label}</div><canvas class="gl"></canvas><div class="glcap">lädt beim Scrollen …</div><div class="inwrap"><img src="${img}?v=2048" alt="Input"><span class="cap">Input:<br>${img.split('/').pop()}</span></div><div class="err"></div>`;
   row.querySelector('.pair').appendChild(card);
   const c = { name, url, el: card, canvas: card.querySelector('canvas.gl'), errEl: card.querySelector('.err'), capEl: card.querySelector('.glcap'), viewer: null, timer: null };
   cards.push(c);
