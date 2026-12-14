@@ -1,0 +1,13 @@
+variant,direction,width,height,ref_width,ref_height,pixels,ref_pixels,iou_percent,identical_rgba
+studio,south_west,26,32,30,34,391,509,66.36,False
+studio,west,19,29,30,32,361,456,62.1,False
+studio,north_west,23,31,21,32,420,450,69.59,False
+studio,north_east,26,32,30,32,380,481,69.49,False
+studio,east,19,29,30,33,350,460,63.97,False
+studio,south_east,23,31,21,34,413,476,65.86,False
+field,south_west,31,33,30,34,449,509,71.99,False
+field,west,30,33,30,32,432,456,66.29,False
+field,north_west,24,32,21,32,442,450,72.2,False
+field,north_east,31,32,30,32,449,481,73.51,False
+field,east,30,33,30,33,429,460,70.96,False
+field,south_east,24,32,21,34,460,476,70.49,False

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<title>Standbilder · Römische Wache</title>
+<style>
+body{background:#19221f;color:#eee6c9;font:16px system-ui;margin:4vw}
+main{max-width:1180px;margin:auto} h1{font-size:26px}
+section{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;min-width:780px}
+article{background:#536539;text-align:center;padding:12px 0}
+figure{height:42px;margin:0;display:grid;place-items:center}
+img{image-rendering:pixelated}
+h2{font-size:16px;margin:22px 0 8px} p{color:#c4cbbd}
+label{margin-right:12px} input{vertical-align:middle;accent-color:#e6bc61}
+</style>
+<main>
+<h1>Römische Wache · Standbilder</h1>
+<p>Alle Ansichten sind zentriert. Die erste Zeile in jedem Feld zeigt die tatsächliche Pixelgröße.</p>
+<label>Vergrößerung <input type="range" min="2" max="9" value="4"><output>4×</output></label>
+<label>Hintergrund <input type="color" value="#536539"></label>
+<div style="overflow:auto" id="gallery"></div>
+<p>Die Referenz wird direkt aus dem lokalen Export geladen. Die dort gespeicherten Farben können von der Spielerfarbe im Spiel abweichen.</p>
+</main>
+<script>
+const scale=document.querySelector('[type=range]'), bg=document.querySelector('[type=color]');
+const dirs=['south_west','west','north_west','north_east','east','south_east'];
+const captions=['SW','W','NW','NO','O','SO'];
+function update(){
+  const k=Number(scale.value);
+  document.querySelector('output').textContent=k+'×';
+  document.querySelectorAll('section').forEach(el=>el.style.minWidth=(6*(k*34+14))+'px');
+  document.querySelectorAll('article').forEach(el=>el.style.background=bg.value);
+  document.querySelectorAll('.detail').forEach(img=>{
+    img.parentNode.style.height=(38*k)+'px';
+    img.width=img.naturalWidth*k;
+  });
+}
+for(const [title,src] of [['Referenz · Schwertkämpfer L1','../output/roman/sprites_figures_nomat/roman_figure_swordsman_l1_'],['Feldwache · überarbeitet','sprites/field/'],['Aurelius · erster Entwurf','sprites/studio/']]){
+  const heading=document.createElement('h2'),row=document.createElement('section');
+  heading.textContent=title;
+  document.getElementById('gallery').append(heading,row);
+  dirs.forEach((dir,i)=>{
+    const card=document.createElement('article');
+    card.innerHTML='<strong>'+captions[i]+'</strong><figure><img></figure><figure><img class="detail"></figure><small></small>';
+    row.append(card);
+    card.querySelectorAll('img').forEach(img=>{
+      img.alt=title+' '+captions[i];
+      img.onload=()=>{card.querySelector('small').textContent=img.naturalWidth+' × '+img.naturalHeight+' px';update()};
+      img.src=src+dir+'.png';
+    });
+  });
+}
+scale.oninput=bg.oninput=update;update();
+</script>
+</html>

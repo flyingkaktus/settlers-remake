@@ -1,0 +1,7 @@
+direction,width,height,rgba_mismatches,missing_geometry,extra_geometry,shape_iou_pct
+south_west,30,34,0,0,0,100.0
+west,30,32,0,0,0,100.0
+north_west,21,32,0,0,0,100.0
+north_east,30,32,0,0,0,100.0
+east,30,33,0,0,0,100.0
+south_east,21,34,0,0,0,100.0
