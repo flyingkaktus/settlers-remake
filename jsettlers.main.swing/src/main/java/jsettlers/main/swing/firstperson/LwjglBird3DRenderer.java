@@ -29,13 +29,24 @@ import go.graphics.GLDrawContext;
 import go.graphics.swing.opengl.LWJGLDrawContext;
 import jsettlers.common.buildings.EBuildingType;
 import jsettlers.common.buildings.IBuilding;
+import jsettlers.common.buildings.IBuildingOccupier;
+import jsettlers.common.buildings.OccupierPlace;
+import jsettlers.common.CommonConstants;
 import jsettlers.common.map.IGraphicsGrid;
 import jsettlers.common.mapobject.EMapObjectType;
 import jsettlers.common.mapobject.IMapObject;
+import jsettlers.common.movable.ESoldierClass;
+import jsettlers.common.movable.IGraphicsMovable;
 import jsettlers.common.player.ECivilisation;
 import jsettlers.common.position.FloatRectangle;
+import jsettlers.graphics.image.Image;
 import jsettlers.graphics.map.MapDrawContext;
 import jsettlers.graphics.map.draw.DrawConstants;
+import jsettlers.graphics.map.draw.ECommonLinkType;
+import jsettlers.graphics.map.draw.ImageLinkMap;
+import jsettlers.graphics.map.draw.ImageProvider;
+import jsettlers.graphics.map.draw.MapObjectDrawer;
+import jsettlers.graphics.map.draw.settlerimages.SettlerImageMap;
 import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
 import jsettlers.graphics.map.firstperson.GraphicsMode;
 import jsettlers.graphics.map.firstperson.IBird3DRenderer;
@@ -65,8 +76,11 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		}
 		return footprints;
 	}
-	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1, uUnlit = -1;
+	private int program = -1, uMvp = -1, uModel = -1, uUseTex = -1, uAlphaTest = -1, uUnlit = -1, uUseTorso = -1, uTorsoColor = -1;
+	private int uVisibility;
 	private int quadVao = -1;
+	private int mayorLabelTex = -1, mayorLabelW, mayorLabelH;
+	private final LiveSettlerTextureCache liveSettlers = new LiveSettlerTextureCache();
 	private final Map<String, Integer> spriteTexCache = new HashMap<>();
 	private final Map<String, int[]> spriteDimCache = new HashMap<>();
 	private Map<String, int[]> origFigureSizes;
@@ -130,6 +144,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 
 	private static final class LoadedModel {
 		int vao, indexCount, texture = -1;
+		BuildingPlacement placement;
+		BuildingOccupiers occupiers;
 	}
 
 	public LwjglBird3DRenderer(Path modelsDir) {
@@ -308,28 +324,32 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				+ "layout(location=3) in vec4 aColor;\n"
 				+ "uniform mat4 uMvp; uniform mat4 uModel;\n"
 				+ "out vec3 vNorm; out vec2 vUv; out vec4 vColor;\n"
-				+ "void main(){ vNorm = normalize(mat3(uModel) * aNorm); vUv = aUv; vColor = aColor;"
+				+ "void main(){ vNorm = transpose(inverse(mat3(uModel))) * aNorm; vUv = aUv; vColor = aColor;"
 				+ " gl_Position = uMvp * vec4(aPos,1.0); }\n";
-		String frag = "#version 330 core\n"
+		String frag = "#version 330 core\n" + WorldShader.source("daylight.glsl")
 				+ "in vec3 vNorm; in vec2 vUv; in vec4 vColor;\n"
 				+ "uniform sampler2D uTex; uniform int uUseTex; uniform int uAlphaTest; uniform int uUnlit;\n"
+				+ "uniform float uVisibility; uniform int uUseTorso; uniform vec3 uTorsoColor;\n"
 				+ "out vec4 oColor;\n"
-				+ "void main(){ vec3 base = vColor.rgb;"
-				+ " if(uUseTex==1){ vec4 t = texture(uTex, vUv); if(uAlphaTest==1 && t.a < 0.5) discard; base = t.rgb; }"
-				+ " vec3 lightDir = normalize(vec3(0.45,0.8,0.35));"
-				+ " float diff = length(vNorm) > 0.5 ? max(dot(normalize(vNorm), lightDir), 0.0) : 0.75;"
-				+ " float lit = uUnlit==1 ? 1.0 : 0.55 + 0.45*diff; oColor = vec4(base*lit, 1.0); }\n";
+				+ "void main(){ vec3 base = vColor.rgb; float alpha = 1.0;"
+				+ " if(uUseTex==1){ vec4 t = texture(uTex, vUv);"
+				+ "  if(uUseTorso==1 && t.a < 0.1 && t.r > 0.5){ base = uTorsoColor * t.b; }"
+				+ "  else { if(uAlphaTest==1 && t.a < 0.5) discard; base = t.rgb; if(uUnlit==1 && uAlphaTest==0) alpha = t.a; } }"
+				+ " oColor = vec4(uUnlit==1 ? base : daylight(base, vNorm) * uVisibility, alpha); }\n";
 		int vs = glCreateShader(GL_VERTEX_SHADER); glShaderSource(vs, vert); glCompileShader(vs);
 		int fs = glCreateShader(GL_FRAGMENT_SHADER); glShaderSource(fs, frag); glCompileShader(fs);
 		program = glCreateProgram();
 		glAttachShader(program, vs); glAttachShader(program, fs); glLinkProgram(program);
 		if (glGetProgrami(program, GL_LINK_STATUS) == 0)
 			throw new RuntimeException("Bird3D shader link failed: " + glGetProgramInfoLog(program));
+		uVisibility = glGetUniformLocation(program, "uVisibility");
 		uMvp = glGetUniformLocation(program, "uMvp");
 		uModel = glGetUniformLocation(program, "uModel");
 		uUseTex = glGetUniformLocation(program, "uUseTex");
 		uAlphaTest = glGetUniformLocation(program, "uAlphaTest");
 		uUnlit = glGetUniformLocation(program, "uUnlit");
+		uUseTorso = glGetUniformLocation(program, "uUseTorso");
+		uTorsoColor = glGetUniformLocation(program, "uTorsoColor");
 	}
 
 	/** Unit quad: x in [-0.5,0.5], y in [0,1] (anchor bottom-center). UV v=0 at top row of image. */
@@ -395,13 +415,103 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		glUniform1i(uUnlit, 0);
 	}
 
+	private void ensureMayorLabel() {
+		if (mayorLabelTex != -1) return;
+		BufferedImage img = ChatPanel.nameplate("Bürgermeister");
+		mayorLabelW = img.getWidth();
+		mayorLabelH = img.getHeight();
+		ByteBuffer px = BufferUtils.createByteBuffer(mayorLabelW * mayorLabelH * 4);
+		for (int y = 0; y < mayorLabelH; y++) {
+			for (int x = 0; x < mayorLabelW; x++) {
+				int argb = img.getRGB(x, y);
+				px.put((byte) ((argb >> 16) & 0xFF));
+				px.put((byte) ((argb >> 8) & 0xFF));
+				px.put((byte) (argb & 0xFF));
+				px.put((byte) ((argb >> 24) & 0xFF));
+			}
+		}
+		px.flip();
+		mayorLabelTex = glGenTextures();
+		glBindTexture(GL_TEXTURE_2D, mayorLabelTex);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, mayorLabelW, mayorLabelH, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+	}
+
+	private void drawMayorLabel(Matrix4f proj, Matrix4f modelMat) {
+		ensureMayorLabel();
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(modelMat).get(direct16()));
+		glUniform1i(uAlphaTest, 0);
+		glUniform1i(uUnlit, 1);
+		glUniform1i(uUseTorso, 0);
+		glBindVertexArray(quadVao());
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, mayorLabelTex);
+		glUniform1i(uUseTex, 1);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glUniform1i(uUnlit, 0);
+		glDisable(GL_BLEND);
+	}
+
+	private void drawLiveSettler(LiveSettlerTextureCache.Entry entry, jsettlers.common.Color playerColor, Matrix4f proj, Matrix4f modelMat) {
+		if (entry == null) return;
+		glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
+		glUniformMatrix4fv(uMvp, false, new Matrix4f(proj).mul(modelMat).get(direct16()));
+		glUniform1i(uAlphaTest, 1);
+		glUniform1i(uUnlit, 1);
+		glUniform1i(uUseTorso, 1);
+		glUniform3f(uTorsoColor, playerColor.getRed(), playerColor.getGreen(), playerColor.getBlue());
+		glBindVertexArray(quadVao());
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, entry.texture);
+		glUniform1i(uUseTex, 1);
+		glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+		glUniform1i(uUseTorso, 0);
+		glUniform1i(uAlphaTest, 0);
+		glUniform1i(uUnlit, 0);
+	}
+
+	private void drawBirdOccupiers(Matrix4f buildingProj, float pitch, IBuilding.IOccupied building, BuildingOccupiers occupiers) {
+		try {
+			for (IBuildingOccupier occupier : building.getOccupiers()) {
+				OccupierPlace place = occupier.getPlace();
+				BuildingOccupiers.Slot slot = occupiers.slot(place);
+				IGraphicsMovable movable = occupier.getMovable();
+				if (slot == null || movable == null || movable.getPlayer() == null) continue;
+				ECivilisation civ = movable.getPlayer().getCivilisation();
+				Image image = place.getSoldierClass() == ESoldierClass.INFANTRY
+						? SettlerImageMap.getInstance().getImageForSettler(civ, movable.getMovableType(),
+								jsettlers.common.movable.EMovableAction.NO_ACTION,
+								jsettlers.common.material.EMaterialType.NO_MATERIAL,
+								place.looksRight() ? jsettlers.common.movable.EDirection.SOUTH_EAST
+										: jsettlers.common.movable.EDirection.SOUTH_WEST, 0f)
+						: SettlerImageMap.getInstance().getImageForSettler(movable, movable.getMoveProgress(), null);
+				LiveSettlerTextureCache.Entry entry = liveSettlers.get(image);
+				if (entry == null) continue;
+				float w = entry.width / WorldGrid.PIXELS;
+				float h = entry.height / WorldGrid.PIXELS;
+				float anchorShiftX = place.getSoldierClass() == ESoldierClass.INFANTRY
+						? (entry.left + entry.width * 0.5f) / WorldGrid.PIXELS : 0f;
+				Matrix4f quad = new Matrix4f().translate(slot.x + anchorShiftX, slot.y, slot.z).rotateX(-pitch).scale(w, h, 1);
+				drawLiveSettler(entry, MapDrawContext.getPlayerColor(movable.getPlayer().getPlayerId()), buildingProj, quad);
+			}
+		} catch (java.util.ConcurrentModificationException ignored) {
+		}
+	}
+
 	private float spriteAspect(String baseName, float fallback) {
 		int[] d = spriteDimCache.get(baseName);
 		if (d == null) { spriteTexture(baseName); d = spriteDimCache.get(baseName); }
 		return d != null && d[1] > 0 ? (float) d[0] / d[1] : fallback;
 	}
 
-	private LoadedModel load(EBuildingType type) throws Exception {
+	private LoadedModel load(IBuilding building) throws Exception {
+		EBuildingType type = building.getBuildingVariant().getType();
 		LoadedModel cached = cache.get(type);
 		if (cached != null) return cached;
 		GlbLoader.Model model = GlbLoader.load(modelPath(type));
@@ -427,8 +537,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			if (img != null) {
 				int tex = glGenTextures();
 				glBindTexture(GL_TEXTURE_2D, tex);
-				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 				glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 				int w = img.getWidth(), h = img.getHeight();
@@ -441,9 +551,12 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 					}
 				px.flip();
 				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, px);
+				glGenerateMipmap(GL_TEXTURE_2D);
 				lm.texture = tex;
 			}
 		}
+		lm.placement = BuildingPlacement.fit(model, building);
+		lm.occupiers = BuildingOccupiers.fit(model, lm.placement, building.getBuildingVariant());
 		cache.put(type, lm);
 		if (!loggedOnce) {
 			loggedOnce = true;
@@ -471,11 +584,17 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		Placed(IBuilding building, int x, int y) { this.building = building; this.x = x; this.y = y; }
 	}
 
+	private static final class DeferredDraw {
+		final float sortKey;
+		final Runnable draw;
+		DeferredDraw(float sortKey, Runnable draw) { this.sortKey = sortKey; this.draw = draw; }
+	}
+
 	private void render(GLDrawContext gl, MapDrawContext context, IGraphicsGrid map, int width, int height) throws Exception {
 		FloatRectangle screenRect = context.getScreen().getPosition().bigger(400f);
 		jsettlers.common.map.shapes.MapRectangle rect = context.getConverter().getMapForScreen(screenRect);
 		int minX = Math.max(0, rect.getMinX()), minY = Math.max(0, rect.getMinY());
-		int maxX = Math.min(map.getWidth() - 1, rect.getMinX() + rect.getWidth());
+		int maxX = Math.min(map.getWidth() - 1, rect.getMinX() + rect.getWidth() + rect.getHeight() / 2);
 		int maxY = Math.min(map.getHeight() - 1, rect.getMinY() + rect.getHeight());
 
 		// Mayor avatar spawns at the screen centre the first time the bird view runs.
@@ -483,8 +602,7 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		// the screen centre because isometric lines shift by line/2.)
 		if (!FirstPersonRendererProvider.hasMayor()) {
 			jsettlers.common.position.ShortPoint2D c = context.getPositionOnScreen(width / 2f, height / 2f);
-			FirstPersonRendererProvider.setMayorPosition(c.x + 0.5f, c.y + 0.5f);
-			System.out.println("[Mayor] spawned at tile " + c.x + "," + c.y);
+			MayorGround.spawn(map, c.x, c.y);
 		}
 
 		List<Placed> placed = new ArrayList<>();
@@ -492,7 +610,8 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		List<Object[]> stacks = new ArrayList<>(); // [material, x, y, size]
 		List<Object[]> trees = new ArrayList<>(); // [baseName, x, y]
 		for (int y = minY; y <= maxY; y++) {
-			for (int x = minX; x <= maxX; x++) {
+			int line = y - rect.getMinY();
+			for (int x = Math.max(minX, rect.getLineStartX(line)); x <= Math.min(maxX, rect.getLineEndX(line)); x++) {
 				IMapObject o = map.getVisibleMapObjectsAt(x, y);
 				while (o != null) {
 					if (o.getObjectType() == EMapObjectType.BUILDING && o instanceof IBuilding) {
@@ -518,11 +637,11 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			}
 		}
 		if (placed.isEmpty() && figures.isEmpty() && stacks.isEmpty() && trees.isEmpty() && !FirstPersonRendererProvider.hasMayor()) return;
-		placed.sort(Comparator.comparingInt(p -> p.x + p.y));
+		placed.sort(Comparator.comparingInt(p -> p.y));
 
 		float yaw = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.yawDeg", "35")));
-		float pitch = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.pitchDeg", "20")));
-		float scaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.scaleMul", "1.05"));
+		float pitch = (float) Math.toRadians(Double.parseDouble(System.getProperty("jsettlers.bird3d.pitchDeg", Double.toString(Math.toDegrees(WorldGrid.PITCH)))));
+		float scaleMul = Float.parseFloat(System.getProperty("jsettlers.bird3d.scaleMul", "1.0"));
 		float dxTiles = Float.parseFloat(System.getProperty("jsettlers.bird3d.dxTiles", "0"));
 		float dyTiles = Float.parseFloat(System.getProperty("jsettlers.bird3d.dyTiles", "0"));
 
@@ -532,25 +651,20 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		float flipY = "true".equalsIgnoreCase(System.getProperty("jsettlers.bird3d.flipY", "false")) ? -1f : 1f;
 
 		glViewport(0, 0, width, height);
-		glClear(GL_DEPTH_BUFFER_BIT);
+		if (FirstPersonRendererProvider.isUpscaledEnabled()) glClear(GL_DEPTH_BUFFER_BIT);
 		glEnable(GL_DEPTH_TEST);
 		glUseProgram(program);
 		Matrix4f proj = new Matrix4f().ortho(0, width, 0, height, -1000f, 1000f);
 		boolean upscaledMode = FirstPersonRendererProvider.getGraphicsMode() == GraphicsMode.UPSCALED;
 		// In upscaled mode buildings+figures are drawn painter-sorted by (x+y) so figures behind
 		// buildings are occluded by them and figures in front walk in front (no walking through walls).
-		java.util.List<Object[]> deferredSprites = new ArrayList<>(); // [sortKey, base, matrix]
+		java.util.List<DeferredDraw> deferredSprites = new ArrayList<>();
 		for (Placed p : placed) {
 			EBuildingType type = p.building.getBuildingVariant().getType();
 			float[] fp = footprints().get(type.name().toLowerCase(Locale.ROOT));
 			float ox = fp != null ? (fp[0] + fp[1]) / 2f : 0f;
 			float oy = fp != null ? (fp[2] + fp[3]) / 2f : 0f;
 			float typeScale = fp != null ? (fp[1] - fp[0] + 1) / 2f : 1f;
-			float tileH = map.getVisibleHeightAt(Math.round(p.x + ox), Math.round(p.y + oy));
-			float drawX = context.getConverter().getViewX(p.x + ox + dxTiles, p.y + oy + dyTiles, tileH);
-			float drawY = context.getConverter().getViewY(p.x + ox + dxTiles, p.y + oy + dyTiles, tileH);
-			float px = (drawX - left) * zoom;
-			float py = flipY * (drawY - bottom) * zoom;
 			if (upscaledMode) {
 				// Upscaled mode: building as upright screen-space sprite anchored like the original
 				// (GFX offset fractions at the building origin tile), deferred for painter sorting.
@@ -568,17 +682,27 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				float apx = (adx - left) * zoom;
 				float apy = flipY * (ady - bottom) * zoom;
 				Matrix4f spriteMat = new Matrix4f().translate(apx - anch[0] * bw, apy - (1f - anch[1]) * bh, 0).scale(bw, bh, 1);
-				deferredSprites.add(new Object[]{(p.x + ox) + (p.y + oy), base, spriteMat});
+				deferredSprites.add(new DeferredDraw((p.x + ox) + (p.y + oy), () -> drawSprite(base, proj, spriteMat)));
 				continue;
 			}
-			LoadedModel lm = load(type);
-			float s = DrawConstants.DISTANCE_X * zoom * scaleMul * typeScale;
-			Matrix4f modelMat = new Matrix4f()
-					.translate(px, py, 0)
-					.rotateX(pitch)
-					.rotateY(yaw)
-					.scale(s);
-			Matrix4f mvp = new Matrix4f(proj).mul(modelMat);
+			LoadedModel lm = load(p.building);
+			glUniform1f(uVisibility, map.getVisibleStatus(p.x, p.y) / (float) jsettlers.common.CommonConstants.FOG_OF_WAR_VISIBLE);
+			float ground = map.getVisibleHeightAt(p.x, p.y);
+			float sx = (context.getConverter().getViewX(p.x + dxTiles, p.y + dyTiles, ground) + context.getOffsetX()) * zoom;
+			float sy = (context.getConverter().getViewY(p.x + dxTiles, p.y + dyTiles, ground) + context.getOffsetY()) * zoom * flipY;
+			Matrix4f modelMat = new Matrix4f();
+			if (lm.placement != null) {
+				lm.placement.apply(modelMat, yaw);
+			} else {
+				modelMat.translate(WorldGrid.x(ox, oy), 0, WorldGrid.z(oy)).rotateY(yaw).scale(typeScale);
+			}
+			float pixels = WorldGrid.PIXELS * zoom * scaleMul;
+			float rowDepth = MapObjectDrawer.depthPerRow(map.getHeight());
+			// Match the sprite projection's [-1,1] depth range while preserving depth within each mesh.
+			Matrix4f buildingProj = new Matrix4f().ortho(0, width, 0, height, -1, 1)
+					.translate(sx, sy, p.y * rowDepth).scale(pixels, pixels, rowDepth * 0.55f)
+					.rotateX(pitch);
+			Matrix4f mvp = new Matrix4f(buildingProj).mul(modelMat);
 			glUniformMatrix4fv(uModel, false, modelMat.get(direct16()));
 			glUniformMatrix4fv(uMvp, false, mvp.get(direct16()));
 			glBindVertexArray(lm.vao);
@@ -590,6 +714,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 				glUniform1i(uUseTex, 0);
 			}
 			glDrawElements(GL_TRIANGLES, lm.indexCount, GL_UNSIGNED_INT, 0);
+			if (p.building instanceof IBuilding.IOccupied && lm.occupiers != null
+					&& map.getVisibleStatus(p.x, p.y) > CommonConstants.FOG_OF_WAR_EXPLORED) {
+				drawBirdOccupiers(buildingProj, pitch, (IBuilding.IOccupied) p.building, lm.occupiers);
+			}
 		}
 
 		// Trees at their tile positions
@@ -634,40 +762,20 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float drawY = context.getConverter().getViewY(ex, ey, eh);
 			float px = (drawX - left) * zoom;
 			float py = flipY * (drawY - bottom) * zoom;
-			String base = "roman_figure_" + mv.getMovableType().name().toLowerCase(Locale.ROOT) + "_" + mv.getDirection().name().toLowerCase(Locale.ROOT);
-			if (mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
-				int phase = ((int) (mv.getMoveProgress() * 2) + (mv.isRightstep() ? 1 : 0)) & 1;
-				String walkBase = base + "_walk" + phase;
-				if (spriteExists(walkBase)) base = walkBase;
-			}
-			int[] fsz = origFigureSize(base);
-			float h = (figHeightProp > 0 ? figHeightProp : (fsz != null ? fsz[1] : 34f) * figScale) * zoom;
-			float w = h * spriteAspect(base, 0.62f);
+			jsettlers.graphics.image.Image settlerImg = jsettlers.graphics.map.draw.settlerimages.SettlerImageMap.getInstance()
+					.getImageForSettler(mv, mv.getMoveProgress(), null);
+			LiveSettlerTextureCache.Entry entry = liveSettlers.get(settlerImg);
+			if (entry == null) continue;
+			float h = (figHeightProp > 0 ? figHeightProp : entry.height * figScale) * zoom;
+			float w = h * ((float) entry.width / entry.height);
 			Matrix4f modelMat = new Matrix4f()
 					.translate(px, py, 0)
 					.scale(w, h, 1);
+			jsettlers.common.Color pColor = MapDrawContext.getPlayerColor(mv.getPlayer() != null ? mv.getPlayer().getPlayerId() : (byte) 0);
 			if (upscaledMode) {
-				deferredSprites.add(new Object[]{ex + ey, base, modelMat});
+				deferredSprites.add(new DeferredDraw(ex + ey, () -> drawLiveSettler(entry, pColor, proj, modelMat)));
 			} else {
-				drawSprite(base, proj, modelMat);
-			}
-			// Carried material overlay: only when the settler actually carries something.
-			jsettlers.common.material.EMaterialType carried = mv.getMaterial();
-			if (carried != null && carried != jsettlers.common.material.EMaterialType.NO_MATERIAL
-					&& mv.getAction() == jsettlers.common.movable.EMovableAction.WALKING) {
-				String ibase = "roman_item_" + carried.name().toLowerCase(Locale.ROOT);
-				if (spriteExists(ibase)) {
-					if (origItemSizes == null) origItemSizes = origSizes("item_sizes.tsv", null);
-					int[] isz2 = origItemSizes.get(ibase);
-					float iw = (isz2 != null ? isz2[0] : 16f) * zoom * 0.85f;
-					float ih = (isz2 != null ? isz2[1] : 16f) * zoom * 0.85f;
-					Matrix4f im = new Matrix4f().translate(px, py + h * 0.30f, 0).scale(iw, ih, 1);
-					if (upscaledMode) {
-						deferredSprites.add(new Object[]{(ex + ey) + 0.001f, ibase, im});
-					} else {
-						drawSprite(ibase, proj, im);
-					}
-				}
+				drawLiveSettler(entry, pColor, proj, modelMat);
 			}
 		}
 
@@ -681,29 +789,36 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 			float mpx = (mdx - left) * zoom;
 			float mpy = flipY * (mdy - bottom) * zoom;
 
-			String mbase = "roman_figure_pioneer_south_east";
-
-			int[] msz = origFigureSize(mbase);
-			// 1.4x scale + permanent gold marker: the mayor must be findable at a glance among the settlers.
-			float mheight = (msz != null ? msz[1] : 32f) * zoom * Float.parseFloat(System.getProperty("jsettlers.mayor.scale", "1.4"));
-			float mwidth = mheight * spriteAspect(mbase, 0.62f);
-			Matrix4f mm = new Matrix4f().translate(mpx, mpy, 0).scale(mwidth, mheight, 1);
-			if (upscaledMode) {
-				deferredSprites.add(new Object[]{mx + my, mbase, mm});
-			} else {
-				// No depth test: the mayor must stay visible/clickable even when standing behind a GLB building.
-				glDisable(GL_DEPTH_TEST);
-				drawSprite(mbase, proj, mm);
-				glEnable(GL_DEPTH_TEST);
-			}
-			if (spriteExists("roman_item_gold")) {
-				float gs = 18f * zoom;
-				Matrix4f gm = new Matrix4f().translate(mpx, mpy + mheight * 1.08f, 0).scale(gs, gs, 1);
+			jsettlers.graphics.image.Image mayorImg = jsettlers.graphics.map.draw.settlerimages.SettlerImageMap.getInstance()
+					.getImageForSettler(FirstPersonRendererProvider.getMayorCivilisation(),
+							jsettlers.common.movable.EMovableType.PIONEER,
+							jsettlers.common.movable.EMovableAction.NO_ACTION,
+							jsettlers.common.material.EMaterialType.NO_MATERIAL,
+							jsettlers.common.movable.EDirection.SOUTH_EAST, 0f);
+			LiveSettlerTextureCache.Entry mayorEntry = liveSettlers.get(mayorImg);
+			if (mayorEntry != null) {
+				// 1.4x scale + permanent gold marker: the mayor must be findable at a glance among the settlers.
+				float mheight = mayorEntry.height * zoom * Float.parseFloat(System.getProperty("jsettlers.mayor.scale", "1.4"));
+				float mwidth = mheight * ((float) mayorEntry.width / mayorEntry.height);
+				Matrix4f mm = new Matrix4f().translate(mpx, mpy, 0).scale(mwidth, mheight, 1);
+				jsettlers.common.Color mayorColor = MapDrawContext.getPlayerColor(FirstPersonRendererProvider.getMayorPlayerId());
 				if (upscaledMode) {
-					deferredSprites.add(new Object[]{(mx + my) + 0.002f, "roman_item_gold", gm});
+					deferredSprites.add(new DeferredDraw(mx + my, () -> drawLiveSettler(mayorEntry, mayorColor, proj, mm)));
+				} else {
+					// No depth test: the mayor must stay visible/clickable even when standing behind a GLB building.
+					glDisable(GL_DEPTH_TEST);
+					drawLiveSettler(mayorEntry, mayorColor, proj, mm);
+					glEnable(GL_DEPTH_TEST);
+				}
+				ensureMayorLabel();
+				float lh = Math.max(16f, Math.min(24f, 18f * zoom));
+				float lw = lh * ((float) mayorLabelW / mayorLabelH);
+				Matrix4f lm = new Matrix4f().translate(mpx, mpy + mheight * 1.06f, 0).scale(lw, lh, 1);
+				if (upscaledMode) {
+					deferredSprites.add(new DeferredDraw((mx + my) + 0.002f, () -> drawMayorLabel(proj, lm)));
 				} else {
 					glDisable(GL_DEPTH_TEST);
-					drawSprite("roman_item_gold", proj, gm);
+					drawMayorLabel(proj, lm);
 					glEnable(GL_DEPTH_TEST);
 				}
 			}
@@ -774,10 +889,10 @@ public final class LwjglBird3DRenderer implements IBird3DRenderer {
 		}
 		if (upscaledMode && !deferredSprites.isEmpty()) {
 			// Painter-sort buildings+figures by (x+y): depth test off, later entries draw on top.
-			deferredSprites.sort(Comparator.comparingDouble(e -> (Float) e[0]));
+			deferredSprites.sort(Comparator.comparingDouble(e -> e.sortKey));
 			glDisable(GL_DEPTH_TEST);
-			for (Object[] e : deferredSprites) {
-				drawSprite((String) e[1], proj, (Matrix4f) e[2]);
+			for (DeferredDraw e : deferredSprites) {
+				e.draw.run();
 			}
 			glEnable(GL_DEPTH_TEST);
 		}

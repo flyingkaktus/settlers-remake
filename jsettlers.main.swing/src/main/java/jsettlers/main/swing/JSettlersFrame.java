@@ -86,6 +86,9 @@ public class JSettlersFrame extends JFrame {
 
 		KeyboardFocusManager keyboardFocusManager = KeyboardFocusManager.getCurrentKeyboardFocusManager();
 		keyboardFocusManager.addKeyEventDispatcher(e -> {
+			if (isActive() && areaContainer != null && getContentPane() == areaContainer
+					&& FirstPersonRendererProvider.getRenderer() instanceof LwjglFirstPersonRenderer
+					&& ((LwjglFirstPersonRenderer) FirstPersonRendererProvider.getRenderer()).chatKey(e)) return true;
 			if (e.getID() == KeyEvent.KEY_PRESSED) {
 				if (e.isAltDown() && e.getKeyCode() == KeyEvent.VK_ENTER) {
 					toogleFullScreenMode();
@@ -205,6 +208,9 @@ public class JSettlersFrame extends JFrame {
 		if (FirstPersonRendererProvider.getBirdRenderer() == null) {
 			String models = System.getProperty("jsettlers.bird3d.models", "sprite3d-pipeline/output/roman/graphics-glb");
 			FirstPersonRendererProvider.setBirdRenderer(new LwjglBird3DRenderer(new java.io.File(models).toPath()));
+		}
+		if (FirstPersonRendererProvider.getRenderer() instanceof LwjglFirstPersonRenderer) {
+			((LwjglFirstPersonRenderer) FirstPersonRendererProvider.getRenderer()).startCity(startedGame);
 		}
 		MapContent content = new MapContent(startedGame, soundPlayer, ETextDrawPosition.DESKTOP);
 		SwingUtilities.invokeLater(() -> setContent(content));

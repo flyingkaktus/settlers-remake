@@ -1,8 +1,12 @@
 package jsettlers.graphics.map.firstperson;
 
 import go.graphics.GLDrawContext;
+import jsettlers.common.action.CarryMaterialAction;
 import jsettlers.common.map.IGraphicsGrid;
+import jsettlers.common.position.ShortPoint2D;
+import jsettlers.common.player.IInGamePlayer;
 import jsettlers.graphics.map.MapDrawContext;
+import jsettlers.graphics.map.draw.Background;
 
 /**
  * Optional experimental first-person view used by {@link jsettlers.graphics.map.MapContent}
@@ -17,7 +21,47 @@ public interface IFirstPersonRenderer {
 	 * bird's-eye rendering while first-person mode is active. The game state behind
 	 * {@code map} keeps running unchanged.
 	 */
-	void draw(GLDrawContext gl, IGraphicsGrid map, MapDrawContext context, int width, int height);
+	void draw(GLDrawContext gl, IGraphicsGrid map, MapDrawContext context, Background background, int width, int height, boolean entering, IInGamePlayer player);
+
+	/** Optional tile under the wheel pointer for the next camera entry. */
+	void prepareEntry(ShortPoint2D focus);
+
+	/** Start a smooth exit back to the map view; returns false to switch immediately. */
+	default boolean requestExit(boolean refreshMapFrame) {
+		return false;
+	}
+
+	/** Reverse an active exit transition smoothly back into first-person view. */
+	default boolean resumeEntry() {
+		return false;
+	}
+
+	/** True while smoothly transitioning back toward the map view. */
+	default boolean isExiting() {
+		return false;
+	}
+
+	/** Cancel any active camera transition (used by direct mode switches such as F8/F9). */
+	default void cancelTransition() {
+	}
+
+	/** Transition progress in [0, 1]: 0 matches the 2D map viewport, 1 is settled POV. */
+	default float transitionProgress() {
+		return 1f;
+	}
+
+	/** Returns true once when a smooth exit transition finishes reaching the map view. */
+	default boolean consumeExitFinished() {
+		return false;
+	}
+
+	/** Null until the player has moved, so a quick round trip preserves the map framing. */
+	ShortPoint2D walkedTo();
+
+	boolean isTyping();
+
+	/** Immutable target of the last rendered frame, if any. */
+	CarryMaterialAction carryTarget();
 
 	/**
 	 * Handles a key press (same key codes as GOKeyEvent) in first-person mode.

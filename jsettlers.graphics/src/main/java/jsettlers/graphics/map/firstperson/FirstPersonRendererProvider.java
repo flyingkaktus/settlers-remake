@@ -1,5 +1,9 @@
 package jsettlers.graphics.map.firstperson;
 
+import jsettlers.common.player.ECivilisation;
+import jsettlers.common.player.IPlayer;
+import jsettlers.common.position.ShortPoint2D;
+
 /** Holder for the optional first-person renderer, set by the platform main module at startup. */
 public final class FirstPersonRendererProvider {
 
@@ -12,6 +16,11 @@ public final class FirstPersonRendererProvider {
 	private static float mayorX = Float.NaN;
 	private static float mayorY = Float.NaN;
 	private static boolean mayorTargeted = false;
+	private static byte mayorPlayerId = 0;
+	private static ECivilisation mayorCivilisation = ECivilisation.ROMAN;
+	private static volatile int attackCount = 0;
+	private static volatile byte lastAttackerId = -1;
+	private static volatile ShortPoint2D lastAttackPos = null;
 
 	private FirstPersonRendererProvider() {
 	}
@@ -82,5 +91,47 @@ public final class FirstPersonRendererProvider {
 
 	public static void setMayorTargeted(boolean targeted) {
 		mayorTargeted = targeted;
+	}
+
+	public static void setMayorPlayer(IPlayer player) {
+		if (player != null) {
+			mayorPlayerId = player.getPlayerId();
+			mayorCivilisation = player.getCivilisation() != null ? player.getCivilisation() : ECivilisation.ROMAN;
+		}
+	}
+
+	public static byte getMayorPlayerId() {
+		return mayorPlayerId;
+	}
+
+	public static ECivilisation getMayorCivilisation() {
+		return mayorCivilisation;
+	}
+
+	public static void recordAttack(byte attackerId, ShortPoint2D pos) {
+		lastAttackerId = attackerId;
+		lastAttackPos = pos;
+		attackCount++;
+	}
+
+	public static int getAttackCount() {
+		return attackCount;
+	}
+
+	public static byte getLastAttackerId() {
+		return lastAttackerId;
+	}
+
+	public static ShortPoint2D getLastAttackPos() {
+		return lastAttackPos;
+	}
+
+	public static void resetCitySignals() {
+		attackCount = 0;
+		lastAttackerId = -1;
+		lastAttackPos = null;
+		mayorX = Float.NaN;
+		mayorY = Float.NaN;
+		mayorTargeted = false;
 	}
 }

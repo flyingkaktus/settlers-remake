@@ -44,6 +44,7 @@ import jsettlers.common.Color;
 import jsettlers.common.CommitInfo;
 import jsettlers.common.CommonConstants;
 import jsettlers.common.action.Action;
+import jsettlers.common.action.CarryMaterialAction;
 import jsettlers.common.action.EActionType;
 import jsettlers.common.action.IAction;
 import jsettlers.common.action.PointAction;
@@ -68,6 +69,7 @@ import jsettlers.common.menu.IStartedGame;
 import jsettlers.common.menu.UIState;
 import jsettlers.common.action.EMoveToType;
 import jsettlers.common.action.MoveToAction;
+import jsettlers.common.menu.messages.EMessageType;
 import jsettlers.common.menu.messages.IMessage;
 import jsettlers.common.movable.IGraphicsMovable;
 import jsettlers.common.player.IPlayer;
@@ -86,6 +88,7 @@ import jsettlers.graphics.font.FontDrawerFactory;
 import jsettlers.graphics.localization.Labels;
 import jsettlers.graphics.map.firstperson.FirstPersonRendererProvider;
 import jsettlers.graphics.map.firstperson.IFirstPersonRenderer;
+import jsettlers.graphics.map.firstperson.GraphicsMode;
 import jsettlers.graphics.map.controls.IControls;
 import jsettlers.graphics.map.controls.original.OriginalControls;
 import jsettlers.graphics.map.draw.Background;
@@ -129,7 +132,8 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 	private static final AnimationSequence GOTO_ANIMATION = new AnimationSequence(new OriginalImageLink(EImageLinkType.SETTLER, 3, 1).getName(), 0, 2);
 
 	private final class ZoomEventHandler implements GOModalEventHandler {
-		float startZoom = context.getScreen().getZoom();
+		private final float startZoom = context.getScreen().getZoom();
+		private final boolean inPov = firstPersonEnabled;
 
 		@Override
 		public void phaseChanged(GOEvent event) {
@@ -137,7 +141,22 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 
 		@Override
 		public void finished(GOEvent event) {
-			eventDataChanged(((GOZoomEvent) event).getZoomFactor(), ((GOZoomEvent) event).getPointingPosition());
+			// A wheel tick sends both a data update and a finish. Switch views only once.
+			GOZoomEvent zoom = (GOZoomEvent) event;
+			float factor = zoom.getZoomFactor();
+			UIPoint pointer = zoom.getPointingPosition();
+			if (inPov != firstPersonEnabled) return;
+			if (inPov) {
+				if (factor < 1) returnToMap();
+				else if (factor > 1) resumePov();
+			} else if (factor > 1 && startZoom >= ScreenPosition.MAXIMUM_ZOOM
+					&& pointer != null && !controls.containsPoint(pointer)
+					&& FirstPersonRendererProvider.getRenderer() != null && FirstPersonRendererProvider.getBirdRenderer() != null) {
+				ShortPoint2D focus = context.getPositionOnScreen((float) pointer.getX(), (float) pointer.getY());
+				if (context.checkMapCoordinates(focus.x, focus.y)) enterPov(focus);
+			} else {
+				eventDataChanged(factor, pointer);
+			}
 		}
 
 		@Override
@@ -151,6 +170,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 		}
 
 		private void eventDataChanged(float zoomFactor, UIPoint p) {
+			if (inPov || firstPersonEnabled) return;
 			float newZoom = startZoom * zoomFactor;
 			setZoom(newZoom, p);
 		}
@@ -211,7 +231,9 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 	private int windowHeight = 1;
 
 	/** Experimental first-person test mode (F9), only active if a renderer was provided by the platform module. */
-	private boolean firstPersonEnabled = false;
+	private volatile boolean firstPersonEnabled = false;
+	private GraphicsMode returnMode = GraphicsMode.GLB;
+	private boolean drewFirstPerson;
 	/** Phase 4 (glb3d) auto-engages the FP camera once per mode entry; F9 can still toggle it off within the phase. */
 	private boolean glb3dEngaged = false;
 	private boolean fpAutoCheckDone = false;
@@ -284,6 +306,9 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 		width = map.getWidth();
 		height = map.getHeight();
 		this.localPlayer = game.getInGamePlayer();
+		FirstPersonRendererProvider.setMayorPosition(Float.NaN, Float.NaN);
+		FirstPersonRendererProvider.setMayorTargeted(false);
+		FirstPersonRendererProvider.setMayorPlayer(this.localPlayer);
 		this.gameTimeProvider = game.getGameTimeProvider();
 		this.gamespeedCalculator = new IntervalTimeRateCalculator(50*1000*1000L, 20, this::getGameTimeNS);
 		this.textDrawPosition = textDrawPosition;
@@ -345,6 +370,11 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 					System.out.println("First-person test mode: ON (jsettlers.fp.autostart)");
 				}
 			}
+			IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+			if (firstPersonEnabled && fpRenderer != null && fpRenderer.consumeExitFinished()) {
+				setGraphicsMode(returnMode);
+				drewFirstPerson = false;
+			}
 			// Phase 4 (glb3d) ist der 3D-Modus: beim Betreten der Phase die FP-Kamera scharf schalten
 			// (auch bei Start mit -Djsettlers.graphics.mode=glb3d oder Wechsel über die Einstellungen).
 			if (FirstPersonRendererProvider.isFirstPerson3DEnabled()) {
@@ -356,10 +386,26 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			} else {
 				glb3dEngaged = false;
 			}
-			IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+			background.setAnimationTime(gameTimeProvider.getGameTime());
 			if (firstPersonEnabled && fpRenderer != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 				// Same running game state (same map object); only rendering/input differ.
-				fpRenderer.draw(gl, map, this.context, newWidth, newHeight);
+				context.begin(gl);
+				try {
+					fpRenderer.draw(gl, map, context, background, newWidth, newHeight, !drewFirstPerson, localPlayer);
+					drewFirstPerson = true;
+				} finally {
+					context.end();
+				}
+				float progress = fpRenderer.transitionProgress();
+				if (progress < 0.45f) {
+					float t = Math.max(0f, Math.min(1f, progress / 0.45f));
+					float slide = t * t * (3f - 2f * t);
+					float offset = slide * Math.max(320f, newHeight * 0.40f);
+					gl.clearDepthBuffer();
+					gl.setGlobalAttributes(-offset, 0, 0, 1, 1, 1);
+					controls.drawAt(gl);
+					gl.setGlobalAttributes(0, 0, 0, 1, 1, 1);
+				}
 				// test hook: auto-return to bird view after N FP frames (same-session sequence check without synthetic keys)
 				String autoOff = System.getProperty("jsettlers.fp.autostart.frames");
 				if (autoOff != null && ++fpFrameCount >= Long.parseLong(autoOff)) {
@@ -369,6 +415,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 				return;
 			}
 
+			drewFirstPerson = false;
 			adaptScreenSize();
 			this.objectDrawer.nextFrame();
 
@@ -395,7 +442,8 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			start = System.nanoTime();
 			// Bird-view 3D buildings (prototype, -Djsettlers.bird3d=true): drawn over the sprite pass, under UI.
 			if (FirstPersonRendererProvider.isBirdRendererActive()) {
-				gl.clearDepthBuffer();
+				// Keep the sprite depth buffer so foreground walkers and trees can hide the mesh.
+				gl.finishFrame();
 				FirstPersonRendererProvider.getBirdRenderer().drawBird3D(gl, this.context, map, newWidth, newHeight);
 			}
 			gl.clearDepthBuffer();
@@ -814,16 +862,17 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			if ("F8".equalsIgnoreCase(keyCode)) {
 				// Cycle graphics phases live: 1 original -> 2 upscaled (buildings only) -> 3 glb (bird) -> 4 glb3d (FP)
 				// (no restart; mode is read per frame). Phase 4 engages the first-person camera.
-				jsettlers.graphics.map.firstperson.GraphicsMode[] modes = jsettlers.graphics.map.firstperson.GraphicsMode.values();
-				jsettlers.graphics.map.firstperson.GraphicsMode next = modes[(FirstPersonRendererProvider.getGraphicsMode().ordinal() + 1) % modes.length];
-				System.setProperty("jsettlers.graphics.mode", next.name().toLowerCase(java.util.Locale.ROOT));
-				firstPersonEnabled = next.isFirstPerson3D();
+				GraphicsMode[] modes = GraphicsMode.values();
+				GraphicsMode next = modes[(FirstPersonRendererProvider.getGraphicsMode().ordinal() + 1) % modes.length];
+				if (next.isFirstPerson3D()) enterPov(null);
+				else setGraphicsMode(next);
 				System.out.println("Graphics phase " + (next.ordinal() + 1) + ": " + next);
 				return;
 			}
 			if ("F9".equalsIgnoreCase(keyCode)) {
 				if (FirstPersonRendererProvider.getRenderer() != null && FirstPersonRendererProvider.isBirdRendererActive()) {
 					firstPersonEnabled = !firstPersonEnabled;
+					if (!firstPersonEnabled) FirstPersonRendererProvider.getRenderer().cancelTransition();
 					System.out.println("First-person test mode: " + (firstPersonEnabled ? "ON" : "OFF"));
 				}
 				return;
@@ -837,6 +886,13 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			}
 			if (firstPersonEnabled) {
 				IFirstPersonRenderer fpRenderer = FirstPersonRendererProvider.getRenderer();
+				if (fpRenderer != null && ("E".equalsIgnoreCase(keyCode) || "G".equalsIgnoreCase(keyCode))) {
+					CarryMaterialAction target = fpRenderer.carryTarget();
+					if (target != null && target.pickup == "E".equalsIgnoreCase(keyCode)) {
+						fireAction(target);
+					}
+					return;
+				}
 				if (fpRenderer != null && fpRenderer.handleKey(keyCode)) {
 					return; // consumed by first-person movement/look
 				}
@@ -857,6 +913,46 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			GOZoomEvent zoomEvent = (GOZoomEvent) event;
 			handleZoom(zoomEvent);
 		}
+	}
+
+	private void setGraphicsMode(GraphicsMode mode) {
+		System.setProperty("jsettlers.graphics.mode", mode.name().toLowerCase(java.util.Locale.ROOT));
+		glb3dEngaged = mode.isFirstPerson3D();
+		firstPersonEnabled = glb3dEngaged;
+		if (!glb3dEngaged) {
+			IFirstPersonRenderer renderer = FirstPersonRendererProvider.getRenderer();
+			if (renderer != null) renderer.cancelTransition();
+		}
+	}
+
+	private void enterPov(ShortPoint2D focus) {
+		GraphicsMode current = FirstPersonRendererProvider.getGraphicsMode();
+		if (!current.isFirstPerson3D()) returnMode = current;
+		IFirstPersonRenderer renderer = FirstPersonRendererProvider.getRenderer();
+		if (renderer != null) renderer.prepareEntry(focus);
+		setGraphicsMode(GraphicsMode.GLB3D);
+	}
+
+	private void resumePov() {
+		IFirstPersonRenderer renderer = FirstPersonRendererProvider.getRenderer();
+		if (renderer != null) renderer.resumeEntry();
+	}
+
+	private void returnToMap() {
+		IFirstPersonRenderer renderer = FirstPersonRendererProvider.getRenderer();
+		if (renderer != null && renderer.isTyping()) return;
+		if (renderer != null && renderer.isExiting()) return;
+		GraphicsMode current = FirstPersonRendererProvider.getGraphicsMode();
+		ShortPoint2D walkedTo = drewFirstPerson && renderer != null ? renderer.walkedTo() : null;
+		boolean scrolled = walkedTo != null && context.checkMapCoordinates(walkedTo.x, walkedTo.y);
+		if (scrolled) {
+			scrollTo(walkedTo, false);
+			adaptScreenSize();
+		}
+		if (drewFirstPerson && renderer != null && current.isFirstPerson3D() && renderer.requestExit(scrolled)) {
+			return;
+		}
+		setGraphicsMode(current.isFirstPerson3D() ? returnMode : current);
 	}
 
 	private void handleZoom(GOZoomEvent zoomEvent) {
@@ -1082,9 +1178,7 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 			if (tileHit || spriteHit) {
 				FirstPersonRendererProvider.setMayorTargeted(true);
 				if (FirstPersonRendererProvider.getRenderer() != null) {
-					System.setProperty("jsettlers.graphics.mode", jsettlers.graphics.map.firstperson.GraphicsMode.GLB3D.name().toLowerCase(java.util.Locale.ROOT));
-					firstPersonEnabled = true;
-					glb3dEngaged = true;
+					enterPov(null);
 				}
 				System.out.println("Mayor selected at tile " + mayorTileX + "," + mayorTileY + " - entering his POV (phase 4); WASD moves him");
 				return Optional.empty();
@@ -1248,6 +1342,10 @@ public final class MapContent implements RegionContent, IMapInterfaceListener, A
 	}
 
 	public void addMessage(IMessage message) {
+		if (message != null && message.getType() == EMessageType.ATTACKED) {
+			FirstPersonRendererProvider.recordAttack(message.getSender(), message.getPosition());
+		}
+
 		boolean printMsg;
 		synchronized (messenger) {
 			printMsg = messenger.addMessage(message);

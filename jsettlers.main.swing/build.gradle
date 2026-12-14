@@ -39,6 +39,7 @@ dependencies {
 	implementation project(':jsettlers.network')
 	runtimeOnly project(':jsettlers.testutils')
 	implementation 'com.google.code.gson:gson:2.9.0'
+	implementation 'org.xerial:sqlite-jdbc:3.46.1.0'
 	// first-person sprite-3D prototype (jsettlers.main.swing.firstperson) uses LWJGL/JOML directly
 	implementation "org.lwjgl:lwjgl-opengl:${rootProject.ext.lwjglVersion}"
 	implementation "org.joml:joml:1.9.17"
