@@ -92,10 +92,15 @@ public final class MapObjectsManager implements IScheduledTimerable, Serializabl
 		TimeEvent curr = timingQueue.peek();
 		while (curr != null && curr.isOutDated(gameTime)) {
 			timingQueue.poll();
-			if (curr.shouldRemoveObject()) {
-				removeMapObject(curr.mapObject.getX(), curr.mapObject.getY(), curr.mapObject);
-			} else {
-				curr.getMapObject().changeState();
+			try {
+				if (curr.shouldRemoveObject()) {
+					removeMapObject(curr.mapObject.getX(), curr.mapObject.getY(), curr.mapObject);
+				} else {
+					curr.getMapObject().changeState();
+				}
+			} catch (Throwable t) {
+				System.err.println("MapObjectsManager caught exception for " + curr.mapObject + ":");
+				t.printStackTrace();
 			}
 
 			curr = timingQueue.peek();
@@ -332,6 +337,9 @@ public final class MapObjectsManager implements IScheduledTimerable, Serializabl
 	}
 
 	public void removeMapObject(int x, int y, AbstractHexMapObject mapObject) {
+		if (mapObject == null || !grid.isInBounds(x, y)) {
+			return;
+		}
 		boolean removed = grid.removeMapObject(x, y, mapObject);
 
 		if (removed) {
@@ -513,7 +521,7 @@ public final class MapObjectsManager implements IScheduledTimerable, Serializabl
 	 * @param materialType
 	 * @return
 	 */
-	private boolean canForcePushMaterial(int x, int y, EMaterialType materialType) {
+	public boolean canForcePushMaterial(int x, int y, EMaterialType materialType) {
 		if (grid.isBlocked(x, y)) {
 			return false;
 		}

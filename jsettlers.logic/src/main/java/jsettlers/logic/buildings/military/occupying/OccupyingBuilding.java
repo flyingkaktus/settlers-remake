@@ -139,8 +139,12 @@ public class OccupyingBuilding extends Building implements IBuilding.IOccupied, 
 
 		ISoldierMovable attackingSoldier = (ISoldierMovable)attacker;
 		initSoldierRequests();
-		attackingSoldier.moveToTower(this);
-		comingSoldiers.put(attackingSoldier, searchedSoldiers.removeOne(attackingSoldier.getMovableType().getSoldierType()));
+		if (attackingSoldier.moveToTower(this)) {
+			SoldierRequest soldierRequest = searchedSoldiers.removeOne(attackingSoldier.getMovableType().getSoldierType());
+			if (soldierRequest != null) {
+				comingSoldiers.put(attackingSoldier, soldierRequest);
+			}
+		}
 
 		doorHealth = 0.1f;
 		inFight = false;
@@ -361,7 +365,9 @@ public class OccupyingBuilding extends Building implements IBuilding.IOccupied, 
 	@Override
 	public final void requestFailed(ISoldierMovable soldier) {
 		SoldierRequest soldierRequest = comingSoldiers.remove(soldier);
-		addSoldierToSearch(soldierRequest);
+		if (soldierRequest != null) {
+			addSoldierToSearch(soldierRequest);
+		}
 	}
 
 	private void addSoldierToSearch(SoldierRequest soldierRequest) {

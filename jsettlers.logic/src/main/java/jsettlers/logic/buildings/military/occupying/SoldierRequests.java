@@ -80,6 +80,9 @@ class SoldierRequests implements Serializable {
 	}
 
 	void add(SoldierRequest soldierRequest) {
+		if (soldierRequest == null) {
+			return;
+		}
 		ESoldierClass soldierClass = soldierRequest.soldierType != null ? soldierRequest.soldierType.soldierClass : soldierRequest.soldierClass;
 		requestsByClass[soldierClass.ordinal].add(soldierRequest);
 	}

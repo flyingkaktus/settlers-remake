@@ -39,7 +39,7 @@ public class BurningTree extends ProgressingObject {
 
 	@Override
 	protected void handlePlacement(int x, int y, MapObjectsManager mapObjectsManager, IMapObjectsManagerGrid grid) {
-		CoordinateStream area = MapCircle.stream(x, y, MUD_RADIUS);
+		CoordinateStream area = MapCircle.stream(x, y, MUD_RADIUS).filter(grid::isInBounds);
 		area.forEach((x1, y1) -> grid.setLandscape(x1, y1, ELandscapeType.MUDBORDEROUTER));
 		area.forEach((x1, y1) -> grid.setLandscape(x1, y1, ELandscapeType.MUDBORDER));
 		area.forEach((x1, y1) -> grid.setLandscape(x1, y1, ELandscapeType.MUD));

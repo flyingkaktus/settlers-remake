@@ -67,17 +67,18 @@ public final class Corn extends GrowingObject {
 	@Override
 	protected void handlePlacement(int x, int y, MapObjectsManager mapObjectsManager, IMapObjectsManagerGrid grid) {
 		super.handlePlacement(x, y, mapObjectsManager, grid);
-		getEarthAreaStream(x, y).forEach((currX, currY) -> grid.setLandscape(currX, currY, ELandscapeType.EARTH));
+		getEarthAreaStream(x, y).filter(grid::isInBounds).forEach((currX, currY) -> grid.setLandscape(currX, currY, ELandscapeType.EARTH));
 	}
 
 	@Override
 	protected void handleRemove(int x, int y, MapObjectsManager mapObjectsManager, IMapObjectsManagerGrid grid) {
 		super.handleRemove(x, y, mapObjectsManager, grid);
-		getEarthAreaStream(x, y).forEach((currX, currY) -> makePositionGrassIfPossible(currX, currY, grid));
+		getEarthAreaStream(x, y).filter(grid::isInBounds).forEach((currX, currY) -> makePositionGrassIfPossible(currX, currY, grid));
 	}
 
 	private void makePositionGrassIfPossible(int x, int y, IMapObjectsManagerGrid grid) {
 		boolean isFree = getEarthAreaStream(x, y)
+				.filter(grid::isInBounds)
 				.filter((currX, currY) -> grid.hasMapObjectType(currX, currY, EMapObjectType.CORN_GROWING, EMapObjectType.CORN_ADULT, EMapObjectType.CORN_DEAD))
 				.isEmpty();
 
