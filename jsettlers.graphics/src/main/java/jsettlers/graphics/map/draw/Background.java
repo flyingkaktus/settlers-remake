@@ -856,6 +856,11 @@ public class Background implements IGraphicsBackgroundListener {
 	private static Map<Boolean, TextureHandle> textures = new HashMap<>();
 
 	private BackgroundDrawHandle backgroundHandle = null;
+	private int animationTime;
+
+	public void setAnimationTime(int millis) {
+		animationTime = millis;
+	}
 
 	private final boolean hasdgp;
 	private final IDirectGridProvider dgp;
@@ -1134,21 +1139,13 @@ public class Background implements IGraphicsBackgroundListener {
 	 */
 	public void drawMapContent(MapDrawContext context, FloatRectangle screen) {
 		GLDrawContext gl = context.getGl();
-		try {
-			if(backgroundHandle == null || !backgroundHandle.isValid()) {
-				generateGeometry(context);
-				context.getGl().setHeightMatrix(context.getConverter().getMatrixWithHeight());
-			}
-		} catch (IllegalBufferException e) {
-			// TODO: Create crash report.
-			e.printStackTrace();
-		}
-
 		MapRectangle screenArea = context.getConverter().getMapForScreen(screen);
-
-		updateGeometry(context, screenArea);
-
-		backgroundHandle.texture = getTextureData(gl);
+		try {
+			prepare(context, screenArea);
+		} catch (IllegalBufferException e) {
+			e.printStackTrace();
+			return;
+		}
 
 		backgroundHandle.regionCount = screenArea.getLines();
 		backgroundHandle.regions = new int[backgroundHandle.regionCount*2];
@@ -1166,6 +1163,18 @@ public class Background implements IGraphicsBackgroundListener {
 			backgroundHandle.regions[i*2+1] = (endX-startX)* 2 * 3;
 		}
 		gl.drawBackground(backgroundHandle);
+	}
+
+	/** Shared live map mesh. Each field has six vertices with (column, row, height, u, v, brightness). */
+	public BackgroundDrawHandle prepare(MapDrawContext context, MapRectangle area) throws IllegalBufferException {
+		if (backgroundHandle == null || !backgroundHandle.isValid()) {
+			generateGeometry(context);
+			context.getGl().setHeightMatrix(context.getConverter().getMatrixWithHeight());
+		}
+		updateGeometry(context, area);
+		backgroundHandle.texture = getTextureData(context.getGl());
+		backgroundHandle.animationFrame = animationTime / 125;
+		return backgroundHandle;
 	}
 
 	private void generateGeometry(MapDrawContext context) throws IllegalBufferException {

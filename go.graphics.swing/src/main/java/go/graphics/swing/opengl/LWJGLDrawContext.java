@@ -446,6 +446,7 @@ public class LWJGLDrawContext extends GLDrawContext {
 	public void drawBackground(BackgroundDrawHandle handle) {
 		bindTextures(handle.texture, handle.texture);
 		useProgram(prog_background);
+		if (prog_background.waterFrame >= 0) glUniform1f(prog_background.waterFrame, handle.animationFrame);
 		if(handle.getVertexArrayId() != -1) {
 			bindFormat(handle.getVertexArrayId());
 		} else {
@@ -475,7 +476,7 @@ public class LWJGLDrawContext extends GLDrawContext {
 		public final int tex;
 		public final int tex2;
 		public final int color;
-		public final int height;
+		public final int height, waterFrame;
 		public final int mode;
 		public final int shadow_depth;
 		public final int geometry_data;
@@ -531,6 +532,7 @@ public class LWJGLDrawContext extends GLDrawContext {
 			tex2 = glGetUniformLocation(program, "tex2Handle");
 			color = glGetUniformLocation(program, "color");
 			height = glGetUniformLocation(program, "height");
+			waterFrame = glGetUniformLocation(program, "uWaterFrame");
 			mode = glGetUniformLocation(program, "mode");
 			shadow_depth = glGetUniformLocation(program, "shadow_depth");
 
@@ -598,6 +600,12 @@ public class LWJGLDrawContext extends GLDrawContext {
 						line = getManagedHandleDefine();
 					}
 
+					if (line.equals("//include water.glsl")) {
+						try (InputStream water = getClass().getResourceAsStream("/go/graphics/swing/water.glsl")) {
+							if (water == null) throw new IOException("Missing water.glsl");
+							line = new String(water.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+						}
+					}
 					source.append(line).append("\n");
 				}
 			}

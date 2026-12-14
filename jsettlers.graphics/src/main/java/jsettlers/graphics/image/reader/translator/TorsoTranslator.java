@@ -37,7 +37,7 @@ public class TorsoTranslator implements DatBitmapTranslator<SingleImage> {
 	@Override
 	public int readUntransparentColor(ByteReader reader) throws IOException {
 		int read = (int) ((reader.read8() & TORSO_BITS) * 255f/31f); // convert 5->8 bits
-		return (short) (read << 24 | read << 16 | read << 8 | 0xff); // convert to 8888
+		return read << 24 | read << 16 | read << 8 | 0xff; // convert to 8888
 	}
 
 	@Override

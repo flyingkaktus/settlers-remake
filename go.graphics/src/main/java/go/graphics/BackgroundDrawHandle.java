@@ -13,6 +13,7 @@ public class BackgroundDrawHandle extends GLResourceIndex {
 
 	public int[] regions;
 	public int regionCount;
+	public int animationFrame;
 
 	public int getVertexArrayId() {
 		return id;

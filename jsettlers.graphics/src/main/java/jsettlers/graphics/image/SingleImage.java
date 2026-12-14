@@ -196,7 +196,7 @@ public class SingleImage extends Image implements ImageDataPrivider {
 		int[] rgbArray = new int[data.remaining()];
 		for (int i = 0; i < rgbArray.length; i++) {
 			int value = data.get();
-			rgbArray[i] = (value>>8)|((value&0xFF)<<24);
+			rgbArray[i] = (value >>> 8) | ((value & 0xFF) << 24);
 		}
 
 		rendered.setRGB(0, 0, width, height, rgbArray, 0, width);

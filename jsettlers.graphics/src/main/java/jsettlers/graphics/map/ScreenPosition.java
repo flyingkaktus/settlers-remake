@@ -34,7 +34,7 @@ public class ScreenPosition {
 	/**
 	 * Maximum zoom allowed
 	 */
-	private static final float MAXIMUM_ZOOM = 3f;
+	static final float MAXIMUM_ZOOM = 3f;
 
 	private static final int TOPBORDER = 100;
 

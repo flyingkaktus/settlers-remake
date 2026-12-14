@@ -207,6 +207,7 @@ public final class MapDrawContext implements IGLProvider {
 		float height = map.getVisibleHeightAt(mapX, mapY);
 		mapX = (int) (getConverter().getExactMapXwithHeight(screenX, screenY, height) + 0.5);
 		mapY = (int) (getConverter().getExactMapYwithHeight(screenX, screenY, height) + 0.5);
+		if (!checkMapCoordinates(mapX, mapY)) return new ShortPoint2D(mapX, mapY);
 		height = map.getVisibleHeightAt(mapX, mapY);
 		mapX = (int) (getConverter().getExactMapXwithHeight(screenX, screenY, height) + 0.5);
 		mapY = (int) (getConverter().getExactMapYwithHeight(screenX, screenY, height) + 0.5);

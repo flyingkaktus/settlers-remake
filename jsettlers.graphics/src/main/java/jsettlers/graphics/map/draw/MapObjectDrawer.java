@@ -232,7 +232,7 @@ public class MapObjectDrawer {
 		this.context = context;
 		this.sound = sound;
 
-		z_per_y = 1f/(context.getMap().getHeight()*100);
+		z_per_y = depthPerRow(context.getMap().getHeight());
 		shadow_offset = 20 * z_per_y;
 		construction_offset = z_per_y;
 		molten_metal_offset = z_per_y;
@@ -456,7 +456,7 @@ public class MapObjectDrawer {
 
 			case TREE_DEAD:
 				playSound(object, SOUND_FALLING_TREE, x, y);
-				drawFallingTree(x, y, progress, color);
+				draw(fallingTreeImage(x, y, fallingTreeFrame(progress)), x, y, 0, color);
 				break;
 
 			case TREE_GROWING:
@@ -1163,28 +1163,31 @@ public class MapObjectDrawer {
 		if (progress >= 0.33f && FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, progress)) {
 			return; // drawn as GLB by IBird3DRenderer
 		}
-		Image image;
-		if (progress < 0.33) {
-			Sequence<? extends Image> seq = this.imageProvider.getSettlerSequence(OBJECTS_FILE, SMALL_GROWING_TREE);
-			image = seq.getImageSafe(0, () -> "growing-tree-step1");
-		} else {
-			int treeType = getTreeType(x, y);
-			Sequence<? extends Image> seq = this.imageProvider.getSettlerSequence(OBJECTS_FILE, TREE_CHANGING_SEQUENCES[treeType]);
-			if (progress < 0.66) {
-				image = seq.getImageSafe(TREE_SMALL, () -> "growing-tree-step2");
-			} else {
-				image = seq.getImageSafe(TREE_MEDIUM, () -> "growing-tree-step3");
-			}
-		}
-		draw(image, x, y, 0, color);
+		draw(treeImage(x, y, progress, animationStep), x, y, 0, color);
 	}
 
-	private void drawFallingTree(int x, int y, float progress, float color) {
-		int treeType = getTreeType(x, y);
+	/** The same original frame and growth stages for the overhead and perspective cameras. */
+	public static Image treeImage(int x, int y, float progress, int tick) {
+		ImageProvider provider = ImageProvider.getInstance();
+		int type = getTreeType(x, y);
+		if (progress >= 1f) {
+			Sequence<? extends Image> seq = provider.getSettlerSequence(OBJECTS_FILE, TREE_SEQUENCES[type]);
+			int step = (0xfffffff & (tick + x * 167 + y * 1223)) % seq.length();
+			return seq.getImageSafe(step, () -> "grown-tree");
+		}
+		if (progress < 0.33f) {
+			return provider.getSettlerSequence(OBJECTS_FILE, SMALL_GROWING_TREE).getImageSafe(0, () -> "sapling");
+		}
+		return provider.getSettlerSequence(OBJECTS_FILE, TREE_CHANGING_SEQUENCES[type])
+				.getImageSafe(progress < 0.66f ? TREE_SMALL : TREE_MEDIUM, () -> "growing-tree");
+	}
+
+	/** Shared timeline for the overhead and perspective views. Frames 11 and 12 are saplings. */
+	public static int fallingTreeFrame(float progress) {
 		int imageStep;
 
 		if (progress < TREE_CUT_1) {
-			imageStep = (int) (progress * TREE_FALLING_SPEED);
+			imageStep = Math.max(0, (int) (progress * TREE_FALLING_SPEED));
 			if (imageStep >= TREE_FALL_IMAGES) {
 				imageStep = TREE_FALL_IMAGES - 1;
 			}
@@ -1199,22 +1202,22 @@ public class MapObjectDrawer {
 			imageStep = TREE_FALL_IMAGES + 2;
 		} else {
 			int relativeStep = (int) ((progress - TREE_TAKEN) / (1 - TREE_TAKEN) * TREE_ROT_IMAGES);
-			imageStep = relativeStep + TREE_FALL_IMAGES + 3;
+			imageStep = Math.min(relativeStep, TREE_ROT_IMAGES - 1) + TREE_FALL_IMAGES + 3;
 		}
 
-		Sequence<? extends Image> seq = this.imageProvider.getSettlerSequence(OBJECTS_FILE, TREE_CHANGING_SEQUENCES[treeType]);
-		draw(seq.getImageSafe(imageStep, () -> "dying-tree"), x, y, 0, color);
+		return imageStep;
+	}
+
+	public static Image fallingTreeImage(int x, int y, int frame) {
+		return ImageProvider.getInstance().getSettlerSequence(OBJECTS_FILE, TREE_CHANGING_SEQUENCES[getTreeType(x, y)])
+				.getImageSafe(frame, () -> "dying-tree");
 	}
 
 	private void drawTree(int x, int y, float color) {
 		if (FirstPersonRendererProvider.isBirdRendererActive() && FirstPersonRendererProvider.getBirdRenderer().hasTreeModel(x, y, 1f)) {
 			return; // drawn as GLB by IBird3DRenderer
 		}
-		int treeType = getTreeType(x, y);
-		Sequence<? extends Image> seq = this.imageProvider.getSettlerSequence(OBJECTS_FILE, TREE_SEQUENCES[treeType]);
-
-		int step = getAnimationStep(x, y) % seq.length();
-		draw(seq.getImageSafe(step, () -> "grown-tree"), x, y, 0, color);
+		draw(treeImage(x, y, 1f, animationStep), x, y, 0, color);
 	}
 
 	private void drawBurningTree(int x, int y, float color) {
@@ -1341,9 +1344,16 @@ public class MapObjectDrawer {
 		// Bird-view 3D prototype: finished buildings with a GLB model are drawn by IBird3DRenderer instead of sprites.
 		IBird3DRenderer bird3d = FirstPersonRendererProvider.isBirdRendererActive() ? FirstPersonRendererProvider.getBirdRenderer() : null;
 		if (state >= 0.99 && bird3d != null && bird3d.hasModel(variant.getCivilisation(), variant.getType())) {
+			if (FirstPersonRendererProvider.isBird3DEnabled() && variant.getImages().length > 0) {
+				drawOnlyShadow(imageProvider.getImage(variant.getImages()[0]), x, y);
+			}
 			byte fow = visibleGrid != null ? visibleGrid[x][y] : CommonConstants.FOG_OF_WAR_VISIBLE;
 			if (building instanceof IOccupied && fow > CommonConstants.FOG_OF_WAR_EXPLORED) {
-				drawOccupiers(x, y, (IOccupied) building, color);
+				if (FirstPersonRendererProvider.isBird3DEnabled()) {
+					playOccupierSounds((IOccupied) building);
+				} else {
+					drawOccupiers(x, y, (IOccupied) building, color);
+				}
 			}
 		} else if (state >= 0.99) {
 			if (variant.isVariantOf(EBuildingType.SLAUGHTERHOUSE) && building instanceof IBuilding.ISoundRequestable && ((IBuilding.ISoundRequestable) building).isSoundRequested()) {
@@ -1432,6 +1442,17 @@ public class MapObjectDrawer {
 	 * @param baseColor
 	 * 		The base color (gray shade).
 	 */
+	private void playOccupierSounds(IOccupied building) {
+		try {
+			for (IBuildingOccupier occupier : building.getOccupiers()) {
+				if (occupier.getPlace().getSoldierClass() == ESoldierClass.BOWMAN) {
+					playMovableSound(occupier.getMovable());
+				}
+			}
+		} catch (ConcurrentModificationException ignored) {
+		}
+	}
+
 	private void drawOccupiers(int x, int y, IOccupied building, float baseColor) {
 		// this can cause a ConcurrentModificationException when
 		// a soldier enters the tower!
@@ -1588,6 +1609,10 @@ public class MapObjectDrawer {
 
 	public void drawGotoMarker(ShortPoint2D gotoMarker, Image image) {
 		draw(image, gotoMarker.x, gotoMarker.y, FLAG_ROOF_Z,null, 1);
+	}
+
+	public static float depthPerRow(int mapHeight) {
+		return 1f / (mapHeight * 100);
 	}
 
 	private float getZ(float offset, float y) {
