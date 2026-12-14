@@ -171,3 +171,20 @@ Sprites, dort bleibt der alte Workflow sinnvoller).
 - `sprite3d-pipeline/output/workflow-v2/` – alle Roh-GLBs, Finals
   (`final/`, `final-batch/`), Renders (`renders/`, inkl. `compare_montage.png`),
   Eingangsbilder und Metadaten der Variantenläufe.
+
+### Banana-V2-Texturen für die römischen Gebäude in F8 Phase 3 und 4
+
+Mit NumPy, Numba und opencv-python-headless unter Python 3 erzeugt
+`python3 sprite3d-pipeline/bake_buildings.py` aus dem Projektstamm die 36
+`output/roman/graphics-glb/roman_building_*.glb` neu. Das Skript überschreibt
+diese Ausgaben. Es liest die unveränderten Modelle aus
+`output/workflow-v2/banana-test/` und die farbigen RGBA-Vorlagen aus
+`output/roman/graphics-upscaled/`. Die abweichenden Quellmodelle für Hafen,
+Holzfällerhütte, Eisenmine und Aussichtsturm sind in `source_path` angegeben.
+
+`building_views.txt` enthält pro Zeile den Gebäudenamen, die Drehung um Y
+und die Kameraneigung der Sprite-Vorlage in Grad. Die Neigung gilt nur für
+die Texturprojektion. Das Spiel verwendet weiterhin seine eigene Kamera.
+Die UV-Textur erhält die sichtbaren Details der Vorlage und auf verdeckten
+Flächen die farblich angepasste TRELLIS-Textur. Beim Austausch von PNGs
+den Schritt erneut ausführen und die Ausrichtung in beiden Ansichten prüfen.
