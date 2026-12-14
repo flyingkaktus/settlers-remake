@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 import jsettlers.algorithms.construction.ConstructionMarksThread;
 import jsettlers.common.CommonConstants;
 import jsettlers.common.action.BuildAction;
+import jsettlers.common.action.CarryMaterialAction;
 import jsettlers.common.action.CastSpellAction;
 import jsettlers.common.action.ChangeTradingRequestAction;
 import jsettlers.common.action.ConvertAction;
@@ -72,6 +73,7 @@ import jsettlers.common.position.ILocatable;
 import jsettlers.common.position.ShortPoint2D;
 import jsettlers.common.selectable.ESelectionType;
 import jsettlers.common.selectable.ISelectable;
+import jsettlers.input.tasks.CarryMaterialTask;
 import jsettlers.input.tasks.CastSpellGuiTask;
 import jsettlers.input.tasks.ChangeTowerSoldiersGuiTask;
 import jsettlers.input.tasks.ChangeTowerSoldiersGuiTask.EChangeTowerSoldierTaskType;
@@ -164,6 +166,10 @@ public class GuiInterface implements IMapInterfaceListener, ITaskExecutorGuiInte
 		}
 
 		switch (action.getActionType()) {
+			case CARRY_MATERIAL:
+				scheduleTask(new CarryMaterialTask(playerId, (CarryMaterialAction) action));
+				break;
+
 			case BUILD:
 				handleBuildAction((BuildAction) action);
 				break;

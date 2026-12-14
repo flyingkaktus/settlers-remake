@@ -43,6 +43,7 @@ import jsettlers.algorithms.previewimage.PreviewImageCreator;
 import jsettlers.algorithms.traversing.area.IAreaVisitor;
 import jsettlers.common.Color;
 import jsettlers.common.CommonConstants;
+import jsettlers.common.action.CarryMaterialAction;
 import jsettlers.common.buildings.BuildingAreaBitSet;
 import jsettlers.common.buildings.BuildingVariant;
 import jsettlers.common.buildings.EBuildingType;
@@ -110,6 +111,7 @@ import jsettlers.logic.map.grid.partition.manager.manageables.interfaces.IBarrac
 import jsettlers.logic.map.grid.partition.manager.manageables.interfaces.IDiggerRequester;
 import jsettlers.logic.map.grid.partition.manager.materials.interfaces.IOfferEmptiedListener;
 import jsettlers.logic.map.grid.partition.manager.materials.offers.EOfferPriority;
+import jsettlers.logic.map.grid.partition.manager.materials.offers.MaterialOffer;
 import jsettlers.logic.map.grid.partition.manager.materials.requests.MaterialRequestObject;
 import jsettlers.logic.map.grid.partition.manager.settings.MaterialProductionSettings;
 import jsettlers.logic.map.grid.partition.manager.settings.ProfessionSettings;
@@ -828,6 +830,11 @@ public final class MainGrid implements Serializable {
 	}
 
 	final class GraphicsGrid implements IGraphicsGrid, IDirectGridProvider {
+		@Override
+		public boolean canDropMaterial(int x, int y, byte player, EMaterialType material) {
+			return canPlaceMaterial(x, y, player, material);
+		}
+
 		private transient BitSet bordersGrid = new BitSet(width * height);
 
 		@Override
@@ -1039,11 +1046,14 @@ public final class MainGrid implements Serializable {
 		public void hitWithArrowAt(ArrowObject arrow) {
 			short x = arrow.getTargetX();
 			short y = arrow.getTargetY();
+			if (!isInBounds(x, y)) {
+				return;
+			}
 
 			ILogicMovable movable = movableGrid.getMovableAt(x, y);
 			if (movable instanceof IAttackableMovable) {
-				((IAttackableMovable)movable).receiveHit(arrow.getHitStrength(), arrow.getSourcePos(), arrow.getShooterPlayer());
 				mapObjectsManager.removeMapObject(x, y, arrow);
+				((IAttackableMovable)movable).receiveHit(arrow.getHitStrength(), arrow.getSourcePos(), arrow.getShooterPlayer());
 			}
 		}
 
@@ -2091,7 +2101,38 @@ public final class MainGrid implements Serializable {
 		}
 	}
 
+	private boolean canPlaceMaterial(int x, int y, byte playerId, EMaterialType material) {
+		return isInBounds(x, y) && partitionsGrid.getPlayerIdAt(x, y) == playerId
+				&& !objectsGrid.isBuildingAt(x, y) && !landscapeGrid.isBlocked(x, y)
+				&& movableGrid.hasNoMovableAt(x, y) && mapObjectsManager.canForcePushMaterial(x, y, material);
+	}
+
 	final class GuiInputGrid implements IGuiInputGrid {
+		@Override
+		public void carryMaterial(byte playerId, CarryMaterialAction action) {
+			ShortPoint2D pos = action.getPosition();
+			short x = pos.x, y = pos.y;
+			EMaterialType type = action.material;
+			if (!type.isDroppable() || !isInBounds(pos) || partitionsGrid.getPlayerIdAt(x, y) != playerId
+					|| objectsGrid.isBuildingAt(x, y)) return;
+			Player player = getPlayer(playerId);
+			if (action.pickup) {
+				if (player.getCarriedMaterial() != EMaterialType.NO_MATERIAL) return;
+				StackMapObject stack = (StackMapObject) objectsGrid.getMapObjectAt(x, y, EMapObjectType.STACK_OBJECT);
+				if (stack == null || stack.getMaterialType() != type || stack.hasStolenMarks()) return;
+				// Don't take a unit promised to a bearer or reserved by a building.
+				MaterialOffer offer = partitionsGrid.getPartitionAt(x, y).getMaterialOfferAt(pos, type, EOfferPriority.OFFER_TO_ALL);
+				if (offer == null || !offer.isActive() || !mapObjectsManager.popMaterial(x, y, type)) return;
+				offer.distributionAccepted();
+				offer.offerTaken();
+				player.setCarriedMaterial(type);
+			} else if (player.getCarriedMaterial() == type && canPlaceMaterial(x, y, playerId, type)
+					&& movablePathfinderGrid.dropMaterial(pos, type, true, false)) {
+				// Non-forced placement never searches a neighbouring tile.
+				player.setCarriedMaterial(EMaterialType.NO_MATERIAL);
+			}
+		}
+
 		@Override
 		public final ILogicMovable getMovable(int x, int y) {
 			return movableGrid.getMovableAt(x, y);

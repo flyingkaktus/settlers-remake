@@ -39,6 +39,18 @@ import jsettlers.logic.map.grid.partition.manager.materials.offers.IOffersCountL
 public class Player implements Serializable, IMessenger, IInGamePlayer, IOffersCountListener {
 	private static final long serialVersionUID = 2L;
 
+	// Part of the saved simulation. Older saves have a null hand.
+	private volatile EMaterialType carriedMaterial;
+
+	@Override
+	public EMaterialType getCarriedMaterial() {
+		return carriedMaterial == null ? EMaterialType.NO_MATERIAL : carriedMaterial;
+	}
+
+	public void setCarriedMaterial(EMaterialType material) {
+		carriedMaterial = material;
+	}
+
 	public final byte playerId;
 
 	private final Team             team;

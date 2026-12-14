@@ -30,6 +30,7 @@ import jsettlers.common.map.shapes.HexGridArea;
 import jsettlers.common.movable.EMovableType;
 import jsettlers.common.position.ShortPoint2D;
 import jsettlers.common.utils.mutables.MutableInt;
+import jsettlers.input.tasks.CarryMaterialTask;
 import jsettlers.input.tasks.CastSpellGuiTask;
 import jsettlers.input.tasks.ChangeTowerSoldiersGuiTask;
 import jsettlers.input.tasks.ChangeTradingRequestGuiTask;
@@ -103,6 +104,10 @@ class GuiTaskExecutor implements ITaskExecutor {
 
 		System.out.println("executeTask(GuiTask): " + guiTask.getGuiAction());
 		switch (guiTask.getGuiAction()) {
+			case CARRY_MATERIAL:
+				grid.carryMaterial(guiTask.getPlayerId(), ((CarryMaterialTask) guiTask).getAction());
+				break;
+
 			case SET_WORK_AREA: {
 				setWorkArea((WorkAreaGuiTask) guiTask);
 				break;

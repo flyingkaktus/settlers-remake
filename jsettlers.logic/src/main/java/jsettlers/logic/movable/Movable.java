@@ -55,6 +55,7 @@ import jsettlers.logic.movable.civilian.PigFarmerMovable;
 import jsettlers.logic.movable.civilian.SawMillerMovable;
 import jsettlers.logic.movable.civilian.SimpleBuildingWorkerMovable;
 import jsettlers.logic.movable.civilian.SmithMovable;
+import jsettlers.logic.movable.civilian.StreetTalk;
 import jsettlers.logic.movable.interfaces.AbstractMovableGrid;
 import jsettlers.logic.movable.interfaces.ILogicMovable;
 import jsettlers.logic.movable.military.BowmanMovable;
@@ -121,6 +122,9 @@ public abstract class Movable implements ILogicMovable, FoWTask {
 
 	private boolean leavePosition = false;
 
+	// Keep the same acquaintances' dialogue histories when a citizen changes jobs.
+	protected Map<Integer, StreetTalk.History> streetHistories;
+
 	private transient Tick<? extends Movable> tick;
 
 	protected Movable(AbstractMovableGrid grid, EMovableType movableType, ShortPoint2D position, Player player, Movable replace) {
@@ -132,6 +136,7 @@ public abstract class Movable implements ILogicMovable, FoWTask {
 		this.tick = new Tick<>(this, MovableManager.getBehaviourFor(movableType));
 
 		if(replace != null) {
+			this.streetHistories = replace.streetHistories;
 			this.health = replace.getHealth()/replace.getMovableType().getHealth()*movableType.getHealth();
 			this.direction = replace.getDirection();
 			if(movableType == replace.movableType) {
@@ -512,11 +517,19 @@ public abstract class Movable implements ILogicMovable, FoWTask {
 		return guard(mov -> true, doingNothingAction());
 	}
 
+	/** Optional single step during a quiet idle tick, after all collision handling. */
+	protected boolean usesSocialIdle() { return false; }
+
+	protected EDirection idleStep() { return null; }
+
+	protected boolean socialPause() { return false; }
+
 	protected static <T extends Movable> Node<T> doingNothingAction() {
 		return selector(
 				idleAction(),
 				sequence(
 					action(mov -> {
+						if (mov.socialPause()) return;
 						int turnDirection = MatchConstants.random().nextInt(-8, 8);
 						if (Math.abs(turnDirection) <= 1) {
 							mov.lookInDirection(mov.getDirection().getNeighbor(turnDirection));
@@ -573,6 +586,14 @@ public abstract class Movable implements ILogicMovable, FoWTask {
 				// flock to decentralize
 				sequence(
 					condition(mov -> {
+						// Social visits need to approach a neighbour before the flock pushes them apart.
+						if (mov.usesSocialIdle()) {
+							mov.flockDelay = 700;
+							EDirection step = mov.idleStep();
+							if (step == null) return false;
+							mov.flockDirection = step;
+							return true;
+						}
 						ShortPoint2D decentVector = mov.grid.calcDecentralizeVector(mov.position.x, mov.position.y);
 
 						EDirection randomDirection = mov.getDirection().getNeighbor(MatchConstants.random().nextInt(-2, 2));

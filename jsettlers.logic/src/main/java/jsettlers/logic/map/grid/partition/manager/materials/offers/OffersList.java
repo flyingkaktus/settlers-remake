@@ -116,7 +116,7 @@ public final class OffersList implements Serializable {
 	}
 
 	/**
-	 * FOR TESTS ONLY!
+	 * Lookup on the simulation thread. Check availability before taking an offer.
 	 *
 	 * @param position
 	 * 		position to look for the offer

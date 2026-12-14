@@ -14,10 +14,16 @@
  *******************************************************************************/
 package jsettlers.common.player;
 
+import jsettlers.common.material.EMaterialType;
+
 /**
  * @author codingberlin
  */
 public interface IInGamePlayer extends IPlayer {
+	default EMaterialType getCarriedMaterial() {
+		return EMaterialType.NO_MATERIAL;
+	}
+
 	/**
 	 * Gets the mana information (settler leveling progress) for this player
 	 * @return The mana information

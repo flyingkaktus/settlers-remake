@@ -17,6 +17,7 @@ package jsettlers.common.map;
 import jsettlers.common.landscape.ELandscapeType;
 import jsettlers.common.map.partition.IPartitionData;
 import jsettlers.common.mapobject.IMapObject;
+import jsettlers.common.material.EMaterialType;
 import jsettlers.common.movable.IGraphicsMovable;
 import jsettlers.common.player.IPlayer;
 
@@ -27,6 +28,10 @@ import jsettlers.common.player.IPlayer;
  * 
  */
 public interface IGraphicsGrid {
+
+	default boolean canDropMaterial(int x, int y, byte player, EMaterialType material) {
+		return false;
+	}
 
 	/**
 	 * @return width of map

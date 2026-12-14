@@ -452,7 +452,7 @@ public abstract class PartitionManager implements IScheduledTimerable, Serializa
 	}
 
 	/**
-	 * FOR TESTS ONLY!
+	 * Lookup on the simulation thread. Check availability before taking an offer.
 	 *
 	 * @param position
 	 * 		position to look for the offer

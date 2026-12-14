@@ -17,6 +17,7 @@ package jsettlers.input;
 import java.io.IOException;
 
 import jsettlers.algorithms.construction.AbstractConstructionMarkableMap;
+import jsettlers.common.action.CarryMaterialAction;
 import jsettlers.common.buildings.EBuildingType;
 import jsettlers.common.buildings.IBuilding;
 import jsettlers.common.material.EMaterialType;
@@ -35,6 +36,8 @@ import java.util.Optional;
  * @author Andreas Eberle
  */
 public interface IGuiInputGrid {
+
+	void carryMaterial(byte playerId, CarryMaterialAction action);
 
 	short getWidth();
 
