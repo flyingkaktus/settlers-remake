@@ -19,3 +19,12 @@ output/workflow-v2/renders/
 output/workflow-v2b/work/
 output/workflow-v2b/final/
 output/workflow-v2b/renders/
+output/workflow-v2/banana-test/
+output/workflow-v2/rework8/
+output/roman/sprites_banana_*/
+output/roman/sprites_buildings_banana/
+output/roman/sprites_items_piles/
+output/qa/game/
+output/qa/figtest/
+output/qa/rework8_towerfixed/
+guard/legion/.venv/
